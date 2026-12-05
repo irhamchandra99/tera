@@ -1,0 +1,12 @@
+# Hasil kompilasi Foundry
+out/
+cache/
+
+# Log broadcast lokal (berisi data jaringan dan alamat)
+broadcast/*/31337/
+broadcast/**/dry-run/
+
+# Rahasia
+.env
+.env.*
+!.env.example

@@ -1,0 +1,98 @@
+# Tera
+
+Web app pembukuan UMKM yang laporannya bisa dibuktikan keasliannya. Pemilik usaha mencatat transaksi, sistem membuat laporan bulanan (PDF), lalu menyegelnya: `dataHash` (dari data) dan `fileHash` (dari file PDF) dicatat di blockchain (Sepolia testnet). Bank/investor memverifikasi lewat QR dan unggah PDF.
+
+Catatan penamaan: nama produk adalah **Tera**. Kata "segel" tetap dipakai sebagai istilah fitur (segel laporan, tersegel). Jangan mengubah nama fungsi kontrak `seal`/`getSeal` maupun event `Sealed`.
+
+Proyek lomba Techcomfest 2027, Web Application, Sub-tema 2 (UMKM). Tenggat pengumpulan karya: 18 Desember 2026, 23.59 WIB. Waktu sempit, jadi utamakan alur inti yang mulus daripada banyak fitur.
+
+## Baca dulu
+- `docs/SPEC.md`: spesifikasi teknis (aturan hash, skema data, API, alur). Baca sebelum mengerjakan fitur apa pun yang menyentuh hash, segel, verifikasi, atau database.
+- `docs/TASKS.md`: urutan pengerjaan per fase dan kriteria selesai. Kerjakan berurutan, jangan melompat ke fase berikutnya sebelum kriteria fase ini terpenuhi.
+
+## Cara bekerja
+- Balas dan jelaskan dalam Bahasa Indonesia. Teks antarmuka juga Bahasa Indonesia. Nama variabel, fungsi, tabel, dan kolom memakai bahasa Inggris.
+- Berikan file lengkap saat membuat atau mengganti file, bukan potongan diff. Untuk permintaan perubahan kecil, ubah seminimal mungkin dan jangan merestrukturisasi kode yang tidak diminta.
+- Tanya dulu sebelum perubahan besar (mengganti struktur folder, mengganti library, mengubah skema data yang sudah dipakai).
+- Satu fitur per commit, pesan commit singkat dan jelas. Jalankan tes sebelum menyatakan fitur selesai.
+- Jangan menambah fitur di luar `docs/TASKS.md`. Kalau ada ide tambahan, catat di bagian "Ide tertunda" di `docs/TASKS.md`, jangan dikerjakan.
+
+## Stack
+- Next.js (App Router) + TypeScript + Tailwind CSS. Satu repo (monorepo), backend lewat route handler `app/api/**`.
+- Supabase: Postgres, Auth, Storage, Row Level Security.
+- viem untuk blockchain (Sepolia). Smart contract `TeraRegistry` (Solidity + Foundry) di folder `contracts/`; mode cadangan `tx-data` tersedia jika kontrak terhambat (lihat `docs/SPEC.md` bagian 3.5 dan 14).
+- `pdf-lib` untuk PDF, `qrcode` untuk QR, `recharts` untuk grafik, `zod` untuk validasi input, `vitest` untuk tes.
+- Hash: SHA-256 di mana pun (server dan browser). Jangan mencampur algoritma.
+- Deploy: Vercel.
+
+## Aturan yang tidak boleh dilanggar
+1. **Hash harus deterministik.** Seluruh perhitungan hash lewat satu modul `lib/hash/` (canonicalize + sha256). Dilarang menghitung hash di tempat lain. Aturan rinci ada di `docs/SPEC.md` bagian 3. Modul ini wajib punya tes.
+2. **Blockchain hanya menerima hash.** Jangan pernah mengirim data transaksi, nama usaha, atau data pribadi ke blockchain.
+3. **PDF dibuat sekali** saat segel, lalu disimpan di Storage. `fileHash` dihitung dari byte file yang disimpan itu. Jangan membuat ulang PDF saat verifikasi atau unduh; unduh selalu mengambil file yang tersimpan.
+4. **Periode yang sudah disegel terkunci.** Transaksi pada periode itu tidak boleh diubah atau dihapus, baik lewat UI maupun API. Koreksi dibuat sebagai transaksi baru pada periode terbuka.
+5. **Waktu pencatatan (`created_at`) diisi server**, tidak pernah diterima dari klien.
+6. **Rahasia hanya di server.** `PLATFORM_PRIVATE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `LLM_API_KEY` tidak boleh dipakai di kode klien, tidak boleh diawali `NEXT_PUBLIC_`, dan tidak boleh masuk repositori. Pastikan `.env*` ada di `.gitignore`. Wallet hanya untuk testnet.
+7. **Isolasi data per usaha** lewat Row Level Security. Setiap tabel yang berisi data usaha wajib punya policy.
+8. **Halaman verifikasi publik hanya menampilkan ringkasan dan total per hari.** Rincian transaksi hanya muncul dengan token akses yang valid.
+9. **Setiap perubahan transaksi dan penyegelan masuk `audit_logs`** (tabel hanya ditambah, tidak diubah atau dihapus).
+10. **Input manual selalu tersedia.** Fitur suara/LLM tidak boleh menjadi satu-satunya cara mencatat. Jika LLM gagal, tampilkan pesan ramah dan arahkan ke input manual.
+11. **Aturan lomba:** tidak memakai template siap pakai (termasuk template dashboard), tidak memakai website builder, aset (ikon, logo, font) milik sendiri atau berlisensi bebas, tidak ada unsur SARA, pornografi, atau promosi.
+12. **Jujur dalam teks produk.** Gunakan frasa "terdeteksi jika berubah" atau "tidak berubah sejak disegel". Jangan menulis "mencegah manipulasi" atau "anti-korupsi". Tera tidak menjamin data awal benar.
+13. **Kontrak minimal.** `TeraRegistry` hanya menyimpan hash dan waktu. Kepemilikan memakai `Ownable2Step` dari OpenZeppelin v5 (konstruktor menerima `initialOwner`, pergantian owner dua langkah), dan `renounceOwnership` selalu revert (`RenounceDisabled`). Hanya owner yang boleh memanggil `seal`, `docId` yang sudah tercatat tidak boleh ditimpa, dan tidak ada fungsi untuk mengubah atau menghapus seal. Jangan menambah fungsi yang menyimpan data lain. Alamat kontrak yang dibaca verifikasi selalu dari `TERA_CONTRACT_ADDRESS`, bukan dari input pengguna.
+
+## Variabel lingkungan (nama saja, isi di `.env.local`)
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=      # hanya server
+SEPOLIA_RPC_URL=                # hanya server
+PLATFORM_PRIVATE_KEY=           # hanya server, wallet testnet
+PLATFORM_ADDRESS=               # alamat publik dari wallet di atas
+LLM_API_KEY=                    # hanya server
+LLM_MODEL=
+APP_BASE_URL=http://localhost:3000
+SEAL_MODE=contract              # contract | tx-data (cadangan)
+TERA_CONTRACT_ADDRESS=         # alamat kontrak TeraRegistry di Sepolia
+ALLOW_SEAL_CURRENT_PERIOD=false # true hanya untuk demo (lihat SPEC BR-09)
+```
+Sediakan `.env.example` dengan nama variabel tanpa nilai.
+
+## Struktur folder
+```
+app/
+  (auth)/login/
+  (app)/dashboard/ transactions/ reports/ share/
+  v/[docId]/                  # halaman verifikasi publik
+  api/                        # route handler
+lib/
+  hash/                       # canonicalize.ts, sha256.ts, chain.ts  (+ *.test.ts)
+  chain/                      # klien viem, kirim dan baca transaksi
+  pdf/                        # pembuat PDF laporan
+  supabase/                   # klien server dan browser
+  scoring/                    # skor kesiapan modal
+  voice/                      # parsing LLM + parser aturan cadangan
+components/
+supabase/migrations/          # SQL skema dan RLS
+contracts/                    # Foundry: src/TeraRegistry.sol, test/, script/Deploy.s.sol
+docs/                         # SPEC.md, TASKS.md
+```
+
+## Perintah
+```
+npm install
+npm run dev        # pengembangan
+npm run test       # vitest
+npm run lint
+npm run build
+# di folder contracts/
+forge build
+forge test
+```
+Pengembangan di Windows 11 (PowerShell, VS Code). Pakai skrip npm lintas platform; hindari sintaks khusus bash (`&&` berantai, `export VAR=`) di skrip. Jika perlu variabel lingkungan di skrip, pakai `cross-env`.
+
+## Definisi selesai (per fitur)
+- Berfungsi di lokal dan di deployment Vercel.
+- Tes terkait lulus; untuk hash/segel/verifikasi, tes wajib ada.
+- Tidak ada galat konsol pada alur utama; ada pesan galat ramah untuk kegagalan.
+- Tampilan konsisten dengan identitas visual (lihat `docs/SPEC.md` bagian 9) dan responsif di ponsel.
+- Aturan "tidak boleh dilanggar" di atas tidak dilanggar.
