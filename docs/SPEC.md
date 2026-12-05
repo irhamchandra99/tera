@@ -332,6 +332,7 @@ Tujuan: mencatat hash dokumen dengan cara yang rapi, hemat, dan tidak bisa ditim
 - Tidak menerima ETH (tanpa `receive` dan `fallback` payable).
 - Tanpa `ReentrancyGuard`: kontrak tidak menerima ETH dan tidak memanggil kontrak lain, jadi tidak ada jalur reentrancy.
 - Gunakan Solidity `0.8.24` (Foundry dikunci ke `solc 0.8.24`, optimizer aktif dengan 200 runs). Dependensi eksternal hanya OpenZeppelin Contracts v5 (remapping `@openzeppelin/=lib/openzeppelin-contracts/`).
+- Urutan pengecekan di `seal`: (1) `onlyOwner`, (2) `docId` kosong → `EmptyDocId`, (3) `dataHash` atau `fileHash` nol → `EmptyHash`, (4) `docId` sudah tercatat → `AlreadySealed`. Jika beberapa kondisi gagal sekaligus, yang muncul adalah error pertama menurut urutan ini.
 
 ### 14.3 Tes Foundry (wajib lulus sebelum deploy)
 - Konstruktor: `owner()` sama dengan `initialOwner`; `initialOwner = address(0)` ditolak (`OwnableInvalidOwner`).
