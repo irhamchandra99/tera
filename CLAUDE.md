@@ -28,7 +28,7 @@ Proyek lomba Techcomfest 2027, Web Application, Sub-tema 2 (UMKM). Tenggat pengu
 ## Aturan yang tidak boleh dilanggar
 1. **Hash harus deterministik.** Seluruh perhitungan hash lewat satu modul `lib/hash/` (canonicalize + sha256). Dilarang menghitung hash di tempat lain. Aturan rinci ada di `docs/SPEC.md` bagian 3. Modul ini wajib punya tes.
 2. **Blockchain hanya menerima hash.** Jangan pernah mengirim data transaksi, nama usaha, atau data pribadi ke blockchain.
-3. **PDF dibuat sekali** saat segel, lalu disimpan di Storage. `fileHash` dihitung dari byte file yang disimpan itu. Jangan membuat ulang PDF saat verifikasi atau unduh; unduh selalu mengambil file yang tersimpan.
+3. **PDF dibuat sekali** saat segel, lalu disimpan di Storage sebelum transaksi blockchain dikirim. `fileHash` dihitung dari byte file yang disimpan itu. Jangan membuat ulang PDF saat verifikasi atau unduh; unduh selalu mengambil file yang tersimpan.
 4. **Periode yang sudah disegel terkunci.** Transaksi pada periode itu tidak boleh diubah atau dihapus, baik lewat UI maupun API. Koreksi dibuat sebagai transaksi baru pada periode terbuka.
 5. **Waktu pencatatan (`created_at`) diisi server**, tidak pernah diterima dari klien.
 6. **Rahasia hanya di server.** `PLATFORM_PRIVATE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `LLM_API_KEY` tidak boleh dipakai di kode klien, tidak boleh diawali `NEXT_PUBLIC_`, dan tidak boleh masuk repositori. Pastikan `.env*` ada di `.gitignore`. Wallet hanya untuk testnet.
@@ -54,6 +54,7 @@ APP_BASE_URL=http://localhost:3000
 SEAL_MODE=contract              # contract | tx-data (cadangan)
 TERA_CONTRACT_ADDRESS=         # alamat kontrak TeraRegistry di Sepolia
 ALLOW_SEAL_CURRENT_PERIOD=false # true hanya untuk demo (lihat SPEC BR-09)
+SEAL_PENDING_TIMEOUT_MINUTES=30 # batas sebelum segel pending boleh dikirim ulang (SPEC 5.2)
 ```
 Sediakan `.env.example` dengan nama variabel tanpa nilai.
 

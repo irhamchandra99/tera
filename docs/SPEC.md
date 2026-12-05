@@ -8,7 +8,7 @@ Dokumen ini adalah sumber kebenaran untuk aturan hash, data, alur, dan API. Jika
 - **Transaksi:** satu catatan pemasukan (`in`) atau pengeluaran (`out`) dengan nominal rupiah bulat.
 - **dataHash:** sidik jari SHA-256 dari data transaksi satu periode (lihat bagian 3).
 - **fileHash:** sidik jari SHA-256 dari byte file PDF laporan final.
-- **docId:** ID dokumen laporan, format `SGL-` + 8 karakter huruf besar/angka acak, dibuat sebelum PDF dibuat.
+- **docId:** ID dokumen laporan, format `TERA-` + 8 karakter huruf besar/angka acak (regex `^TERA-[A-Z0-9]{8}$`), dibuat sebelum PDF dibuat. Karakter dipilih dengan generator acak yang aman secara kriptografis (`crypto.randomInt` di Node atau `crypto.getRandomValues` dengan rejection sampling agar tidak bias), bukan `Math.random`. Kolom `reports.doc_id` unik; jika insert bentrok dengan `doc_id` yang sudah ada, buat `docId` baru.
 - **Segel:** proses menghitung dataHash, membuat PDF, menghitung fileHash, mengirim keduanya ke blockchain, lalu mengunci periode.
 
 ## 2. Aturan bisnis
@@ -60,6 +60,10 @@ Hash heksadesimal 64 karakter diubah menjadi `bytes32` dengan awalan `0x`. Ada d
 - **Mode `tx-data` (cadangan):** satu transaksi Sepolia dari `PLATFORM_ADDRESS` ke `PLATFORM_ADDRESS` (nol ETH) dengan `data` = `0x` + `dataHash` + `fileHash` (64 byte). Simpan `tx_hash`.
 
 Kedua mode menyimpan hash yang sama persis; verifikasi memilih cara baca berdasarkan `reports.seal_mode`.
+
+Nonce pengiriman dari wallet platform (versi MVP): ambil nonce lewat `getTransactionCount(PLATFORM_ADDRESS, "pending")` tepat sebelum mengirim. Jika node menolak karena nonce bentrok (`nonce too low` atau `replacement transaction underpriced`), ambil nonce baru dengan cara yang sama dan coba kirim ulang **satu kali**. Jika masih ditolak, perlakukan sebagai transaksi tidak terkirim (bagian 5 langkah 10). Pengembangan lanjut (bukan MVP): serialkan pengiriman dengan kunci advisory Postgres (misalnya `pg_advisory_xact_lock` dengan kunci tetap) yang dipegang dari pengambilan nonce sampai `tx_hash` diterima node; ini butuh koneksi Postgres langsung, bukan `supabase-js`.
+
+Pengiriman tidak dianggap gagal hanya karena receipt belum datang. `tx_hash` disimpan sebelum menunggu receipt, dan timeout ditangani dengan memeriksa chain, bukan dengan rollback (bagian 5 langkah 8 dan 5.2). Pada mode `contract`, revert `AlreadySealed` diperiksa dengan `getSeal`: hash sama persis berarti sukses (idempoten).
 
 ### 3.6 Membaca dari blockchain
 - **Mode `contract`:** `publicClient.readContract({ address: TERA_CONTRACT_ADDRESS, abi, functionName: "getSeal", args: [docId] })` mengembalikan `dataHash`, `fileHash`, `sealedAt`. Jika `sealedAt` = 0, dokumen tidak tercatat. Pastikan alamat kontrak yang dibaca sama dengan `TERA_CONTRACT_ADDRESS` (jangan menerima alamat dari data pengguna). `tx_hash` dipakai hanya untuk tautan Etherscan.
@@ -113,15 +117,17 @@ create index on transactions (business_id, period, trx_date);
 
 create table reports (
   id uuid primary key default gen_random_uuid(),
-  doc_id text not null unique,
+  doc_id text not null unique check (doc_id ~ '^TERA-[A-Z0-9]{8}$'),
   business_id uuid not null references businesses(id) on delete cascade,
   period text not null,
   data_hash text not null,
   file_hash text not null,
   file_path text not null,
-  tx_hash text not null,
+  tx_hash text not null,                -- disimpan sebelum menunggu receipt (bagian 5 langkah 7); diganti saat kirim ulang (5.2)
+  submitted_at timestamptz not null default now(),  -- waktu transaksi terakhir dikirim, dasar batas waktu kirim ulang (5.2); disetujui 6 Des 2026
   seal_mode text not null default 'contract' check (seal_mode in ('contract','tx-data')),
-  sealed_at timestamptz not null default now(),
+  status text not null default 'pending' check (status in ('pending','sealed')),  -- pending = menunggu konfirmasi
+  sealed_at timestamptz,                 -- diisi saat status menjadi 'sealed'
   unique (business_id, period)
 );
 
@@ -157,7 +163,7 @@ create table audit_logs (
 ```
 
 ### 4.1 Aturan penguncian di database
-- Trigger pada `transactions`: tolak `insert/update/delete` jika `periods.status = 'sealed'` untuk `(business_id, period)` (kecuali koreksi pada periode `open`).
+- Trigger pada `transactions`: tolak `insert/update/delete` jika `periods.status = 'sealed'` untuk `(business_id, period)` (kecuali koreksi pada periode `open`), atau jika ada baris `reports` berstatus `pending` untuk `(business_id, period)` (data sedang menunggu konfirmasi segel dan tidak boleh berubah).
 - Trigger pada `audit_logs`: tolak `update` dan `delete`.
 - Tabel `reports` dan `daily_hashes` ditulis hanya oleh server (service role).
 
@@ -172,12 +178,19 @@ Urutan wajib:
 1. Verifikasi pengguna dan kepemilikan usaha; periode `open`; ada transaksi `confirmed`; periode memenuhi BR-09.
 2. Kunci pengerjaan (cegah penyegelan ganda): tandai periode sedang diproses, atau gunakan transaksi database dan unique constraint pada `reports`.
 3. Hitung hash harian dan `dataHash` (bagian 3) dari data terkini; simpan `daily_hashes`.
-4. Buat `docId`.
+4. Buat `docId` (format dan generator di bagian 1).
 5. Buat PDF final (bagian 5.1) berisi `docId`, QR, dan `dataHash` tercetak.
-6. Hitung `fileHash` dari byte PDF; unggah PDF ke Storage (bucket privat `reports`).
-7. Kirim ke Sepolia sesuai `SEAL_MODE` (3.5), tunggu receipt sukses, ambil `tx_hash`. Pada mode `contract`, revert `AlreadySealed` berarti `docId` sudah tercatat: perlakukan sebagai konflik, jangan coba ulang dengan `docId` yang sama.
-8. Dalam satu transaksi database: simpan `reports`, ubah `periods.status = 'sealed'` dan `sealed_at`, tulis `audit_logs` (`period_seal`).
-9. Jika langkah 7 gagal: batalkan, jangan mengunci periode, hapus file yang sudah diunggah, tampilkan galat ramah. Tidak boleh ada keadaan periode terkunci tanpa `tx_hash`.
+6. Hitung `fileHash` dari byte PDF; unggah PDF ke Storage (bucket privat `reports`). PDF **wajib sudah dibuat dan tersimpan sebelum transaksi dikirim** (langkah 7); jangan menunda pembuatan atau unggah PDF sampai setelah konfirmasi.
+7. Kirim transaksi ke Sepolia sesuai `SEAL_MODE` (3.5). Begitu `tx_hash` diperoleh dan **sebelum menunggu receipt**, simpan baris `reports` dengan `status = 'pending'` (menunggu konfirmasi), `tx_hash`, `submitted_at`, `doc_id`, `data_hash`, `file_hash`, `file_path`, `seal_mode`, dan `sealed_at` kosong. Baris `pending` wajib sudah berisi `doc_id`, `data_hash`, `file_hash`, dan `file_path` (path PDF di Storage) yang final, sehingga rekonsiliasi (5.2) dapat menuntaskan segel hanya dari baris ini tanpa membuat ulang apa pun. Jika transaksi tidak terkirim sama sekali (tidak ada `tx_hash`), lanjut ke langkah 10.
+8. Tunggu receipt dengan batas waktu. Hasilnya:
+   - **Receipt sukses:** lanjut ke langkah 9.
+   - **Timeout atau galat RPC:** jangan rollback. Pada mode `contract`, panggil `getSeal(docId)`. Jika `sealedAt != 0` dan `dataHash` serta `fileHash` sama persis dengan yang dikirim, perlakukan sebagai sukses dan lanjut ke langkah 9. Jika belum ada (`sealedAt = 0`), biarkan laporan `pending`, kembalikan pesan ramah "Segel sedang menunggu konfirmasi jaringan", dan selesaikan lewat rekonsiliasi (5.2). Pada mode `tx-data`, lakukan hal yang sama dengan `getTransactionReceipt(tx_hash)`.
+   - **Revert `AlreadySealed` (mode `contract`):** panggil `getSeal(docId)`. Jika `dataHash` dan `fileHash` sama persis dengan yang dikirim, perlakukan sebagai sukses (idempoten, misalnya pengiriman ulang dari percobaan sebelumnya) dan lanjut ke langkah 9. Jika berbeda, itu konflik sungguhan: hentikan, catat galat di log server dengan `docId` dan kedua pasang hash, kembalikan galat `SEAL_CONFLICT`, lalu bersihkan seperti langkah 10. Jangan pernah mencoba ulang dengan `docId` yang sama.
+   - **Revert lain:** lanjut ke langkah 10.
+9. Dalam satu transaksi database: ubah `reports.status = 'sealed'` dan isi `sealed_at`, ubah `periods.status = 'sealed'` dan `sealed_at`, tulis `audit_logs` (`period_seal`).
+10. Gagal pasti (transaksi tidak terkirim, revert selain `AlreadySealed` yang cocok, atau konflik): hapus baris `reports` yang `pending` (jika ada), hapus file yang sudah diunggah, jangan kunci periode, tampilkan galat ramah. Pengguna boleh mencoba lagi; percobaan baru setelah gagal pasti selalu memakai `docId` baru. Pengecualian: kirim ulang transaksi yang tidak pernah ter-mine (5.2 langkah 5) memakai `docId` yang sama.
+
+Invarian: tidak ada periode `sealed` tanpa `tx_hash` dan tanpa seal on-chain yang hash-nya sama persis. Selama laporan `pending`, periode tidak boleh diubah (4.1) dan tidak boleh disegel ulang (unique `(business_id, period)` pada `reports`).
 
 ### 5.1 Isi PDF
 - Header: nama usaha, periode, `docId`.
@@ -188,9 +201,23 @@ Urutan wajib:
 - Catatan kecil: "Tera membuktikan dokumen ini tidak berubah sejak disegel; bukan jaminan kebenaran data awal."
 - `fileHash` dan `tx_hash` TIDAK dicetak di dalam PDF (fileHash tidak bisa ada di dalam filenya sendiri; tx_hash ditampilkan di halaman verifikasi).
 
+### 5.2 Rekonsiliasi laporan `pending`
+Dijalankan saat pengguna membuka halaman laporan atau memanggil ulang `POST /api/reports/[period]/seal` untuk periode yang punya laporan `pending`. Rekonsiliasi otomatis tidak mengirim transaksi baru; kirim ulang hanya lewat aksi pengguna di langkah 5.
+1. `getTransactionReceipt(tx_hash)`.
+2. Belum ada receipt: tetap `pending`.
+3. Receipt sukses: pada mode `contract`, pastikan `getSeal(docId)` mengembalikan hash yang sama persis, lalu jalankan langkah 9. Pada mode `tx-data`, pastikan `from` dan `input` sesuai (3.6), lalu jalankan langkah 9.
+4. Receipt revert: pada mode `contract`, periksa `getSeal(docId)` seperti cabang `AlreadySealed` di langkah 8 (sama persis = sukses, lanjut langkah 9; berbeda atau kosong = langkah 10). Pada mode `tx-data`, jalankan langkah 10.
+5. **Transaksi tidak pernah ter-mine.** Jika belum ada receipt, `getTransaction(tx_hash)` tidak menemukan transaksinya (sudah hilang dari mempool), dan `now() - submitted_at` sudah melewati `SEAL_PENDING_TIMEOUT_MINUTES` (default 30 menit, bisa diatur lewat variabel lingkungan), pada mode `contract` periksa `getSeal(docId)` dulu: jika sudah cocok, jalankan langkah 9. Jika belum, tampilkan aksi "Batalkan dan kirim ulang" kepada pemilik. Aksi ini:
+   - membatalkan percobaan transaksi lama (tidak menghapus baris `reports`, tidak menghapus PDF, periode tetap terkunci);
+   - mengirim ulang `seal(doc_id, data_hash, file_hash)` dengan `docId`, hash, dan PDF yang sama dari baris `pending` (tidak membuat ulang PDF atau `docId`), dengan aturan nonce di 3.5;
+   - mengganti `tx_hash` dan `submitted_at`, lalu kembali ke langkah 8.
+
+   Ini aman (idempoten): jika transaksi lama ternyata ikut ter-mine, salah satu transaksi akan revert `AlreadySealed` dengan hash yang sama, dan itu dianggap sukses. Pada mode `tx-data`, transaksi lama yang ikut ter-mine hanya menjadi catatan ganda dengan data yang sama; verifikasi memakai `tx_hash` yang tersimpan.
+
 ## 6. Alur verifikasi
 ### 6.1 Halaman publik `/v/[docId]` (server component)
-1. Cari `reports` berdasarkan `doc_id`. Tidak ada: tampilkan "Dokumen tidak ditemukan".
+1. Validasi format `docId` dengan `^TERA-[A-Z0-9]{8}$` (tanpa mengubah huruf atau memangkas spasi); tidak cocok: tampilkan "Dokumen tidak ditemukan". Cari `reports` berdasarkan `doc_id`. Tidak ada: tampilkan "Dokumen tidak ditemukan". Berstatus `pending`: tampilkan "Segel sedang menunggu konfirmasi jaringan" tanpa hasil verifikasi.
+   Kontrak meng-hash `docId` sebagai byte mentah tanpa normalisasi, jadi `getSeal` selalu dipanggil dengan nilai `doc_id` dari baris `reports`, bukan dari URL atau input pengguna.
 2. Baca dari blockchain sesuai `reports.seal_mode` (3.6): `dataHash`, `fileHash`, dan waktu segel, dengan validasi sumber (alamat kontrak atau `from`).
 3. **Pemeriksaan data:** hitung ulang `dataHash` dari database (bagian 3) dan bandingkan dengan on-chain. Hasil: `cocok` / `tidak cocok`.
 4. Tampilkan: status, nama usaha, periode, tanggal segel, total pemasukan/pengeluaran/laba, tabel total per hari (dari data tersegel), hash singkat, tautan ke Sepolia Etherscan (`https://sepolia.etherscan.io/tx/<tx_hash>`).
@@ -291,8 +318,8 @@ Kategori: `< 40` "Belum siap", `40-69` "Mulai siap", `>= 70` "Siap diajukan". Ta
 Lihat 6.2.
 
 ## 11. Pengujian
-- Unit: `lib/hash/` (bagian 3.7), `lib/scoring/`, `lib/voice/rule-parser.ts`.
-- Integrasi: alur segel (dengan klien blockchain yang di-mock) termasuk skenario gagal di langkah 7; penguncian periode; RLS (usaha A tidak bisa membaca usaha B).
+- Unit: `lib/hash/` (bagian 3.7), `lib/scoring/`, `lib/voice/rule-parser.ts`, generator `docId` (hasil selalu cocok `^TERA-[A-Z0-9]{8}$`, memakai sumber acak kriptografis, bukan `Math.random`), validasi `docId` di halaman verifikasi (menolak awalan lain, huruf kecil, spasi, dan panjang berbeda).
+- Integrasi: alur segel (dengan klien blockchain yang di-mock) termasuk skenario: transaksi tidak terkirim (langkah 10), receipt timeout lalu `getSeal` cocok (sukses) dan belum ada (tetap `pending`), `AlreadySealed` dengan hash sama (sukses idempoten) dan berbeda (`SEAL_CONFLICT`), rekonsiliasi 5.2, kirim ulang setelah `SEAL_PENDING_TIMEOUT_MINUTES` dengan `docId` yang sama (termasuk kasus transaksi lama ikut ter-mine), dan dua segel bersamaan: boleh bentrok nonce sekali (satu coba ulang sesuai 3.5), tetapi keduanya harus akhirnya sukses dengan nonce berbeda; penguncian periode; RLS (usaha A tidak bisa membaca usaha B).
 - Manual sebelum rilis: ubah satu angka di database setelah segel, verifikasi harus "tidak cocok"; ubah satu karakter di PDF, unggah, harus "tidak cocok"; PDF asli harus "cocok".
 
 ## 12. Keamanan (ringkas)
@@ -306,6 +333,8 @@ Lihat 6.2.
 - Nama produk dan identitas visual final.
 - Penyedia LLM dan model.
 - (Sudah diputuskan) Memakai kontrak `TeraRegistry` (bagian 14), dengan mode `tx-data` sebagai cadangan.
+- (Sudah diputuskan, 6 Des 2026) Kolom `reports.submitted_at` ditambahkan sebagai dasar batas waktu kirim ulang segel `pending` (5.2 langkah 5).
+- (Sudah diputuskan, 6 Des 2026) Kolom `reports.status` (`pending`/`sealed`, default `pending`) ditambahkan, dan `reports.sealed_at` boleh kosong sampai status `sealed` (5 langkah 7 dan 5.2).
 - Apakah `trx_date` boleh mundur dalam periode `open` (BR-05, default: boleh).
 - Apakah segel periode berjalan diizinkan untuk demo (BR-09, default: lewat flag pengembangan).
 

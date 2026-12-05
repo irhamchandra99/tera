@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "solidity-auditor": {
+      "commit": "eacfc09b365d2697b83355909d0300607e596ffc",
+      "computedHash": "93432fbebf2cb3b362ede8770fd58dda4eb8f5428c111f97627634d868b55163",
+      "skillPath": "solidity-auditor/SKILL.md",
+      "source": "pashov/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
