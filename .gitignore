@@ -1,2 +1,7 @@
 
 .solidity-auditor/
+
+# Rahasia
+.env
+.env.*
+!.env.example
