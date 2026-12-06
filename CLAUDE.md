@@ -70,6 +70,7 @@ lib/
   chain/                      # klien viem, kirim dan baca transaksi
   pdf/                        # pembuat PDF laporan
   supabase/                   # klien server dan browser
+  metrics/                    # rumus tampilan turunan: laba, saldo kas, saluran, pertumbuhan, peringatan (SPEC 16)
   scoring/                    # skor kesiapan modal
   voice/                      # parsing LLM + parser aturan cadangan
 components/

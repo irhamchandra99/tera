@@ -5,62 +5,103 @@ Tenggat pengumpulan: **18 Desember 2026, 23.59 WIB** (kirim pagi hari). Kerjakan
 ## Cara memakai dengan Claude Code
 Buka sesi di folder proyek, lalu mulai dengan:
 ```
-Baca CLAUDE.md, docs/SPEC.md, dan docs/TASKS.md. Kita mengerjakan Fase <N>.
+Baca CLAUDE.md, docs/SPEC.md, dan docs/TASKS.md. Kita mengerjakan <Fondasi | Tahap N | Tambahan | Fase 6 | Fase 7>.
 Kerjakan tugas pertama yang belum selesai, jelaskan rencananya singkat dulu, lalu implementasikan.
 Berikan file lengkap, jalankan tes, dan beri tahu apa yang perlu aku cek manual.
 ```
 Untuk tugas besar, minta rencana dulu sebelum kode. Setelah fase selesai, minta Claude Code memeriksa daftar "Aturan yang tidak boleh dilanggar" di CLAUDE.md terhadap perubahan yang baru dibuat.
 
 ## Garis batas
-Jika pada **14 Desember** Fase 0 sampai 3 belum mulus, hentikan fase tambahan. Yang dikorbankan lebih dulu: **Fase 5 (suara)**, lalu **Fase 4 (token akses)**. Satu fitur yang rusak saat dicoba juri lebih merugikan daripada satu fitur yang tidak ada.
+Inti (Fondasi dan Tahap 1 sampai 7) harus mulus paling lambat **13 Desember**. Jika belum, hentikan semua tambahan dan perbaiki inti dulu. Tambahan dikerjakan 14-15 Des. **Fitur dibekukan pada akhir 15 Des.** 16 Des pagi hanya untuk fitur kecil (teks, tampilan, keadaan kosong). Mulai 16 Des siang sampai 17 Des hanya pengujian, perbaikan bug, dan rekaman video demo (Fase 6). Jika terlambat, yang dikorbankan lebih dulu, berurutan: **suara**, **token akses**, **skor kesiapan modal**, **peringatan**, **ringkasan per saluran**. **Laporan tahunan** dan **pertumbuhan** dipertahankan paling akhir. Satu fitur yang rusak saat dicoba juri lebih merugikan daripada satu fitur yang tidak ada.
 
 Jika kontrak belum siap saat endpoint segel dibutuhkan, jalankan dengan `SEAL_MODE=tx-data` agar segel tidak terblokir (hash yang dicatat sama). Beralih ke mode `contract` setelah kontrak ter-deploy dan lulus tes.
 
+Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (CLAUDE.md aturan 9). Yang menjadi tambahan hanya tampilan riwayatnya.
+
 ---
 
-## Fase 0: Fondasi (6-7 Des)
+## Fondasi (7-8 Des)
 - [ ] Buat proyek Next.js + TypeScript + Tailwind, rapikan struktur folder sesuai CLAUDE.md, tambahkan `.env.example` dan `.gitignore` (`.env*` terkecuali `.env.example`).
-- [ ] Siapkan Supabase: migrasi skema (SPEC bagian 4), trigger penguncian (4.1), RLS (4.2), bucket Storage privat `reports`.
 - [ ] Auth: daftar, masuk, keluar; pembuatan `businesses` saat pendaftaran pertama.
-- [ ] Modul `lib/hash/` lengkap dengan seluruh tes di SPEC 3.7 (termasuk golden test).
 - [x] Inisialisasi Foundry di `contracts/`; tulis `TeraRegistry` sesuai SPEC bagian 14 dan seluruh tes di 14.3 (`forge test` lulus).
 - [x] Skrip `script/Deploy.s.sol`, deploy ke Sepolia dengan wallet khusus testnet, catat `TERA_CONTRACT_ADDRESS`, ekspor ABI ke `lib/chain/abi.ts`. Verifikasi kode sumber di Etherscan jika sempat. (Selesai 7 Des: audit skrip, deploy, verifikasi Etherscan, dan smoke test `TERA-SMOKE001`; lihat `docs/DEPLOYMENTS.md`.)
 - [ ] Token desain di Tailwind config (warna, font, spasi) dan komponen dasar (tombol, kartu, input, tabel, status).
 - [ ] Deploy awal ke Vercel dengan variabel lingkungan.
 
-**Selesai jika:** pengguna bisa mendaftar dan masuk di URL Vercel; `npm run test` lulus untuk `lib/hash/`; RLS menolak usaha lain membaca data (tes); percobaan `insert` ke periode `sealed` ditolak trigger; `forge test` lulus dan kontrak sudah ter-deploy di Sepolia dengan alamat tercatat di `.env.local`.
+**Selesai jika:** pengguna bisa mendaftar dan masuk di URL Vercel; `forge test` lulus dan kontrak sudah ter-deploy di Sepolia dengan alamat tercatat di `.env.local`.
 
-## Fase 1: Pencatatan inti (8-10 Des)
+## Tahap 1: Modul hash dan data kanonis (8 Des)
+- [ ] Modul `lib/hash/` lengkap dengan seluruh tes di SPEC 3.7 (termasuk golden test).
+- [ ] `canonicalJson`, normalisasi teks, dan transaksi kanonis sesuai SPEC 3.0 (jenis `prive`, `channel`, `created_at` UTC milidetik, `note`, `source`), hash harian berantai (3.2), `dataHash` bulanan (3.3), `dataHash` tahunan (3.8), dan konversi `bytes32`.
+- [ ] Vektor uji V1 sampai V12 (termasuk bolak-balik `created_at` Postgres ke string kanonis dan bentuk `UNTIL`), tes negatif, dan tes perubahan satu karakter (SPEC 11.1). Hash yang diharapkan dihitung, diperiksa manual, lalu dibekukan.
+
+**Selesai jika:** `npm run test` lulus untuk `lib/hash/`; string kanonis V1 sama persis dengan contoh di SPEC 3.0; setiap perubahan satu karakter di 11.1 mengubah hash.
+
+## Tahap 2: Database (8-9 Des)
+- [ ] Siapkan Supabase: migrasi skema (SPEC bagian 4), trigger penguncian (4.1), RLS (4.2), bucket Storage privat `reports`.
+- [ ] Skema mengikuti perluasan SPEC 4: `type` `prive`, `channel`, `source` `sample`, `created_at timestamptz(3)`, batas `amount`, `businesses.opening_cash`, `reports.kind` dengan cek format `period`, dan aksi audit `year_seal`.
+- [ ] Trigger: tolak `source = 'sample'` selain dari service role (4.1, BR-12).
+- [ ] Tes database: RLS menolak usaha lain, `insert` ke periode `sealed` ditolak, `source = 'sample'` dari klien ditolak.
+
+**Selesai jika:** RLS menolak usaha lain membaca data (tes); percobaan `insert` ke periode `sealed` ditolak trigger; `sample` dari klien ditolak.
+
+## Tahap 3: Segel backend (9-10 Des)
+- [ ] `lib/chain/`: klien viem untuk Sepolia, fungsi kirim hash dan baca/validasi untuk kedua mode (`contract` dan `tx-data`, SPEC 3.5 dan 3.6), dipilih lewat `SEAL_MODE` dan dibaca dari `reports.seal_mode`. Isi saldo wallet testnet sejak awal fase.
+- [ ] Gas dari estimasi node ditambah `SEAL_GAS_MARGIN_PERCENT` dan aturan nonce MVP (SPEC 3.5); generator `docId` kriptografis.
+- [ ] `POST /api/reports/[period]/seal` sesuai urutan SPEC bagian 5, termasuk penanganan gagal di langkah 7 dan pencegahan segel ganda. PDF dibuat dan disimpan sebelum transaksi dikirim (memakai pembuat PDF dasar; isi lengkap di Tahap 6).
+- [ ] Rekonsiliasi `pending` (SPEC 5.2) dan `audit_logs` `period_seal`.
+- [ ] Tes integrasi alur segel (klien blockchain di-mock) dan penguncian periode.
+
+**Selesai jika:** semua skenario integrasi di SPEC 11 lulus dengan klien blockchain di-mock; satu segel nyata berhasil di Sepolia.
+
+## Tahap 4: Pencatatan (10-11 Des)
 - [ ] `POST/GET/PATCH/DELETE /api/transactions` dengan validasi `zod`, aturan BR-05 (tanggal) dan penguncian periode.
+- [ ] Jenis `in`/`out`/`prive`, `channel` wajib (bawaan `cash`), normalisasi teks saat simpan (SPEC 3.0), `source = 'sample'` ditolak, dan `audit_logs` untuk `trx_create`, `trx_update`, `trx_delete`, `trx_confirm`.
 - [ ] Halaman `/transactions`: form cepat (jenis, item, jumlah, nominal, tanggal), buku kas dengan filter tanggal dan jenis, edit dan hapus pada periode `open`.
-- [ ] `GET /api/dashboard` dan halaman `/dashboard`: rekap harian dan bulanan (pemasukan, pengeluaran, laba), grafik, produk terlaris.
+- [ ] Isian saldo kas awal (`businesses.opening_cash`) di pengaturan usaha.
 - [ ] Pembuatan otomatis baris `periods` saat transaksi pertama pada bulan itu.
-- [ ] Skrip seed data demo: akun demo, satu usaha contoh (misal warung kopi), transaksi realistis untuk satu bulan yang sudah berakhir (November 2026) agar bisa disegel sesuai BR-09, dengan hari tanpa transaksi. Sediakan juga data untuk bulan berjalan.
+- [ ] Skrip seed data contoh 12 bulan sesuai SPEC 17 (Januari sampai Desember 2026, `source = 'sample'`, semua jenis dan saluran, koreksi, lonjakan pengeluaran, kas menipis).
 - [ ] Antarmuka responsif di ponsel.
 - [ ] Landing page `/` (SPEC bagian 15): hero, cara kerja 3 langkah, kolom cek keaslian dokumen, tombol Masuk/Daftar; desain sendiri tanpa template.
 - [ ] Middleware rute: `/`, `/login`, `/v/*`, `/api/verify/*` publik; rute lain dan `/api/*` terlindungi (tetap validasi sesi di tiap route handler). Pengguna yang sudah login dan membuka `/login` diarahkan ke `/dashboard`.
 
-**Selesai jika:** transaksi tercatat dalam < 15 detik; rekap cocok dengan hitungan manual dari data seed; tampilan nyaman di layar ponsel; tidak ada galat konsol.
+**Selesai jika:** transaksi tercatat dalam < 15 detik; prive tersimpan dan tidak masuk pengeluaran; setiap perubahan transaksi tercatat di `audit_logs`; tampilan nyaman di layar ponsel; tidak ada galat konsol.
 
-## Fase 2: Laporan, segel, verifikasi (11-12 Des)
+## Tahap 5: Dashboard (11 Des)
+- [ ] `GET /api/dashboard` dan halaman `/dashboard`: rekap harian dan bulanan (pemasukan, pengeluaran, laba), grafik, produk terlaris.
+- [ ] Laba bersih dan saldo kas sesuai SPEC 16.1 dan 16.2, dengan tes unit rumus.
+- [ ] Label "Data contoh" saat data memuat transaksi `sample` (SPEC 17).
+
+**Selesai jika:** rekap, laba bersih, dan saldo kas cocok dengan hitungan manual dari data seed.
+
+## Tahap 6: Laporan bulanan PDF (12 Des)
 - [ ] `lib/pdf/`: PDF laporan sesuai SPEC 5.1 (ringkasan, total per hari, lampiran, QR, dataHash tercetak).
-- [ ] `lib/chain/`: klien viem untuk Sepolia, fungsi kirim hash dan baca/validasi untuk kedua mode (`contract` dan `tx-data`, SPEC 3.5 dan 3.6), dipilih lewat `SEAL_MODE` dan dibaca dari `reports.seal_mode`. Isi saldo wallet testnet sejak awal fase.
-- [ ] `POST /api/reports/[period]/seal` sesuai urutan SPEC bagian 5, termasuk penanganan gagal di langkah 7 dan pencegahan segel ganda.
+- [ ] Isi tambahan 5.1: prive, saldo kas awal dan akhir, label "DATA CONTOH" bila ada transaksi `sample`, dan "Periode sampai tanggal ..." bila `covered_until` terisi (segel lewat `ALLOW_SEAL_CURRENT_PERIOD`).
 - [ ] Halaman `/reports`: daftar periode, pratinjau, tombol **Segel laporan**, daftar laporan tersegel, unduh PDF tersimpan.
+
+**Selesai jika:** satu laporan berhasil disegel end-to-end di Sepolia; PDF terunduh identik dengan yang disimpan (hash file sama); periode terkunci dan tidak bisa diedit.
+
+## Tahap 7: Verifikasi publik (13 Des)
 - [ ] Halaman publik `/v/[docId]`: pemeriksaan data, ringkasan, total per hari, tautan Etherscan (SPEC 6.1).
-- [ ] Tes integrasi alur segel (klien blockchain di-mock) dan penguncian periode.
+- [ ] Ringkasan menampilkan prive dan laba bersih; label "Data contoh"; saldo kas tidak ditampilkan (SPEC 6.1 langkah 4).
+- [ ] **Unggah PDF untuk dicek (13 Des, inti):** komponen klien sesuai SPEC 6.2, hash dihitung di browser, tabel hasil gabungan.
 
-**Selesai jika:** satu laporan berhasil disegel end-to-end di Sepolia; PDF terunduh identik dengan yang disimpan (hash file sama); QR membuka halaman verifikasi yang menampilkan "cocok"; mengubah satu angka di database setelah segel membuat pemeriksaan data "tidak cocok"; periode terkunci dan tidak bisa diedit.
+**Selesai jika:** QR membuka halaman verifikasi yang menampilkan "cocok"; mengubah satu angka di database setelah segel membuat pemeriksaan data "tidak cocok"; PDF asli diunggah menghasilkan "cocok"; PDF yang diubah satu karakter menghasilkan "tidak cocok".
 
-## Fase 3: Tambahan keandalan (13-14 Des)
-- [ ] **Audit log:** pencatatan di semua aksi pada SPEC 10.1, tampilan riwayat di UI.
-- [ ] **Unggah PDF untuk dicek:** komponen klien sesuai SPEC 6.2, hash dihitung di browser, tabel hasil gabungan.
-- [ ] **Skor kesiapan modal:** `lib/scoring/` dengan tes, `GET /api/readiness`, kartu di dashboard dengan rincian dan catatan "indikator".
-- [ ] Periksa seluruh pesan galat dan keadaan kosong (belum ada transaksi, belum ada laporan).
+**Garis batas 13 Des:** Fondasi dan Tahap 1 sampai 7 harus mulus sebelum mengerjakan tambahan.
 
-**Selesai jika:** PDF asli diunggah menghasilkan "cocok"; PDF yang diubah satu karakter menghasilkan "tidak cocok"; setiap perubahan transaksi muncul di audit log dengan nilai sebelum dan sesudah; skor berubah saat data berubah.
+## Tambahan (14-15 Des, fitur dibekukan akhir 15 Des)
+- [ ] **Pertumbuhan bulan ke bulan (14 Des):** grafik 12 bulan dan angka selisih serta persen untuk pemasukan, pengeluaran, dan laba bersih; "belum ada pembanding" untuk bulan pertama dan pembanding 0 (SPEC 16.4), dengan tes; ikut di PDF bulanan (5.1).
+- [ ] **Laporan tahunan (15 Des):** `POST /api/reports/annual/[year]/seal` (SPEC 5.3), aturan BR-11 dengan pesan jelas, `dataHash` tahunan (3.8) termasuk `covered_until`, PDF tahunan (5.4), verifikasi `/v/[docId]` untuk `kind = 'annual'`, dan tes integrasi (`ANNUAL_NOT_READY`, `ANNUAL_DATA_MISMATCH`, sukses).
+- [ ] **Ringkasan per saluran (14 Des):** tunai/QRIS/transfer di dashboard dan PDF (SPEC 16.3), dengan tes invarian jumlah.
+- [ ] **Peringatan kas menipis dan pengeluaran melonjak (14 Des):** aturan SPEC 16.5 dengan ambang dari env (`ALERT_CASH_LOW_DAYS`, `ALERT_SPEND_SPIKE_PERCENT`, `ALERT_SPEND_SPIKE_MIN_RUPIAH`), dengan tes di sekitar ambang.
+- [ ] **Audit log (14 Des):** pencatatan di semua aksi pada SPEC 10.1, tampilan riwayat di UI.
+- [ ] **Skor kesiapan modal (15 Des):** `lib/scoring/` dengan tes, `GET /api/readiness`, kartu di dashboard dengan rincian dan catatan "indikator".
+- [ ] Periksa seluruh pesan galat dan keadaan kosong (belum ada transaksi, belum ada laporan). (16 Des pagi, fitur kecil saja)
 
-## Fase 4: Token akses (15 Des) *(korbankan ke-2 jika terlambat)*
+**Selesai jika:** setiap perubahan transaksi muncul di audit log dengan nilai sebelum dan sesudah; skor berubah saat data berubah; laporan tahunan ditolak dengan pesan jelas bila ada bulan bertransaksi yang belum disegel.
+
+## Token akses (15 Des) *(korbankan ke-2 jika terlambat)*
 - [ ] `POST /api/share-tokens`, `DELETE /api/share-tokens/[id]`; token acak, hanya hash yang disimpan, masa berlaku 1/7/30 hari.
 - [ ] Halaman `/share`: buat token, salin tautan, lihat dan cabut token.
 - [ ] `/v/[docId]?t=<token>`: tampilkan rincian transaksi hanya jika token valid.
@@ -68,7 +109,7 @@ Jika kontrak belum siap saat endpoint segel dibutuhkan, jalankan dengan `SEAL_MO
 
 **Selesai jika:** tautan dengan token valid menampilkan rincian; tautan yang sama ditolak setelah dicabut; halaman publik tanpa token tidak pernah menampilkan rincian.
 
-## Fase 5: Input suara (16 Des) *(korbankan pertama jika terlambat)*
+## Input suara (15 Des) *(korbankan pertama jika terlambat)*
 - [ ] Tombol suara dengan Web Speech API (`id-ID`), tersembunyi jika tidak didukung.
 - [ ] `POST /api/voice/parse` dengan LLM, validasi `zod`, ulang sekali, lalu parser aturan cadangan (SPEC 10.4).
 - [ ] Tampilan draf transaksi untuk dikonfirmasi atau dikoreksi.
@@ -77,7 +118,7 @@ Jika kontrak belum siap saat endpoint segel dibutuhkan, jalankan dengan `SEAL_MO
 
 **Selesai jika:** kalimat contoh menjadi draf transaksi yang benar dan bisa dikonfirmasi; saat LLM dimatikan atau gagal, parser aturan atau input manual tetap berfungsi tanpa galat mentah.
 
-## Fase 6: Pengerasan, deploy akhir, demo (17 Des)
+## Fase 6: Pengujian, pengerasan, deploy akhir, demo (16 Des siang - 17 Des)
 - [ ] Jalankan daftar tes manual SPEC bagian 11 di URL Vercel produksi.
 - [ ] Periksa keamanan: tidak ada rahasia di repositori atau kode klien (cari `PRIVATE_KEY`, `SERVICE_ROLE`, `LLM_API_KEY` di repo dan bundel), RLS aktif di semua tabel.
 - [ ] Periksa kecepatan muat dan responsivitas; perbaiki bug.

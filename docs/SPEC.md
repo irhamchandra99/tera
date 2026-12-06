@@ -5,7 +5,9 @@ Dokumen ini adalah sumber kebenaran untuk aturan hash, data, alur, dan API. Jika
 ## 1. Istilah
 - **Usaha (business):** satu UMKM milik satu pemilik.
 - **Periode:** satu bulan kalender, format `YYYY-MM`. Status: `open` atau `sealed`.
-- **Transaksi:** satu catatan pemasukan (`in`) atau pengeluaran (`out`) dengan nominal rupiah bulat.
+- **Transaksi:** satu catatan pemasukan (`in`), pengeluaran usaha (`out`), atau prive (`prive`, uang usaha yang diambil pemilik untuk keperluan pribadi) dengan nominal rupiah bulat dan satu saluran pembayaran.
+- **Saluran pembayaran (`channel`):** `cash` (Tunai), `qris` (QRIS), atau `transfer` (Transfer). Nilai kolom memakai bahasa Inggris; label di UI dan PDF memakai Bahasa Indonesia.
+- **Laporan:** bulanan (`monthly`, satu periode `YYYY-MM`) atau tahunan (`annual`, satu tahun `YYYY`). Keduanya memakai format `docId`, kontrak, dan jalur segel yang sama.
 - **dataHash:** sidik jari SHA-256 dari data transaksi satu periode (lihat bagian 3).
 - **fileHash:** sidik jari SHA-256 dari byte file PDF laporan final.
 - **docId:** ID dokumen laporan, format `TERA-` + 8 karakter huruf besar/angka acak (regex `^TERA-[A-Z0-9]{8}$`), dibuat sebelum PDF dibuat. Karakter dipilih dengan generator acak yang aman secara kriptografis (`crypto.randomInt` di Node atau `crypto.getRandomValues` dengan rejection sampling agar tidak bias), bukan `Math.random`. Kolom `reports.doc_id` unik; jika insert bentrok dengan `doc_id` yang sudah ada, buat `docId` baru.
@@ -21,27 +23,70 @@ Dokumen ini adalah sumber kebenaran untuk aturan hash, data, alur, dan API. Jika
 - BR-07 Halaman verifikasi publik hanya menampilkan ringkasan dan total per hari; rincian hanya dengan token akses.
 - BR-08 Tera membuktikan data tidak berubah sejak disegel, bukan kebenaran data awal.
 - BR-09 Penyegelan hanya boleh untuk periode yang sudah berakhir atau hari ini adalah hari terakhir periode, dan hanya jika ada minimal 1 transaksi `confirmed`. (Untuk demo lomba, sediakan opsi pengembangan `ALLOW_SEAL_CURRENT_PERIOD=true` agar periode berjalan dapat disegel.)
+- BR-10 Prive mengurangi saldo kas, tetapi bukan biaya usaha: prive tidak masuk total pengeluaran dan tidak mengurangi laba bersih (bagian 16).
+- BR-11 Laporan tahunan hanya boleh disegel jika: (a) tahun itu sudah berakhir menurut zona Asia/Jakarta, atau `ALLOW_SEAL_CURRENT_PERIOD=true`; (b) setiap bulan pada tahun itu yang memiliki minimal satu transaksi `confirmed` sudah punya laporan bulanan berstatus `sealed`; (c) ada minimal satu laporan bulanan tersegel pada tahun itu. Jika tidak terpenuhi, tolak dengan kode `ANNUAL_NOT_READY` dan pesan yang menyebut bulan mana yang belum disegel (misalnya "Bulan Maret dan Juli 2026 belum disegel. Segel dulu laporan bulanannya.").
+- BR-12 Data contoh hanya dibuat oleh skrip seed di server dengan `source = 'sample'`. API menolak `source = 'sample'` dari klien. Setiap tampilan, PDF, dan halaman verifikasi yang memuat transaksi `sample` wajib berlabel "Data contoh" (bagian 17).
 
 ## 3. Aturan hash (WAJIB, satu-satunya sumber)
 
 Semua dihitung oleh modul `lib/hash/`. Fungsi SHA-256 menghasilkan string heksadesimal huruf kecil 64 karakter.
 
+### 3.0 Data kanonis (dibekukan 7 Des 2026)
+Aturan di bagian ini menentukan byte yang di-hash. Mengubah satu aturan mengubah semua hash, sehingga laporan yang sudah disegel tidak bisa diverifikasi lagi. Perubahan hanya boleh dengan persetujuan Irham, dicatat di bagian 13, dan disertai pembaruan vektor uji (11.1).
+
+**Serialisasi JSON kanonis (`canonicalJson`)**
+- Objek: kunci diurutkan naik menurut urutan code unit. Semua kunci yang dipakai berupa ASCII huruf kecil dan `_`, sehingga urutannya sama dengan urutan byte. Tidak ada spasi atau baris baru di luar string.
+- Array: urutan elemen ditentukan aturan di bagian ini (misalnya urutan transaksi dalam satu hari), bukan urutan dari pemanggil.
+- String: di-escape seperti `JSON.stringify` ECMAScript: `"` menjadi `\"`, `\` menjadi `\\`, karakter kontrol U+0000 sampai U+001F menjadi `\b`, `\f`, `\n`, `\r`, `\t`, atau `\u00xx` (heks huruf kecil). Karakter non-ASCII dan `/` tidak di-escape. String wajib Unicode valid (tanpa surrogate tunggal); jika tidak, tolak.
+- Angka: hanya bilangan bulat aman (`Number.isSafeInteger`), ditulis desimal tanpa tanda `+`, tanpa nol di depan, tanpa titik, tanpa eksponen. Bilangan negatif hanya muncul pada ringkasan tahunan (`net_profit`). Float, `NaN`, `Infinity`, `-0`, dan nilai di luar rentang aman ditolak dengan galat; jangan dibulatkan.
+- Literal `null`, `true`, `false` apa adanya. `undefined` dan kunci yang tidak terdaftar di bagian ini ditolak.
+- String hasil di-encode UTF-8, lalu di-hash.
+
+**SHA-256:** `sha256(s)` = SHA-256 dari byte UTF-8 string `s`, hasil heksadesimal huruf kecil 64 karakter. Untuk blockchain, hash diubah menjadi `bytes32` = `0x` + 64 karakter heks (3.5).
+
+**Normalisasi teks** (untuk `item` dan `note`), berurutan: (1) Unicode NFC (`normalize("NFC")`); (2) setiap rangkaian whitespace (`/\s+/gu`, termasuk spasi tak terputus U+00A0) diganti satu spasi U+0020; (3) buang spasi di awal dan akhir. Huruf besar dan kecil tidak diubah. Normalisasi dilakukan saat menyimpan (API) dan diulang saat hashing; hasilnya sama karena normalisasi idempoten.
+
+**Transaksi kanonis.** Hanya transaksi `status = 'confirmed'`. Satu transaksi menjadi objek dengan tepat 10 kunci berikut (ditulis sesuai urutan kunci kanonis):
+
+| Kunci | Kolom | Tipe | Aturan |
+|---|---|---|---|
+| `amount` | `amount` | bilangan bulat | rupiah bulat, `0 <= amount <= 1000000000000`, tanpa desimal dan pemisah ribuan |
+| `channel` | `channel` | string | `"cash"`, `"qris"`, atau `"transfer"` |
+| `corrects_id` | `corrects_id` | string atau `null` | UUID huruf kecil |
+| `created_at` | `created_at` | string | waktu server dalam UTC, format `YYYY-MM-DDTHH:mm:ss.sssZ` (selalu 3 digit milidetik dan akhiran `Z`), dibentuk oleh kode `lib/hash/` (lihat aturan `created_at` di bawah tabel). Kolom bertipe `timestamptz(3)` sehingga tidak ada presisi di bawah milidetik |
+| `id` | `id` | string | UUID huruf kecil |
+| `item` | `item` | string | setelah normalisasi teks; tidak boleh kosong |
+| `note` | `note` | string atau `null` | setelah normalisasi teks; string kosong menjadi `null` |
+| `quantity` | `quantity` | bilangan bulat atau `null` | `>= 1` |
+| `source` | `source` | string | `"manual"`, `"voice"`, atau `"sample"` |
+| `type` | `type` | string | `"in"`, `"out"`, atau `"prive"` |
+
+**Aturan `created_at`:** string kanonis selalu dibentuk oleh kode, tidak pernah memakai teks waktu bawaan database atau PostgREST. Teks bawaan bisa berbeda untuk instan yang sama, misalnya `2026-11-03 02:15:09.12+00`, `2026-11-03T09:15:09.12+07:00` (zona sesi berbeda), atau tanpa pecahan detik bila milidetiknya 0. `lib/hash/` mengurai nilai menjadi instan waktu (`Date`), lalu menulis `toISOString()`, yang selalu menghasilkan UTC, 3 digit milidetik, dan akhiran `Z`. Masukan tanpa zona waktu atau dengan lebih dari 3 digit pecahan detik ditolak dengan galat (jangan dipotong atau dibulatkan diam-diam).
+
+Contoh satu transaksi kanonis (satu baris, tanpa spasi):
+```
+{"amount":60000,"channel":"qris","corrects_id":null,"created_at":"2026-11-03T02:15:09.120Z","id":"0b6e3c1a-4d2f-4e8a-9c71-2f5d8a1b3c4e","item":"Es teh","note":null,"quantity":12,"source":"manual","type":"in"}
+```
+
+**Hari kanonis:** `{"d":"YYYY-MM-DD","t":[...]}`. `t` berisi transaksi kanonis dengan `trx_date = d`, diurutkan menurut `created_at` kanonis naik (perbandingan string), lalu `id` naik (perbandingan byte). Hari tanpa transaksi ditulis `"t":[]`.
+
+**Ikut di-hash lewat struktur, bukan sebagai kunci transaksi:** `business_id` dan `period` (lewat genesis 3.2 dan rumus 3.3), serta `trx_date` (lewat `d`).
+
+**Tidak di-hash:**
+- `status`: hanya penyaring. `confirmed` masuk, `draft` tidak.
+- Seluruh nilai turunan (bagian 16): total, laba bersih, saldo kas, ringkasan per saluran, pertumbuhan, peringatan, dan skor kesiapan modal.
+- Label tampilan (nama saluran, nama jenis, format rupiah), `businesses.name`, `businesses.type`, dan `businesses.opening_cash`.
+- Isi tabel `daily_hashes`, `reports`, `share_tokens`, dan `audit_logs`.
+
+Nama usaha dan nilai turunan yang tercetak di PDF tetap terlindungi oleh `fileHash`, bukan oleh `dataHash`.
+
 ### 3.1 Normalisasi transaksi
-Hanya transaksi `confirmed` pada periode itu. Untuk satu transaksi, bentuk array tetap:
-```
-[id, type, item, quantity, amount, corrects_id_or_null]
-```
-- `id`: UUID huruf kecil.
-- `type`: `"in"` atau `"out"`.
-- `item`: teks setelah `trim()`, spasi berurutan dipadatkan jadi satu, Unicode dinormalkan ke NFC.
-- `quantity`: bilangan bulat >= 1, atau `null` jika tidak ada.
-- `amount`: bilangan bulat rupiah >= 0 (tanpa desimal, tanpa pemisah ribuan).
-- `corrects_id_or_null`: UUID atau `null`.
+Hanya transaksi `confirmed` pada periode itu, masing-masing dibentuk menjadi transaksi kanonis (3.0). `trx_date` dan `created_at` mengikuti BR-05 (`created_at` selalu diisi server).
 
 ### 3.2 Hash harian (berantai)
 Untuk setiap tanggal `d` dalam periode, urut dari tanggal 1 sampai tanggal terakhir bulan itu (termasuk hari tanpa transaksi):
 1. Ambil transaksi dengan `trx_date = d`, urutkan menurut `created_at` naik, lalu `id` naik.
-2. `dayCanon = JSON.stringify({ d: "YYYY-MM-DD", t: [array transaksi bentuk 3.1] })` (tanpa spasi tambahan, urutan kunci persis `d` lalu `t`).
+2. `dayCanon = canonicalJson({ d: "YYYY-MM-DD", t: [transaksi kanonis 3.0] })` (hari kanonis 3.0; urutan kunci `d` lalu `t`, tanpa spasi).
 3. `prev` = `"GENESIS|<businessId>|<period>"` untuk hari pertama; selain itu hash harian sebelumnya.
 4. `dailyHash[d] = sha256(prev + "|" + dayCanon)`.
 
@@ -49,6 +94,12 @@ Untuk setiap tanggal `d` dalam periode, urut dari tanggal 1 sampai tanggal terak
 ```
 dataHash = sha256(businessId + "|" + period + "|" + dailyHash[1] + "|" + ... + "|" + dailyHash[N])
 ```
+
+**Periode belum berakhir (segel lewat `ALLOW_SEAL_CURRENT_PERIOD=true`).** Jika periode disegel sebelum hari terakhirnya, tanggal cakupan `U` (tanggal hari segel menurut Asia/Jakarta, format `YYYY-MM-DD`) disimpan di `reports.covered_until` dan ikut di-hash. Rantai harian hanya sampai `U`, lalu ditambah penanda:
+```
+dataHash = sha256(businessId + "|" + period + "|" + dailyHash[1] + "|" + ... + "|" + dailyHash[U] + "|UNTIL|" + U)
+```
+Segel periode penuh tidak pernah memuat `UNTIL`, sehingga kedua bentuk tidak bisa tertukar. Verifikasi menghitung ulang dengan `covered_until` dari baris `reports`; mengubah tanggal itu di database membuat pemeriksaan data "tidak cocok". Hari setelah `U` tidak mungkin berisi transaksi: BR-05 melarang tanggal di masa depan, dan setelah segel periodenya terkunci.
 
 ### 3.4 fileHash
 `fileHash = sha256(byte file PDF final)`. Dihitung dari byte yang disimpan di Storage. Di browser pakai `crypto.subtle.digest("SHA-256", arrayBuffer)`.
@@ -79,6 +130,23 @@ Pengiriman tidak dianggap gagal hanya karena receipt belum datang. `tx_hash` dis
 - `fileHash` dari byte yang sama selalu sama; satu byte berbeda menghasilkan hash berbeda.
 - Dua usaha dengan data identik menghasilkan dataHash berbeda (karena `businessId`).
 - Contoh vektor tetap (golden test): simpan satu input dan hash hasil agar perubahan tak sengaja pada canonicalize langsung terdeteksi.
+- Seluruh vektor uji dan tes perubahan satu karakter di 11.1, termasuk `dataHash` tahunan (3.8).
+
+### 3.8 dataHash tahunan
+```
+annualDataHash = sha256(canonicalJson({
+  business_id: "<uuid huruf kecil>",
+  months: [ { data_hash: "<64 heks>", period: "YYYY-MM" }, ... ],
+  covered_until: "YYYY-MM-DD" atau null,
+  summary: { net_profit, total_in, total_out, total_prive, transaction_count },
+  year: "YYYY"
+}))
+```
+- `covered_until`: `null` jika tahun sudah berakhir. Jika segel dibuat sebelum tahun berakhir (lewat `ALLOW_SEAL_CURRENT_PERIOD=true`), isinya tanggal hari segel menurut Asia/Jakarta. Nilai ini disimpan di `reports.covered_until` dan ikut di-hash, sehingga tidak bisa diubah tanpa membuat verifikasi "tidak cocok". Laporan bulanan yang dicakup memakai `covered_until` miliknya masing-masing (3.3).
+- `months`: satu entri untuk setiap laporan bulanan berstatus `sealed` pada tahun itu, diurutkan menurut `period` naik. Bulan tanpa transaksi `confirmed` tidak punya laporan dan tidak dimasukkan.
+- `data_hash` setiap bulan dihitung ulang dari database (3.1 sampai 3.3) dan harus sama dengan `reports.data_hash` bulan itu. Jika berbeda, segel ditolak dengan kode `ANNUAL_DATA_MISMATCH`.
+- `summary` adalah bilangan bulat yang dihitung dari transaksi `confirmed` pada bulan-bulan di `months`, dengan rumus 16.1: `total_in`, `total_out`, `total_prive`, `net_profit = total_in - total_out` (boleh negatif), dan `transaction_count`.
+- Laporan tahunan punya `fileHash` sendiri dari PDF tahunan (5.4) dan `docId` baru dengan format yang sama (`^TERA-[A-Z0-9]{8}$`).
 
 ## 4. Skema data (Supabase, Postgres)
 
@@ -88,6 +156,7 @@ create table businesses (
   owner_id uuid not null references auth.users(id) on delete cascade,
   name text not null,
   type text,
+  opening_cash bigint not null default 0 check (opening_cash >= 0 and opening_cash <= 1000000000000),  -- saldo kas awal sebelum transaksi pertama (16.2); tidak di-hash
   created_at timestamptz not null default now()
 );
 
@@ -105,15 +174,16 @@ create table transactions (
   business_id uuid not null references businesses(id) on delete cascade,
   period text not null,
   trx_date date not null,
-  type text not null check (type in ('in','out')),
+  type text not null check (type in ('in','out','prive')),
+  channel text not null default 'cash' check (channel in ('cash','qris','transfer')),
   item text not null,
   quantity int check (quantity is null or quantity >= 1),
-  amount bigint not null check (amount >= 0),
-  source text not null default 'manual' check (source in ('manual','voice')),
+  amount bigint not null check (amount >= 0 and amount <= 1000000000000),  -- batas atas agar aman sebagai bilangan bulat JavaScript (3.0)
+  source text not null default 'manual' check (source in ('manual','voice','sample')),  -- 'sample' hanya dari skrip seed (BR-12, 4.1)
   status text not null default 'confirmed' check (status in ('draft','confirmed')),
   corrects_id uuid references transactions(id),
   note text,
-  created_at timestamptz not null default now()
+  created_at timestamptz(3) not null default now()  -- presisi milidetik, sama dengan format kanonis (3.0)
 );
 create index on transactions (business_id, period, trx_date);
 
@@ -121,7 +191,10 @@ create table reports (
   id uuid primary key default gen_random_uuid(),
   doc_id text not null unique check (doc_id ~ '^TERA-[A-Z0-9]{8}$'),
   business_id uuid not null references businesses(id) on delete cascade,
-  period text not null,
+  kind text not null default 'monthly' check (kind in ('monthly','annual')),
+  period text not null,                 -- 'YYYY-MM' untuk monthly, 'YYYY' untuk annual
+  check ((kind = 'monthly' and period ~ '^\d{4}-(0[1-9]|1[0-2])$') or (kind = 'annual' and period ~ '^\d{4}$')),
+  covered_until date,                   -- null = periode/tahun penuh; diisi tanggal segel bila disegel sebelum berakhir (ALLOW_SEAL_CURRENT_PERIOD); ikut di-hash (3.3, 3.8)
   data_hash text not null,
   file_hash text not null,
   file_path text not null,
@@ -155,7 +228,7 @@ create table audit_logs (
   id bigint generated always as identity primary key,
   business_id uuid not null references businesses(id) on delete cascade,
   actor_id uuid,
-  action text not null,       -- trx_create | trx_update | trx_delete | trx_confirm | period_seal | token_create | token_revoke
+  action text not null,       -- trx_create | trx_update | trx_delete | trx_confirm | period_seal | year_seal | token_create | token_revoke
   entity text not null,
   entity_id text,
   before jsonb,
@@ -166,6 +239,7 @@ create table audit_logs (
 
 ### 4.1 Aturan penguncian di database
 - Trigger pada `transactions`: tolak `insert/update/delete` jika `periods.status = 'sealed'` untuk `(business_id, period)` (kecuali koreksi pada periode `open`), atau jika ada baris `reports` berstatus `pending` untuk `(business_id, period)` (data sedang menunggu konfirmasi segel dan tidak boleh berubah).
+- Trigger pada `transactions`: tolak `insert` atau `update` yang membuat `source = 'sample'` kecuali dari service role (skrip seed, BR-12).
 - Trigger pada `audit_logs`: tolak `update` dan `delete`.
 - Tabel `reports` dan `daily_hashes` ditulis hanya oleh server (service role).
 
@@ -179,7 +253,7 @@ create table audit_logs (
 Urutan wajib:
 1. Verifikasi pengguna dan kepemilikan usaha; periode `open`; ada transaksi `confirmed`; periode memenuhi BR-09.
 2. Kunci pengerjaan (cegah penyegelan ganda): tandai periode sedang diproses, atau gunakan transaksi database dan unique constraint pada `reports`.
-3. Hitung hash harian dan `dataHash` (bagian 3) dari data terkini; simpan `daily_hashes`.
+3. Hitung hash harian dan `dataHash` (bagian 3) dari data terkini; simpan `daily_hashes`. Jika periode belum berakhir (hanya mungkin dengan `ALLOW_SEAL_CURRENT_PERIOD=true`), isi `covered_until` dan pakai bentuk `UNTIL` di 3.3.
 4. Buat `docId` (format dan generator di bagian 1).
 5. Buat PDF final (bagian 5.1) berisi `docId`, QR, dan `dataHash` tercetak.
 6. Hitung `fileHash` dari byte PDF; unggah PDF ke Storage (bucket privat `reports`). PDF **wajib sudah dibuat dan tersimpan sebelum transaksi dikirim** (langkah 7); jangan menunda pembuatan atau unggah PDF sampai setelah konfirmasi.
@@ -195,8 +269,9 @@ Urutan wajib:
 Invarian: tidak ada periode `sealed` tanpa `tx_hash` dan tanpa seal on-chain yang hash-nya sama persis. Selama laporan `pending`, periode tidak boleh diubah (4.1) dan tidak boleh disegel ulang (unique `(business_id, period)` pada `reports`).
 
 ### 5.1 Isi PDF
-- Header: nama usaha, periode, `docId`.
-- Ringkasan: total pemasukan, total pengeluaran, laba bersih.
+- Header: nama usaha, periode, `docId`. Jika `covered_until` terisi, tulis di bawah periode: "Periode sampai tanggal <covered_until>" (format tanggal Indonesia, misalnya "7 Desember 2026"). Jika laporan memuat transaksi `source = 'sample'`, setiap halaman diberi tulisan "DATA CONTOH" di header (BR-12).
+- Ringkasan: total pemasukan, total pengeluaran, prive, laba bersih, saldo kas awal dan akhir periode, serta pertumbuhan dibanding bulan sebelumnya (rumus bagian 16; nilai yang tercetak dibekukan oleh `fileHash`).
+- Ringkasan per saluran pembayaran (16.3).
 - Tabel total per hari (pemasukan, pengeluaran, laba).
 - Lampiran: rincian seluruh transaksi urut tanggal.
 - Kolom bukti: `dataHash`, tanggal segel, tulisan "Verifikasi di: `APP_BASE_URL/v/<docId>`", QR menuju URL itu.
@@ -216,13 +291,30 @@ Dijalankan saat pengguna membuka halaman laporan atau memanggil ulang `POST /api
 
    Ini aman (idempoten): jika transaksi lama ternyata ikut ter-mine, salah satu transaksi akan revert `AlreadySealed` dengan hash yang sama, dan itu dianggap sukses. Pada mode `tx-data`, transaksi lama yang ikut ter-mine hanya menjadi catatan ganda dengan data yang sama; verifikasi memakai `tx_hash` yang tersimpan.
 
+### 5.3 Segel laporan tahunan (`POST /api/reports/annual/[year]/seal`)
+Memakai urutan bagian 5 langkah 1 sampai 10, kontrak yang sama, dan `docId` baru. Perbedaannya:
+1. Langkah 1: periksa BR-11 (bukan BR-09). Jika gagal, tolak dengan `ANNUAL_NOT_READY` dan daftar bulan yang belum disegel.
+2. Langkah 3: hitung `dataHash` tahunan (3.8), termasuk `covered_until` bila tahun belum berakhir. Tidak menulis `daily_hashes`.
+3. Langkah 5: buat PDF tahunan (5.4).
+4. Langkah 7: baris `reports` dengan `kind = 'annual'` dan `period = 'YYYY'`. Unique `(business_id, period)` mencegah dua laporan tahunan untuk tahun yang sama.
+5. Langkah 9: ubah `reports.status = 'sealed'` dan `sealed_at`, lalu tulis `audit_logs` dengan aksi `year_seal`. Tabel `periods` tidak diubah, karena semua bulan yang dicakup sudah terkunci.
+6. Rekonsiliasi `pending` (5.2) berlaku sama.
+
+### 5.4 Isi PDF tahunan
+- Header: nama usaha, tahun, `docId`, dan label "DATA CONTOH" bila ada transaksi `sample`. Jika `covered_until` terisi, tulis "Periode sampai tanggal <covered_until>" di bawah tahun.
+- Ringkasan tahunan: `total_in`, `total_out`, `total_prive`, `net_profit`, saldo kas awal dan akhir tahun.
+- Tabel per bulan: pemasukan, pengeluaran, prive, laba bersih, dan pertumbuhan bulan ke bulan (16.4), ditambah grafik 12 bulan.
+- Ringkasan per saluran untuk satu tahun (16.3).
+- Daftar laporan bulanan yang dicakup: periode, `docId` bulanan, dan `dataHash` bulanan.
+- Kolom bukti dan catatan sama dengan 5.1 (`dataHash` tahunan, tanggal segel, URL verifikasi, QR). `fileHash` dan `tx_hash` tidak dicetak.
+
 ## 6. Alur verifikasi
 ### 6.1 Halaman publik `/v/[docId]` (server component)
 1. Validasi format `docId` dengan `^TERA-[A-Z0-9]{8}$` (tanpa mengubah huruf atau memangkas spasi); tidak cocok: tampilkan "Dokumen tidak ditemukan". Cari `reports` berdasarkan `doc_id`. Tidak ada: tampilkan "Dokumen tidak ditemukan". Berstatus `pending`: tampilkan "Segel sedang menunggu konfirmasi jaringan" tanpa hasil verifikasi.
    Kontrak meng-hash `docId` sebagai byte mentah tanpa normalisasi, jadi `getSeal` selalu dipanggil dengan nilai `doc_id` dari baris `reports`, bukan dari URL atau input pengguna.
 2. Baca dari blockchain sesuai `reports.seal_mode` (3.6): `dataHash`, `fileHash`, dan waktu segel, dengan validasi sumber (alamat kontrak atau `from`).
-3. **Pemeriksaan data:** hitung ulang `dataHash` dari database (bagian 3) dan bandingkan dengan on-chain. Hasil: `cocok` / `tidak cocok`.
-4. Tampilkan: status, nama usaha, periode, tanggal segel, total pemasukan/pengeluaran/laba, tabel total per hari (dari data tersegel), hash singkat, tautan ke Sepolia Etherscan (`https://sepolia.etherscan.io/tx/<tx_hash>`).
+3. **Pemeriksaan data:** hitung ulang `dataHash` dari database (bagian 3; untuk `kind = 'annual'` memakai 3.8) dan bandingkan dengan on-chain. Hasil: `cocok` / `tidak cocok`.
+4. Tampilkan: status, jenis laporan (bulanan atau tahunan), nama usaha, periode atau tahun, tanggal segel, total pemasukan/pengeluaran/prive/laba bersih, tabel total per hari (bulanan) atau per bulan (tahunan) dari data tersegel, hash singkat, tautan ke Sepolia Etherscan (`https://sepolia.etherscan.io/tx/<tx_hash>`). Jika laporan memuat transaksi `sample`, tampilkan label "Data contoh" di dekat status. Jika `covered_until` terisi, tampilkan "Periode sampai tanggal <covered_until>" tepat di bawah periode atau tahun. Saldo kas dan peringatan tidak ditampilkan di halaman publik, karena saldo bergantung pada data di luar laporan (16.2).
 5. Tampilkan komponen **Unggah PDF** (6.2).
 6. Jika URL memuat `?t=<token>` yang valid (belum kedaluwarsa, belum dicabut): tampilkan juga rincian transaksi. Token tidak valid: abaikan token, jangan tampilkan rincian, tampilkan pesan "Tautan tidak berlaku".
 
@@ -247,13 +339,14 @@ Semua input divalidasi dengan `zod`. Respons galat: `{ error: { code, message } 
 
 | Metode dan path | Fungsi | Auth |
 |---|---|---|
-| `POST /api/transactions` | Tambah transaksi (`trx_date`, `type`, `item`, `quantity?`, `amount`, `source`) | Pemilik |
+| `POST /api/transactions` | Tambah transaksi (`trx_date`, `type` in/out/prive, `channel`, `item`, `quantity?`, `amount`, `note?`, `source` manual/voice; `sample` ditolak) | Pemilik |
 | `GET /api/transactions?period=&type=&from=&to=` | Daftar transaksi | Pemilik |
 | `PATCH /api/transactions/[id]` | Ubah transaksi (hanya periode `open`) | Pemilik |
 | `DELETE /api/transactions/[id]` | Hapus (hanya periode `open`) | Pemilik |
 | `POST /api/transactions/[id]/confirm` | Ubah `draft` menjadi `confirmed` | Pemilik |
-| `GET /api/dashboard?period=` | Rekap harian dan bulanan, data grafik | Pemilik |
-| `POST /api/reports/[period]/seal` | Proses segel (bagian 5) | Pemilik |
+| `GET /api/dashboard?period=` | Rekap harian dan bulanan, laba bersih, saldo kas, ringkasan per saluran, pertumbuhan bulan ke bulan, peringatan, data grafik (bagian 16) | Pemilik |
+| `POST /api/reports/[period]/seal` | Proses segel laporan bulanan (bagian 5) | Pemilik |
+| `POST /api/reports/annual/[year]/seal` | Proses segel laporan tahunan (5.3) | Pemilik |
 | `GET /api/reports` | Daftar laporan tersegel | Pemilik |
 | `GET /api/reports/[id]/download` | Unduh PDF tersimpan (tanda tangan URL singkat) | Pemilik |
 | `GET /api/verify/[docId]` | Data verifikasi publik (hanya field yang diizinkan) | Publik |
@@ -269,9 +362,9 @@ Catatan: token akses dibuat acak minimal 32 byte (base64url). Hanya `sha256(toke
 |---|---|
 | `/` | Landing page publik (bagian 15) |
 | `/login` | Daftar dan masuk, lalu diarahkan ke `/dashboard` |
-| `/dashboard` | Rekap harian dan bulanan, grafik, skor kesiapan modal |
-| `/transactions` | Catat (form cepat, tombol suara), buku kas, filter, draf menunggu konfirmasi |
-| `/reports` | Daftar periode, pratinjau, tombol Segel, daftar laporan tersegel, unduh PDF |
+| `/dashboard` | Rekap harian dan bulanan, laba bersih, saldo kas, ringkasan per saluran, pertumbuhan bulan ke bulan, peringatan, grafik, skor kesiapan modal |
+| `/transactions` | Catat (form cepat dengan jenis masuk/keluar/prive dan saluran, tombol suara), buku kas, filter, draf menunggu konfirmasi |
+| `/reports` | Daftar periode dan tahun, pratinjau, tombol Segel (bulanan dan tahunan), daftar laporan tersegel, unduh PDF |
 | `/share` | Buat dan cabut token akses, salin tautan |
 | `/v/[docId]` | Verifikasi publik (bagian 6) |
 
@@ -317,12 +410,57 @@ Kategori: `< 40` "Belum siap", `40-69` "Mulai siap", `>= 70` "Siap diajukan". Ta
 - Tangani batas pemakaian dan galat jaringan dengan pesan ramah.
 
 ### 10.5 Unggah PDF untuk dicek
-Lihat 6.2.
+Lihat 6.2. Sejak 7 Des 2026 fitur ini termasuk verifikasi inti (dikerjakan bersama halaman `/v/[docId]`), bukan tambahan.
 
 ## 11. Pengujian
 - Unit: `lib/hash/` (bagian 3.7), `lib/scoring/`, `lib/voice/rule-parser.ts`, generator `docId` (hasil selalu cocok `^TERA-[A-Z0-9]{8}$`, memakai sumber acak kriptografis, bukan `Math.random`), validasi `docId` di halaman verifikasi (menolak awalan lain, huruf kecil, spasi, dan panjang berbeda).
 - Integrasi: alur segel (dengan klien blockchain yang di-mock) termasuk skenario: transaksi tidak terkirim (langkah 10), receipt timeout lalu `getSeal` cocok (sukses) dan belum ada (tetap `pending`), `AlreadySealed` dengan hash sama (sukses idempoten) dan berbeda (`SEAL_CONFLICT`), rekonsiliasi 5.2, kirim ulang setelah `SEAL_PENDING_TIMEOUT_MINUTES` dengan `docId` yang sama (termasuk kasus transaksi lama ikut ter-mine), dan dua segel bersamaan: boleh bentrok nonce sekali (satu coba ulang sesuai 3.5), tetapi keduanya harus akhirnya sukses dengan nonce berbeda; penguncian periode; RLS (usaha A tidak bisa membaca usaha B).
 - Manual sebelum rilis: ubah satu angka di database setelah segel, verifikasi harus "tidak cocok"; ubah satu karakter di PDF, unggah, harus "tidak cocok"; PDF asli harus "cocok".
+- Unit bagian 16: rumus laba bersih (prive tidak mengurangi laba), saldo kas, jumlah semua saluran sama dengan total periode, pertumbuhan (termasuk "belum ada pembanding" untuk bulan pertama dan pembanding 0, serta pembulatan persen), dan kedua peringatan tepat di ambang, di bawah ambang, dan di atas ambang.
+- Integrasi laporan tahunan: ditolak `ANNUAL_NOT_READY` bila ada bulan bertransaksi yang belum disegel atau masih `pending`; ditolak `ANNUAL_DATA_MISMATCH` bila data bulanan berubah; sukses bila semua bulan bertransaksi tersegel.
+
+### 11.1 Vektor uji hash (golden)
+Vektor disimpan sebagai file JSON di `lib/hash/` (input kanonis tetap dan hash yang diharapkan). Hash yang diharapkan dihitung sekali saat implementasi pertama, diperiksa manual (string kanonis dicocokkan dengan contoh di 3.0), lalu dibekukan. Setelah itu, tes gagal jika hash berubah.
+
+| ID | Input | Yang dibekukan |
+|---|---|---|
+| V1 | Satu transaksi, sama dengan contoh di 3.0 | string kanonis persis seperti contoh di 3.0, dan sha256-nya |
+| V2 | Satu hari dengan 3 transaksi diberikan dalam urutan acak, dua di antaranya punya `created_at` sama | urutan hasil (`created_at`, lalu `id`), `dayCanon`, dan hash harian |
+| V3 | Periode `2026-02` (28 hari), transaksi hanya pada tanggal 2 dan 27 | 28 hash harian (hari kosong ikut dalam rantai) dan `dataHash` |
+| V4 | `item` `"  Kopi   Susu Gula Aren "` dan `"Café"` (NFD) | sama persis dengan input yang sudah dinormalkan (`"Kopi Susu Gula Aren"`, `"Café"` NFC) |
+| V5 | `quantity` `null`, `note` `"   "`, `corrects_id` `null` | `note` menjadi `null`; hash |
+| V6 | Satu hari berisi `in`/`qris`, `out`/`transfer`, `prive`/`cash` | hash harian |
+| V7 | `item` dengan tanda kutip, backslash, baris baru, dan emoji: `Kaos "Logo" \ 🎨` + baris baru + `edisi terbatas` (baris baru menjadi spasi karena normalisasi teks; escape karakter kontrol dites terpisah di tes `canonicalJson`) | string kanonis (escape sesuai 3.0) dan hash |
+| V8 | Tahunan: 3 bulan dengan `data_hash` dari V3 dan dua nilai tetap, ditambah `summary` | string kanonis tahunan dan `annualDataHash` (3.8) |
+| V9 | Konversi `bytes32` | `0x` + 64 heks huruf kecil, panjang 66 |
+| V10 | Bolak-balik `created_at`: satu instan disimpan di kolom Postgres `timestamptz(3)`, dibaca lewat Supabase/PostgREST, lalu dikanonkan. Varian teks yang diuji: `2026-11-03 02:15:09.12+00`, `2026-11-03T02:15:09.120+00:00`, `2026-11-03T09:15:09.12+07:00`, serta instan dengan milidetik 0 (`2026-11-03 02:15:09+00`) | semua varian menjadi `"2026-11-03T02:15:09.120Z"` (dan `...09.000Z` untuk milidetik 0), dan hash transaksinya identik. Satu tes integrasi menulis ke database nyata lalu membaca kembali; tes unit memakai varian teks di atas. Masukan tanpa zona waktu dan masukan dengan 4 digit pecahan detik ditolak |
+| V11 | Periode `2026-12` disegel sebagian dengan `covered_until` `2026-12-07` | `dataHash` bentuk `UNTIL` (3.3) berbeda dengan bentuk penuh untuk data yang sama |
+| V12 | Tahunan V8 dengan `covered_until` `2026-12-07` | `annualDataHash` berbeda dengan V8 (`covered_until` `null`) |
+
+**Nilai beku (dibekukan 7 Des 2026).** Nilai di bawah dihitung oleh `lib/hash/` pertama kali, dicek silang dengan implementasi SHA-256 independen (Python `hashlib`), lalu dibekukan. **Nilai ini tidak boleh berubah**, terutama setelah segel nyata pertama: hash yang berubah berarti laporan yang sudah disegel tidak bisa diverifikasi lagi. Input lengkap setiap vektor ada di `lib/hash/vectors.ts`. Nilai lengkap, termasuk string kanonis dan 28 hash harian V3, ada di `lib/hash/vectors.json`. Jika tes vektor gagal, aturan hash telah berubah: hentikan pekerjaan dan tanyakan, jangan membuat ulang `vectors.json`.
+
+| ID | Nilai | Hash beku |
+|---|---|---|
+| V1 | sha256 transaksi kanonis | `c6ae57087087237d85a47541dcdc5cf6259944e046feab338d9da412d024a66b` |
+| V2 | hash harian 2026-11-01 | `f874b9b38e2d80ff44bd836ad782648051965ebcdc2a8eec13f2b668c0f96b14` |
+| V3 | `dataHash` periode 2026-02 | `e2e4c747142d52175c6ae4a107d6e1676d6bf97a52e9157cacc7674f85a07f83` |
+| V4a | sha256 transaksi, item `Kopi Susu Gula Aren` | `5feb4070f449d13c0a19a8fb8da3acd3d0deccac5608fe024cc16aa53462ed2a` |
+| V4b | sha256 transaksi, item `Café` | `bdca0fbecb9df57fb62962fe01e77d69d7b44840327312b1045cc374e26f7f20` |
+| V5 | sha256 transaksi | `68ee53e4c14d42da1c41c6bb03054020728565a6d967de06ab2160c2c60b423f` |
+| V6 | hash harian 2026-11-01 | `1234300707fee719b18ad96255c0e894b9b22f6ee6786d2d7e8efc97930cd07e` |
+| V7 | sha256 transaksi | `bb5f7ae2b209948b9f9d9df7332379b7ba6818490790c310a30f9f01ccac4197` |
+| V8 | `annualDataHash` 2026, `covered_until` null | `bccb2f8fba9afb451d3b1973fe1a16273c4b14b75681345f49633f0c30ea5a38` |
+| V9 | `bytes32` dari hash V1 | `0xc6ae57087087237d85a47541dcdc5cf6259944e046feab338d9da412d024a66b` |
+| V10 | sha256 transaksi untuk semua varian teks `created_at` (sama dengan V1) | `c6ae57087087237d85a47541dcdc5cf6259944e046feab338d9da412d024a66b` |
+| V11 | `dataHash` 2026-12 bentuk `UNTIL` (`covered_until` 2026-12-07) | `b02638ff9ade19831966771b3fe0d82eefb9b1668692eec5662541d182c4bbc4` |
+| V11 | `dataHash` 2026-12 bentuk penuh, data sama (pembanding) | `8fa49d5a60e119aec62b59ac61095edded5363e7750b1f8f2a8aeb0776f96b63` |
+| V12 | `annualDataHash` 2026, `covered_until` 2026-12-07 | `c870a92556b132223406d26dba213e5cd630b67c491920ba288b4ee5257b2f61` |
+
+Konstanta vektor: `businessId` = `7d1f0c2e-8b3a-4c5d-9e6f-1a2b3c4d5e6f`. String kanonis V10 = `2026-11-03T02:15:09.120Z` (milidetik 0: `2026-11-03T02:15:09.000Z`).
+
+Masukan yang wajib ditolak (tes negatif): `amount` `1.5`, `NaN`, `Infinity`, `-0`, `2^53`; `quantity` `0`; `type` atau `channel` di luar daftar; kunci tambahan atau kunci yang hilang; string dengan surrogate tunggal; `item` kosong setelah normalisasi.
+
+Tes perubahan satu karakter, dibandingkan dengan vektor dasarnya. Setiap perubahan berikut **wajib mengubah** hash: satu huruf `item`, satu huruf `note`, `amount` plus 1, `quantity` plus 1, `type` (`in` ke `prive`), `channel` (`cash` ke `qris`), `source` (`manual` ke `sample`), `created_at` plus 1 milidetik, satu karakter heks pada `id`, `corrects_id` dari `null` ke UUID, transaksi pindah satu hari, satu karakter `businessId`, `period`; untuk tahunan: satu karakter `data_hash` bulanan, satu nilai `summary` plus 1, `year`, dan `covered_until` digeser satu hari (bulanan dan tahunan). Perubahan berikut **tidak boleh mengubah** `dataHash`: nama usaha, `opening_cash`, menambah transaksi `draft`, dan urutan input transaksi.
 
 ## 12. Keamanan (ringkas)
 - Rahasia hanya di server (lihat CLAUDE.md). Jangan pernah mencatat `PLATFORM_PRIVATE_KEY` di log.
@@ -338,6 +476,11 @@ Lihat 6.2.
 - (Sudah diputuskan, 6 Des 2026) Kolom `reports.submitted_at` ditambahkan sebagai dasar batas waktu kirim ulang segel `pending` (5.2 langkah 5).
 - (Sudah diputuskan, 6 Des 2026) Kolom `reports.status` (`pending`/`sealed`, default `pending`) ditambahkan, dan `reports.sealed_at` boleh kosong sampai status `sealed` (5 langkah 7 dan 5.2).
 - Apakah `trx_date` boleh mundur dalam periode `open` (BR-05, default: boleh).
+- (Disetujui 7 Des 2026) Perluasan data kanonis 3.0: `channel`, `created_at`, `note`, dan `source` ikut di-hash, dan transaksi kanonis berubah dari array (versi sebelumnya di 3.1) menjadi objek berkunci terurut. Belum ada laporan nyata yang disegel, sehingga perubahan ini tidak merusak verifikasi apa pun.
+- (Disetujui 7 Des 2026) Kolom baru `businesses.opening_cash`, `transactions.channel`, dan `reports.kind`; nilai baru `type = 'prive'` dan `source = 'sample'`; `created_at` menjadi `timestamptz(3)`; batas atas `amount` 1 triliun.
+- (Disetujui 7 Des 2026) Data contoh 12 bulan = Januari sampai Desember 2026 (Desember hanya sampai hari seed dijalankan), dan laporan tahunan 2026 untuk demo disegel dengan `ALLOW_SEAL_CURRENT_PERIOD=true`.
+- (Disetujui 7 Des 2026) Kolom `reports.covered_until` untuk segel periode atau tahun yang belum berakhir (`ALLOW_SEAL_CURRENT_PERIOD`); tanggalnya ikut di-hash (3.3, 3.8) dan ditampilkan sebagai "Periode sampai tanggal ..." di PDF dan halaman verifikasi.
+- (Disetujui 7 Des 2026) Modul rumus turunan (bagian 16) di folder baru `lib/metrics/`.
 - Apakah segel periode berjalan diizinkan untuk demo (BR-09, default: lewat flag pengembangan).
 
 ## 14. Smart contract `TeraRegistry` (Solidity + Foundry, folder `contracts/`)
@@ -402,3 +545,47 @@ Pengunjung membuka `/` (landing) → klik Masuk atau Daftar → `/login` → `/d
 - Kolom **Cek keaslian laporan**: input `docId` yang mengarah ke `/v/<docId>`.
 - Catatan jujur singkat: "Tera membuktikan laporan tidak berubah sejak disegel, bukan kebenaran data awal."
 - Responsif, desain sendiri (tanpa template), mengikuti bagian 9.
+
+## 16. Rumus tampilan turunan (tidak di-hash)
+Semua nilai di bagian ini dihitung ulang dari transaksi `confirmed` setiap kali dibutuhkan. Nilai ini tidak di-hash dan tidak disimpan sebagai sumber kebenaran. Perhitungan memakai bilangan bulat rupiah; persen hanya untuk tampilan. Tanggal memakai zona Asia/Jakarta. Rumus ditulis di satu modul server (`lib/metrics/`) dan dipakai bersama oleh dashboard, PDF, dan halaman verifikasi.
+
+### 16.1 Per periode (bulan atau tahun)
+- `pemasukan` = jumlah `amount` dengan `type = 'in'`.
+- `pengeluaran` = jumlah `amount` dengan `type = 'out'`.
+- `prive` = jumlah `amount` dengan `type = 'prive'`.
+- `labaBersih` = `pemasukan - pengeluaran`. Prive tidak mengurangi laba (BR-10).
+
+### 16.2 Saldo kas
+- `arusKas(rentang)` = `pemasukan - pengeluaran - prive` dalam rentang itu.
+- `saldoKas(t)` = `businesses.opening_cash + arusKas(semua transaksi confirmed dengan trx_date <= t)`.
+- Saldo awal periode = `saldoKas` pada hari sebelum tanggal pertama periode. Saldo akhir = `saldoKas` pada tanggal terakhir periode, atau pada hari ini untuk periode berjalan.
+- Saldo boleh negatif. Tampilkan dengan tanda minus dan catatan "Periksa saldo awal atau transaksi yang belum dicatat."
+- Saldo bergantung pada `opening_cash` dan data di luar periode, sehingga hanya ditampilkan di dashboard dan PDF (dibekukan oleh `fileHash` saat segel), tidak di halaman verifikasi publik.
+
+### 16.3 Ringkasan per saluran
+Untuk setiap `channel` (`cash`, `qris`, `transfer`): pemasukan, pengeluaran, prive, dan arus bersih (`pemasukan - pengeluaran - prive`). Invarian yang dites: jumlah semua saluran sama dengan total periode untuk setiap kolom. Saluran tanpa transaksi tetap tampil dengan nilai 0.
+
+### 16.4 Pertumbuhan bulan ke bulan
+Definisi:
+- Metrik `m` adalah salah satu dari `pemasukan`, `pengeluaran`, atau `labaBersih` (16.1).
+- `nilai(B)` = nilai `m` untuk bulan kalender `B`, dihitung dengan rumus 16.1 dari transaksi `confirmed` yang `trx_date`-nya jatuh di bulan `B`. Untuk bulan berjalan, ini berarti transaksi sampai hari ini.
+- `prev` = `nilai(B - 1)`, yaitu nilai `m` untuk bulan kalender tepat sebelum `B` (Januari dibandingkan dengan Desember tahun sebelumnya), dengan rumus yang sama.
+
+Aturan:
+- Jika usaha tidak punya transaksi `confirmed` pada bulan sebelumnya (termasuk bulan pertama pencatatan), atau `prev = 0`: tampilkan "belum ada pembanding". Selisih dan persen tidak ditampilkan.
+- Selain itu: `selisih = nilai(B) - prev` (rupiah, boleh negatif), dan `persen = selisih x 100 / |prev|`, ditampilkan dengan 1 desimal. Hitung dengan bilangan bulat (tanpa float), pembulatan setengah menjauhi nol: `a = |selisih| x 1000`, `b = |prev|`, `persenX10 = tanda(selisih) x floor((2a + b) / (2b))`, lalu tampilkan `persenX10 / 10` dengan koma desimal Indonesia dan tanda `+` atau `-` (misalnya `+16,7%`). Penyebut memakai nilai mutlak agar arah tanda tetap benar ketika laba bulan sebelumnya negatif. Contoh: `prev = 300000`, `nilai(B) = 350000`, maka `selisih = 50000`, `persenX10 = floor((100000000 + 300000) / 600000) = 167`, tampil `+16,7%`. Contoh laba: `prev = -200000`, `nilai(B) = 100000`, maka `selisih = 300000`, tampil `+150,0%`.
+- Bulan berjalan diberi label "sampai hari ini", karena dibandingkan dengan bulan sebelumnya yang penuh.
+- Grafik: 12 bulan terakhir, batang pemasukan dan pengeluaran, garis laba bersih. Angka selisih dan persen tampil di kartu ringkasan.
+
+### 16.5 Peringatan (aturan sederhana, tanpa AI)
+Dievaluasi untuk hari ini (Asia/Jakarta) dan hanya ditampilkan di dashboard pemilik, tidak di PDF atau halaman publik. Nilai env yang kosong atau tidak valid diganti nilai bawaan.
+- **Kas menipis.** `rataKeluarHarian` = (pengeluaran + prive dalam 30 hari terakhir, termasuk hari ini) / 30, dibulatkan ke bawah. Peringatan muncul jika `saldoKas(hari ini) <= 0`, atau jika `rataKeluarHarian > 0` dan `saldoKas(hari ini) < rataKeluarHarian x ALERT_CASH_LOW_DAYS` (bawaan `7`). Teks: "Kas tinggal cukup untuk sekitar N hari pengeluaran", dengan `N = floor(saldo / rataKeluarHarian)`; jika saldo <= 0: "Saldo kas habis atau minus".
+- **Pengeluaran melonjak.** `mingguIni` = pengeluaran (`out`) 7 hari terakhir, termasuk hari ini. `dasar` = pengeluaran pada 28 hari sebelum 7 hari itu, dibagi 4 dan dibulatkan ke bawah. Syarat data: transaksi `confirmed` pertama usaha harus bertanggal paling lambat 35 hari sebelum hari ini (`hari ini - trx_date pertama >= 35 hari`), agar 7 hari terakhir dan 28 hari pembanding terisi penuh. Jika syarat ini tidak terpenuhi, kartu peringatan menampilkan "Data belum cukup untuk memantau lonjakan pengeluaran", bukan peringatan. Jika terpenuhi, peringatan muncul jika `dasar > 0`, `mingguIni x 100 >= dasar x ALERT_SPEND_SPIKE_PERCENT` (bawaan `150`), dan `mingguIni - dasar >= ALERT_SPEND_SPIKE_MIN_RUPIAH` (bawaan `100000`). Teks: "Pengeluaran 7 hari terakhir Rp X, naik Y% dari rata-rata mingguan Rp Z."
+- Peringatan bersifat informasi, bukan nasihat keuangan, dan tidak memblokir aksi apa pun.
+
+## 17. Data contoh untuk demo
+- Skrip seed (server, service role) membuat satu akun demo dan satu usaha fiktif dari sektor UMKM atau kreatif dengan nama yang jelas fiktif, beserta 12 bulan transaksi: Januari sampai Desember 2026. Desember hanya sampai hari seed dijalankan, karena BR-05 melarang tanggal di masa depan.
+- Semua transaksi seed memakai `source = 'sample'` (BR-12). `created_at` diisi oleh skrip seed di server dan boleh mengikuti `trx_date`, agar data contoh tampak realistis. Aturan CLAUDE.md nomor 5 tetap terpenuhi: nilai ini tidak pernah datang dari klien.
+- Isi wajib: ketiga jenis (`in`, `out`, `prive`) dan ketiga saluran; hari tanpa transaksi di setiap bulan; minimal satu koreksi (`corrects_id`); satu bulan dengan lonjakan pengeluaran yang memicu 16.5; satu masa kas menipis; pertumbuhan naik dan turun antarbulan; nominal rupiah bulat yang realistis.
+- Label wajib: banner "Data contoh" di dashboard, buku kas, halaman laporan, dan halaman verifikasi setiap kali data yang ditampilkan memuat transaksi `sample`. Di PDF, tulisan "DATA CONTOH" ada di header setiap halaman (5.1, 5.4). Karena `source` ikut di-hash (3.0), label tidak bisa dihapus diam-diam: mengubah `source` membuat verifikasi "tidak cocok".
+- Penyegelan data contoh memakai jalur segel normal (bagian 5 dan 5.3), bukan jalan pintas. Setiap segel adalah satu transaksi Sepolia, sehingga saldo wallet testnet perlu cukup untuk sekitar 13 segel (12 bulan dan 1 tahunan; data ukur gas di 3.5).

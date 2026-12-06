@@ -5,3 +5,11 @@
 .env
 .env.*
 !.env.example
+
+# Node dan Next.js
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
