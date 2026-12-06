@@ -63,6 +63,8 @@ Kedua mode menyimpan hash yang sama persis; verifikasi memilih cara baca berdasa
 
 Nonce pengiriman dari wallet platform (versi MVP): ambil nonce lewat `getTransactionCount(PLATFORM_ADDRESS, "pending")` tepat sebelum mengirim. Jika node menolak karena nonce bentrok (`nonce too low` atau `replacement transaction underpriced`), ambil nonce baru dengan cara yang sama dan coba kirim ulang **satu kali**. Jika masih ditolak, perlakukan sebagai transaksi tidak terkirim (bagian 5 langkah 10). Pengembangan lanjut (bukan MVP): serialkan pengiriman dengan kunci advisory Postgres (misalnya `pg_advisory_xact_lock` dengan kunci tetap) yang dipegang dari pengambilan nonce sampai `tx_hash` diterima node; ini butuh koneksi Postgres langsung, bukan `supabase-js`.
 
+Batas gas (`gas`) setiap transaksi segel **WAJIB** diambil dari estimasi node Sepolia tepat sebelum mengirim (`publicClient.estimateContractGas` untuk mode `contract`, `estimateGas` untuk mode `tx-data`), lalu ditambah margin dari env `SEAL_GAS_MARGIN_PERCENT` (bilangan bulat, default `20`): `gas = estimate * (100n + margin) / 100n`. Dilarang memakai angka gas tetap atau angka dari tes lokal. Data ukur 7 Des 2026: `seal` memakai 352.915 gas di Sepolia, sedangkan tes lokal Foundry hanya sekitar 90 ribu; deploy memakai 2.548.497 gas. Penyebabnya: Sepolia sudah memakai repricing gas Glamsterdam (EIP-8037), sementara EVM lokal Foundry 1.5.1 belum, sehingga estimasi lokal terlalu rendah. Jika estimasi node gagal karena revert (misalnya `AlreadySealed`), jangan kirim transaksi; tangani seperti revert pada bagian 5 langkah 8.
+
 Pengiriman tidak dianggap gagal hanya karena receipt belum datang. `tx_hash` disimpan sebelum menunggu receipt, dan timeout ditangani dengan memeriksa chain, bukan dengan rollback (bagian 5 langkah 8 dan 5.2). Pada mode `contract`, revert `AlreadySealed` diperiksa dengan `getSeal`: hash sama persis berarti sukses (idempoten).
 
 ### 3.6 Membaca dari blockchain
@@ -382,6 +384,7 @@ Tujuan: mencatat hash dokumen dengan cara yang rapi, hemat, dan tidak bisa ditim
 - Deploy ke Sepolia dengan skrip Foundry (`script/Deploy.s.sol`) memakai wallet khusus testnet. Jangan menaruh private key di repositori; pakai environment variable atau keystore Foundry.
 - Simpan alamat kontrak di `TERA_CONTRACT_ADDRESS`. Ekspor ABI ke `lib/chain/abi.ts`.
 - Opsional: verifikasi kode sumber di Sepolia Etherscan agar event dan fungsi terbaca juri.
+- **Alamat Sepolia (resmi, terverifikasi di Etherscan):** `0xc29B65A9d5a1a75b5Fe8bB01e23Eb85242b2B92C`, owner `0xC598F7050c94DeE1dD70A7b2D32C98B759065b91`. Rincian deploy dan riwayat ada di `docs/DEPLOYMENTS.md`.
 
 ## 15. Landing page dan rute publik
 

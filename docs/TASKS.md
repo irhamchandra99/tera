@@ -23,8 +23,8 @@ Jika kontrak belum siap saat endpoint segel dibutuhkan, jalankan dengan `SEAL_MO
 - [ ] Siapkan Supabase: migrasi skema (SPEC bagian 4), trigger penguncian (4.1), RLS (4.2), bucket Storage privat `reports`.
 - [ ] Auth: daftar, masuk, keluar; pembuatan `businesses` saat pendaftaran pertama.
 - [ ] Modul `lib/hash/` lengkap dengan seluruh tes di SPEC 3.7 (termasuk golden test).
-- [ ] Inisialisasi Foundry di `contracts/`; tulis `TeraRegistry` sesuai SPEC bagian 14 dan seluruh tes di 14.3 (`forge test` lulus).
-- [ ] Skrip `script/Deploy.s.sol`, deploy ke Sepolia dengan wallet khusus testnet, catat `TERA_CONTRACT_ADDRESS`, ekspor ABI ke `lib/chain/abi.ts`. Verifikasi kode sumber di Etherscan jika sempat.
+- [x] Inisialisasi Foundry di `contracts/`; tulis `TeraRegistry` sesuai SPEC bagian 14 dan seluruh tes di 14.3 (`forge test` lulus).
+- [x] Skrip `script/Deploy.s.sol`, deploy ke Sepolia dengan wallet khusus testnet, catat `TERA_CONTRACT_ADDRESS`, ekspor ABI ke `lib/chain/abi.ts`. Verifikasi kode sumber di Etherscan jika sempat. (Selesai 7 Des: audit skrip, deploy, verifikasi Etherscan, dan smoke test `TERA-SMOKE001`; lihat `docs/DEPLOYMENTS.md`.)
 - [ ] Token desain di Tailwind config (warna, font, spasi) dan komponen dasar (tombol, kartu, input, tabel, status).
 - [ ] Deploy awal ke Vercel dengan variabel lingkungan.
 

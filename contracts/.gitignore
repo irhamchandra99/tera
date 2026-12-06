@@ -5,6 +5,9 @@ cache/
 # Log broadcast lokal (berisi data jaringan dan alamat)
 broadcast/*/31337/
 broadcast/**/dry-run/
+broadcast/Smoke.s.sol/
+broadcast/**/*.lock
+broadcast/Deploy.s.sol/11155111/run-[0-9]*.json
 
 # Rahasia
 .env
