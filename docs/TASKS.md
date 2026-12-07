@@ -46,11 +46,13 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 **Selesai jika:** RLS menolak usaha lain membaca data (tes); percobaan `insert` ke periode `sealed` ditolak trigger; `sample` dari klien ditolak.
 
 ## Tahap 3: Segel backend (9-10 Des)
-- [ ] `lib/chain/`: klien viem untuk Sepolia, fungsi kirim hash dan baca/validasi untuk kedua mode (`contract` dan `tx-data`, SPEC 3.5 dan 3.6), dipilih lewat `SEAL_MODE` dan dibaca dari `reports.seal_mode`. Isi saldo wallet testnet sejak awal fase.
-- [ ] Gas dari estimasi node ditambah `SEAL_GAS_MARGIN_PERCENT` dan aturan nonce MVP (SPEC 3.5); generator `docId` kriptografis.
-- [ ] `POST /api/reports/[period]/seal` sesuai urutan SPEC bagian 5, termasuk penanganan gagal di langkah 7 dan pencegahan segel ganda. PDF dibuat dan disimpan sebelum transaksi dikirim (memakai pembuat PDF dasar; isi lengkap di Tahap 6).
-- [ ] Rekonsiliasi `pending` (SPEC 5.2) dan `audit_logs` `period_seal`.
-- [ ] Tes integrasi alur segel (klien blockchain di-mock) dan penguncian periode.
+- [x] `lib/chain/`: klien viem untuk Sepolia, fungsi kirim hash dan baca/validasi untuk kedua mode (`contract` dan `tx-data`, SPEC 3.5 dan 3.6), dipilih lewat `SEAL_MODE` dan dibaca dari `reports.seal_mode`. Isi saldo wallet testnet sejak awal fase. (7 Des: env divalidasi saat start lewat `instrumentation.ts`, chain id selain 11155111 ditolak; saldo wallet belum dicek.)
+- [x] Gas dari estimasi node ditambah `SEAL_GAS_MARGIN_PERCENT` dan aturan nonce MVP (SPEC 3.5); generator `docId` kriptografis. (Pengiriman juga diserialkan dengan `pg_advisory_xact_lock`.)
+- [x] `POST /api/reports/[period]/seal` sesuai urutan SPEC bagian 5, termasuk penanganan gagal di langkah 9 dan pencegahan segel ganda. PDF dibuat dan disimpan sebelum transaksi dikirim (memakai pembuat PDF dasar; isi lengkap di Tahap 6).
+- [x] Rekonsiliasi `pending` (SPEC 5.2) dan `audit_logs` `period_seal`.
+- [x] Tes integrasi alur segel (klien blockchain di-mock) dan penguncian periode. (Unit dengan transport tiruan; integrasi dengan anvil lokal di `npm run test`; store Postgres + anvil di `npm run test:db`.)
+- [x] Penyempurnaan 7 Des (Tahap 3b): baris `pending` dibuat sebelum kirim di bawah kunci periode (migrasi `0007`, `0008`), verifikasi data tidak berubah sebelum kirim, tes penulisan bersamaan tanpa catatan on-chain yatim, tes auth Bearer (token palsu, kedaluwarsa, sesi keluar, pengguna lain), `DATABASE_SSL_CA` berupa isi PEM atau path, skrip `npm run seal:live`.
+- [ ] Satu segel nyata di Sepolia lewat `npm run seal:live` (dijalankan manual oleh Irham; kriteria selesai).
 
 **Selesai jika:** semua skenario integrasi di SPEC 11 lulus dengan klien blockchain di-mock; satu segel nyata berhasil di Sepolia.
 
@@ -92,7 +94,7 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 
 ## Tambahan (14-15 Des, fitur dibekukan akhir 15 Des)
 - [ ] **Pertumbuhan bulan ke bulan (14 Des):** grafik 12 bulan dan angka selisih serta persen untuk pemasukan, pengeluaran, dan laba bersih; "belum ada pembanding" untuk bulan pertama dan pembanding 0 (SPEC 16.4), dengan tes; ikut di PDF bulanan (5.1).
-- [ ] **Laporan tahunan (15 Des):** `POST /api/reports/annual/[year]/seal` (SPEC 5.3), aturan BR-11 dengan pesan jelas, `dataHash` tahunan (3.8) termasuk `covered_until`, PDF tahunan (5.4), verifikasi `/v/[docId]` untuk `kind = 'annual'`, dan tes integrasi (`ANNUAL_NOT_READY`, `ANNUAL_DATA_MISMATCH`, sukses).
+- [ ] **Laporan tahunan (15 Des):** `POST /api/reports/annual/[year]/seal` (SPEC 5.3), aturan BR-11 dengan pesan jelas, `dataHash` tahunan (3.8) termasuk `covered_until`, PDF tahunan (5.4), verifikasi `/v/[docId]` untuk `kind = 'annual'`, dan tes integrasi (`ANNUAL_NOT_READY`, `ANNUAL_DATA_MISMATCH`, sukses). (7 Des, dikerjakan bersama Tahap 3: route, BR-11, `dataHash` tahunan, `year_seal`, dan tes integrasi sudah ada; tersisa PDF tahunan lengkap 5.4 dan verifikasi.)
 - [ ] **Ringkasan per saluran (14 Des):** tunai/QRIS/transfer di dashboard dan PDF (SPEC 16.3), dengan tes invarian jumlah.
 - [ ] **Peringatan kas menipis dan pengeluaran melonjak (14 Des):** aturan SPEC 16.5 dengan ambang dari env (`ALERT_CASH_LOW_DAYS`, `ALERT_SPEND_SPIKE_PERCENT`, `ALERT_SPEND_SPIKE_MIN_RUPIAH`), dengan tes di sekitar ambang.
 - [ ] **Audit log (14 Des):** pencatatan di semua aksi pada SPEC 10.1, tampilan riwayat di UI.

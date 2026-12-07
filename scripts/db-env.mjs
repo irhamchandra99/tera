@@ -18,18 +18,22 @@ export function requireEnv(name) {
 }
 
 /**
- * TLS settings for DATABASE_URL.
+ * TLS settings for DATABASE_URL (same rules as lib/supabase/pg.ts).
  * - localhost: no TLS.
- * - DATABASE_SSL_CA set (path to the Supabase CA certificate): TLS with full verification.
+ * - DATABASE_SSL_CA set: TLS with full verification. The value is either the PEM text of the
+ *   Supabase CA certificate (literal "\n" escapes allowed) or a path to the PEM file.
  * - otherwise: TLS without certificate verification (the Supabase pooler uses its own CA).
  */
 export async function sslConfig(connectionString) {
   const host = new URL(connectionString).hostname;
   if (host === "localhost" || host === "127.0.0.1") return false;
-  const caPath = process.env.DATABASE_SSL_CA;
-  if (caPath) {
+  const raw = (process.env.DATABASE_SSL_CA ?? "").trim();
+  if (raw) {
+    if (raw.includes("-----BEGIN CERTIFICATE-----")) {
+      return { ca: raw.replace(/\\n/g, "\n"), rejectUnauthorized: true };
+    }
     const { readFileSync } = await import("node:fs");
-    return { ca: readFileSync(caPath, "utf8"), rejectUnauthorized: true };
+    return { ca: readFileSync(raw, "utf8"), rejectUnauthorized: true };
   }
   return { rejectUnauthorized: false };
 }

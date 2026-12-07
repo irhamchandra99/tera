@@ -1,5 +1,5 @@
 /**
- * Database types for supabase-js, written by hand from supabase/migrations (0001-0003).
+ * Database types for supabase-js, written by hand from supabase/migrations (0001-0007).
  * Same shape as `supabase gen types typescript`. Rows are type aliases, not interfaces,
  * because supabase-js needs index-compatible row types. Update this file with every
  * migration that changes a table.
@@ -73,10 +73,10 @@ export type ReportRow = {
   kind: ReportKind;
   period: string;
   covered_until: string | null;
-  data_hash: string;
-  file_hash: string;
-  file_path: string;
-  tx_hash: string;
+  data_hash: string | null;
+  file_hash: string | null;
+  file_path: string | null;
+  tx_hash: string | null;
   submitted_at: string;
   seal_mode: SealMode;
   status: ReportStatus;
@@ -128,7 +128,10 @@ export type Database = {
       >;
       reports: Table<
         ReportRow,
-        Optional<ReportRow, "id" | "kind" | "covered_until" | "submitted_at" | "seal_mode" | "status" | "sealed_at">
+        Optional<
+          ReportRow,
+          "id" | "kind" | "covered_until" | "data_hash" | "file_hash" | "file_path" | "tx_hash" | "submitted_at" | "seal_mode" | "status" | "sealed_at"
+        >
       >;
       daily_hashes: Table<DailyHashRow, DailyHashRow>;
       share_tokens: Table<ShareTokenRow, Optional<ShareTokenRow, "id" | "revoked_at" | "created_at">>;

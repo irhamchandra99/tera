@@ -18,22 +18,29 @@
     "test:db": "vitest run --config vitest.db.config.ts",
     "db:apply": "node scripts/db-apply.mjs",
     "db:status": "node scripts/db-apply.mjs --status",
-    "db:seed": "node scripts/seed-demo.mjs"
+    "db:seed": "node scripts/seed-demo.mjs",
+    "seal:live": "tsx scripts/seal-live.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
     "next": "16.5.0",
+    "pdf-lib": "1.17.1",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
     "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.0",
     "pg": "8.23.1",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

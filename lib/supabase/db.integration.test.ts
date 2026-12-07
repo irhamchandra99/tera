@@ -5,7 +5,7 @@
  * cascades to its business and every child row, including audit_logs.
  */
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -13,6 +13,7 @@ import { canonicalTransactionJson, sha256Hex, type TransactionInput } from "@/li
 import { V1_TX } from "@/lib/hash/vectors";
 import expected from "@/lib/hash/vectors.json";
 import type { Database, TransactionRow } from "./database.types";
+import { sslFor } from "./pg";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -37,10 +38,7 @@ interface TestUser {
 const PG_CONNECT_ATTEMPTS = 3;
 
 function pgConfig(): pg.ClientConfig {
-  const host = new URL(DATABASE_URL).hostname;
-  const local = host === "localhost" || host === "127.0.0.1";
-  const ca = process.env.DATABASE_SSL_CA;
-  const ssl = local ? false : ca ? { ca: readFileSync(ca, "utf8"), rejectUnauthorized: true } : { rejectUnauthorized: false };
+  const ssl = sslFor(DATABASE_URL, process.env.DATABASE_SSL_CA);
   return {
     connectionString: DATABASE_URL,
     ssl,

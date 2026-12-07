@@ -45,8 +45,8 @@ Proyek lomba Techcomfest 2027, Web Application, Sub-tema 2 (UMKM). Tenggat pengu
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=      # hanya server
-DATABASE_URL=                   # hanya server/skrip: koneksi Postgres untuk migrasi dan tes integrasi
-DATABASE_SSL_CA=                # opsional: path sertifikat CA Supabase agar TLS diverifikasi penuh
+DATABASE_URL=                   # hanya server: migrasi, tes integrasi, dan alur segel (kunci advisory, transaksi DB); wajib juga di Vercel
+DATABASE_SSL_CA=                # opsional: sertifikat CA Supabase (isi PEM, atau path file di lokal) agar TLS diverifikasi penuh; bukan rahasia
 SEPOLIA_RPC_URL=                # hanya server
 PLATFORM_PRIVATE_KEY=           # hanya server, wallet testnet
 PLATFORM_ADDRESS=               # alamat publik dari wallet di atas
@@ -57,6 +57,8 @@ SEAL_MODE=contract              # contract | tx-data (cadangan)
 TERA_CONTRACT_ADDRESS=         # alamat kontrak TeraRegistry di Sepolia
 ALLOW_SEAL_CURRENT_PERIOD=false # true hanya untuk demo (lihat SPEC BR-09)
 SEAL_PENDING_TIMEOUT_MINUTES=30 # batas sebelum segel pending boleh dikirim ulang (SPEC 5.2)
+SEAL_RECEIPT_TIMEOUT_SECONDS=60 # lama satu permintaan menunggu receipt sebelum dibiarkan pending
+SEAL_GAS_MARGIN_PERCENT=20     # margin di atas estimasi gas node (SPEC 3.5)
 DEMO_EMAIL=                     # ditulis oleh npm run db:seed; jangan dikomit
 DEMO_PASSWORD=                  # ditulis oleh npm run db:seed; jangan dikomit
 ```
@@ -71,14 +73,16 @@ app/
   api/                        # route handler
 lib/
   hash/                       # canonicalize.ts, sha256.ts, chain.ts  (+ *.test.ts)
-  chain/                      # klien viem, kirim dan baca transaksi
+  chain/                      # config.ts (validasi env), gateway.ts (kirim dan baca seal), abi.ts, testing/anvil.ts
+  seal/                       # alur segel SPEC 5: service.ts, rules.ts (BR-09, BR-11), doc-id.ts, store-pg.ts, server.ts (route dan buildSealRuntime)
   pdf/                        # pembuat PDF laporan
-  supabase/                   # klien server dan browser
+  supabase/                   # klien server dan browser; pg.ts (pool DATABASE_URL dan advisory lock, hanya server)
   metrics/                    # rumus tampilan turunan: laba, saldo kas, saluran, pertumbuhan, peringatan (SPEC 16)
   scoring/                    # skor kesiapan modal
   voice/                      # parsing LLM + parser aturan cadangan
 components/
-supabase/migrations/          # SQL skema dan RLS
+supabase/migrations/          # SQL skema dan RLS (migrasi yang sudah diterapkan tidak diubah; perbaikan lewat migrasi baru)
+scripts/                      # db-apply, seed-demo, export-abi, seal-live (tsx)
 contracts/                    # Foundry: src/TeraRegistry.sol, test/, script/Deploy.s.sol
 docs/                         # SPEC.md, TASKS.md
 ```
@@ -87,11 +91,12 @@ docs/                         # SPEC.md, TASKS.md
 ```
 npm install
 npm run dev        # pengembangan
-npm run test       # vitest (unit, tanpa database)
+npm run test       # vitest (unit, tanpa database; tes segel memakai anvil lokal bila Foundry terpasang)
 npm run test:db    # tes integrasi ke database proyek (butuh .env.local dan migrasi)
 npm run db:apply   # terapkan supabase/migrations berurutan (aman diulang)
 npm run db:status  # daftar migrasi yang sudah dan belum diterapkan
 npm run db:seed    # akun demo + data contoh 12 bulan (--dry-run untuk melihat angka saja)
+npm run seal:live  # segel NYATA satu laporan demo (2026-01) di Sepolia; hanya dijalankan manual oleh Irham, minta ketik SEGEL
 npm run lint
 npm run build
 # di folder contracts/
