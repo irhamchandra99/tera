@@ -38,10 +38,10 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 **Selesai jika:** `npm run test` lulus untuk `lib/hash/`; string kanonis V1 sama persis dengan contoh di SPEC 3.0; setiap perubahan satu karakter di 11.1 mengubah hash.
 
 ## Tahap 2: Database (8-9 Des)
-- [ ] Siapkan Supabase: migrasi skema (SPEC bagian 4), trigger penguncian (4.1), RLS (4.2), bucket Storage privat `reports`.
-- [ ] Skema mengikuti perluasan SPEC 4: `type` `prive`, `channel`, `source` `sample`, `created_at timestamptz(3)`, batas `amount`, `businesses.opening_cash`, `reports.kind` dengan cek format `period`, dan aksi audit `year_seal`.
-- [ ] Trigger: tolak `source = 'sample'` selain dari service role (4.1, BR-12).
-- [ ] Tes database: RLS menolak usaha lain, `insert` ke periode `sealed` ditolak, `source = 'sample'` dari klien ditolak.
+- [x] Siapkan Supabase: migrasi skema (SPEC bagian 4), trigger penguncian (4.1), RLS (4.2), bucket Storage privat `reports`.
+- [x] Skema mengikuti perluasan SPEC 4: `type` `prive`, `channel`, `source` `sample`, `created_at timestamptz(3)`, batas `amount`, `businesses.opening_cash`, `reports.kind` dengan cek format `period`, dan aksi audit `year_seal`.
+- [x] Trigger: tolak `source = 'sample'` selain dari service role (4.1, BR-12).
+- [x] Tes database: RLS menolak usaha lain, `insert` ke periode `sealed` ditolak, `source = 'sample'` dari klien ditolak.
 
 **Selesai jika:** RLS menolak usaha lain membaca data (tes); percobaan `insert` ke periode `sealed` ditolak trigger; `sample` dari klien ditolak.
 

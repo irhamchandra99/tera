@@ -31,7 +31,7 @@ Proyek lomba Techcomfest 2027, Web Application, Sub-tema 2 (UMKM). Tenggat pengu
 3. **PDF dibuat sekali** saat segel, lalu disimpan di Storage sebelum transaksi blockchain dikirim. `fileHash` dihitung dari byte file yang disimpan itu. Jangan membuat ulang PDF saat verifikasi atau unduh; unduh selalu mengambil file yang tersimpan.
 4. **Periode yang sudah disegel terkunci.** Transaksi pada periode itu tidak boleh diubah atau dihapus, baik lewat UI maupun API. Koreksi dibuat sebagai transaksi baru pada periode terbuka.
 5. **Waktu pencatatan (`created_at`) diisi server**, tidak pernah diterima dari klien.
-6. **Rahasia hanya di server.** `PLATFORM_PRIVATE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `LLM_API_KEY` tidak boleh dipakai di kode klien, tidak boleh diawali `NEXT_PUBLIC_`, dan tidak boleh masuk repositori. Pastikan `.env*` ada di `.gitignore`. Wallet hanya untuk testnet.
+6. **Rahasia hanya di server.** `PLATFORM_PRIVATE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, dan `LLM_API_KEY` tidak boleh dipakai di kode klien, tidak boleh diawali `NEXT_PUBLIC_`, dan tidak boleh masuk repositori. Pastikan `.env*` ada di `.gitignore`. Wallet hanya untuk testnet.
 7. **Isolasi data per usaha** lewat Row Level Security. Setiap tabel yang berisi data usaha wajib punya policy.
 8. **Halaman verifikasi publik hanya menampilkan ringkasan dan total per hari.** Rincian transaksi hanya muncul dengan token akses yang valid.
 9. **Setiap perubahan transaksi dan penyegelan masuk `audit_logs`** (tabel hanya ditambah, tidak diubah atau dihapus).
@@ -45,6 +45,8 @@ Proyek lomba Techcomfest 2027, Web Application, Sub-tema 2 (UMKM). Tenggat pengu
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=      # hanya server
+DATABASE_URL=                   # hanya server/skrip: koneksi Postgres untuk migrasi dan tes integrasi
+DATABASE_SSL_CA=                # opsional: path sertifikat CA Supabase agar TLS diverifikasi penuh
 SEPOLIA_RPC_URL=                # hanya server
 PLATFORM_PRIVATE_KEY=           # hanya server, wallet testnet
 PLATFORM_ADDRESS=               # alamat publik dari wallet di atas
@@ -55,6 +57,8 @@ SEAL_MODE=contract              # contract | tx-data (cadangan)
 TERA_CONTRACT_ADDRESS=         # alamat kontrak TeraRegistry di Sepolia
 ALLOW_SEAL_CURRENT_PERIOD=false # true hanya untuk demo (lihat SPEC BR-09)
 SEAL_PENDING_TIMEOUT_MINUTES=30 # batas sebelum segel pending boleh dikirim ulang (SPEC 5.2)
+DEMO_EMAIL=                     # ditulis oleh npm run db:seed; jangan dikomit
+DEMO_PASSWORD=                  # ditulis oleh npm run db:seed; jangan dikomit
 ```
 Sediakan `.env.example` dengan nama variabel tanpa nilai.
 
@@ -83,7 +87,11 @@ docs/                         # SPEC.md, TASKS.md
 ```
 npm install
 npm run dev        # pengembangan
-npm run test       # vitest
+npm run test       # vitest (unit, tanpa database)
+npm run test:db    # tes integrasi ke database proyek (butuh .env.local dan migrasi)
+npm run db:apply   # terapkan supabase/migrations berurutan (aman diulang)
+npm run db:status  # daftar migrasi yang sudah dan belum diterapkan
+npm run db:seed    # akun demo + data contoh 12 bulan (--dry-run untuk melihat angka saja)
 npm run lint
 npm run build
 # di folder contracts/

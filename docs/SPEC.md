@@ -163,7 +163,7 @@ create table businesses (
 create table periods (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references businesses(id) on delete cascade,
-  period text not null check (period ~ '^\d{4}-(0[1-9]|1[0-2])$'),
+  period text not null check (period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),  -- [0-9], bukan \d: hanya digit ASCII (4.1)
   status text not null default 'open' check (status in ('open','sealed')),
   sealed_at timestamptz,
   unique (business_id, period)
@@ -193,7 +193,7 @@ create table reports (
   business_id uuid not null references businesses(id) on delete cascade,
   kind text not null default 'monthly' check (kind in ('monthly','annual')),
   period text not null,                 -- 'YYYY-MM' untuk monthly, 'YYYY' untuk annual
-  check ((kind = 'monthly' and period ~ '^\d{4}-(0[1-9]|1[0-2])$') or (kind = 'annual' and period ~ '^\d{4}$')),
+  constraint reports_kind_period_check check ((kind = 'monthly' and period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$') or (kind = 'annual' and period ~ '^[0-9]{4}$')),
   covered_until date,                   -- null = periode/tahun penuh; diisi tanggal segel bila disegel sebelum berakhir (ALLOW_SEAL_CURRENT_PERIOD); ikut di-hash (3.3, 3.8)
   data_hash text not null,
   file_hash text not null,
@@ -242,6 +242,17 @@ create table audit_logs (
 - Trigger pada `transactions`: tolak `insert` atau `update` yang membuat `source = 'sample'` kecuali dari service role (skrip seed, BR-12).
 - Trigger pada `audit_logs`: tolak `update` dan `delete`.
 - Tabel `reports` dan `daily_hashes` ditulis hanya oleh server (service role).
+- Rincian penerapan (migrasi `supabase/migrations/0002_triggers.sql`, 7 Des 2026):
+  - `created_at` transaksi selalu diisi jam server untuk klien; nilai dari klien diabaikan, dan `created_at` tidak bisa diubah sesudahnya. Hanya service role (skrip seed) yang boleh mengisinya.
+  - `source` tidak bisa diubah oleh klien setelah transaksi dibuat.
+  - Periode `sealed` tidak bisa dibuka kembali atau dihapus.
+  - `audit_logs` untuk `trx_*` dan `token_*` ditulis otomatis oleh trigger (SECURITY DEFINER), sehingga klien tidak punya hak `insert` ke `audit_logs`. `period_seal` dan `year_seal` ditulis server saat segel.
+  - Satu-satunya cara baris terkunci (`audit_logs`, transaksi di periode tersegel, periode tersegel) terhapus adalah penghapusan usaha secara keseluruhan oleh service role (cascade). Klien tidak punya hak menghapus usaha.
+  - Format `period` di `periods`, `transactions`, `daily_hashes`, dan `reports` dicek dengan `[0-9]`, bukan `\d` (migrasi `0006`, 7 Des 2026). Database memakai locale ICU; di sana `\d` juga cocok dengan digit Unicode lain (lebar penuh `２０２６-01`, Arab-Indic `٢٠٢٦-01`), yang akan merusak data kanonis (3.0). Migrasi berikutnya tidak boleh memakai `\d`, `\w`, `\s`, atau kelas `[[:...:]]` di cek data.
+  - Batas `amount` mengikuti 3.0: `0 <= amount <= 1000000000000`. Nol diterima; negatif dan di atas 1 triliun ditolak.
+  - Fungsi pembantu `tera_assert_period_writable` (SECURITY DEFINER) harus bisa dipanggil `authenticated` karena trigger transaksi berjalan sebagai klien, sehingga fungsi itu juga terjangkau sebagai RPC. Sejak `0006`, pengguna yang masuk (`auth.uid()` terisi) tetapi bukan pemilik usaha tidak mendapat jawaban apa pun (fungsi selesai tanpa galat), jadi status segel usaha lain tidak bocor. Penulisan ke usaha lain tetap ditolak RLS. Service role dan pemilik database tetap mendapat pemeriksaan penuh.
+  - Fungsi trigger audit (SECURITY DEFINER) tidak punya hak EXECUTE untuk role mana pun selain pemiliknya (`0005`); PostgreSQL tidak memeriksa EXECUTE saat trigger berjalan.
+  - Kode galat diawali `TERA_...` (`TERA_PERIOD_SEALED`, `TERA_PERIOD_PENDING`, `TERA_SAMPLE_FORBIDDEN`, `TERA_SOURCE_LOCKED`, `TERA_BAD_CORRECTION`, `TERA_AUDIT_APPEND_ONLY`, `TERA_IMMUTABLE`) agar API dapat memetakannya ke pesan ramah.
 
 ### 4.2 Row Level Security
 - Aktifkan RLS di semua tabel di atas.

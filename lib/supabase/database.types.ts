@@ -1,0 +1,145 @@
+/**
+ * Database types for supabase-js, written by hand from supabase/migrations (0001-0003).
+ * Same shape as `supabase gen types typescript`. Rows are type aliases, not interfaces,
+ * because supabase-js needs index-compatible row types. Update this file with every
+ * migration that changes a table.
+ */
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type Table<Row, Insert, Update = Partial<Insert>> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Update;
+  Relationships: [];
+};
+
+export type TransactionType = "in" | "out" | "prive";
+export type Channel = "cash" | "qris" | "transfer";
+export type TransactionSource = "manual" | "voice" | "sample";
+export type TransactionStatus = "draft" | "confirmed";
+export type PeriodStatus = "open" | "sealed";
+export type ReportKind = "monthly" | "annual";
+export type ReportStatus = "pending" | "sealed";
+export type SealMode = "contract" | "tx-data";
+export type AuditAction =
+  | "trx_create"
+  | "trx_update"
+  | "trx_delete"
+  | "trx_confirm"
+  | "period_seal"
+  | "year_seal"
+  | "token_create"
+  | "token_revoke";
+
+export type BusinessRow = {
+  id: string;
+  owner_id: string;
+  name: string;
+  type: string | null;
+  opening_cash: number;
+  created_at: string;
+};
+
+export type PeriodRow = {
+  id: string;
+  business_id: string;
+  period: string;
+  status: PeriodStatus;
+  sealed_at: string | null;
+};
+
+export type TransactionRow = {
+  id: string;
+  business_id: string;
+  period: string;
+  trx_date: string;
+  type: TransactionType;
+  channel: Channel;
+  item: string;
+  quantity: number | null;
+  amount: number;
+  source: TransactionSource;
+  status: TransactionStatus;
+  corrects_id: string | null;
+  note: string | null;
+  created_at: string;
+};
+
+export type ReportRow = {
+  id: string;
+  doc_id: string;
+  business_id: string;
+  kind: ReportKind;
+  period: string;
+  covered_until: string | null;
+  data_hash: string;
+  file_hash: string;
+  file_path: string;
+  tx_hash: string;
+  submitted_at: string;
+  seal_mode: SealMode;
+  status: ReportStatus;
+  sealed_at: string | null;
+};
+
+export type DailyHashRow = {
+  business_id: string;
+  period: string;
+  trx_date: string;
+  hash: string;
+  prev_hash: string;
+};
+
+export type ShareTokenRow = {
+  id: string;
+  report_id: string;
+  token_hash: string;
+  expires_at: string;
+  revoked_at: string | null;
+  created_at: string;
+};
+
+export type AuditLogRow = {
+  id: number;
+  business_id: string;
+  actor_id: string | null;
+  action: AuditAction;
+  entity: string;
+  entity_id: string | null;
+  before: Json | null;
+  after: Json | null;
+  created_at: string;
+};
+
+type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+
+export type Database = {
+  public: {
+    Tables: {
+      businesses: Table<BusinessRow, Optional<BusinessRow, "id" | "type" | "opening_cash" | "created_at">>;
+      periods: Table<PeriodRow, Optional<PeriodRow, "id" | "status" | "sealed_at">>;
+      transactions: Table<
+        TransactionRow,
+        Optional<
+          TransactionRow,
+          "id" | "channel" | "quantity" | "source" | "status" | "corrects_id" | "note" | "created_at"
+        >
+      >;
+      reports: Table<
+        ReportRow,
+        Optional<ReportRow, "id" | "kind" | "covered_until" | "submitted_at" | "seal_mode" | "status" | "sealed_at">
+      >;
+      daily_hashes: Table<DailyHashRow, DailyHashRow>;
+      share_tokens: Table<ShareTokenRow, Optional<ShareTokenRow, "id" | "revoked_at" | "created_at">>;
+      audit_logs: Table<AuditLogRow, Optional<AuditLogRow, "id" | "actor_id" | "entity_id" | "before" | "after" | "created_at">>;
+    };
+    Views: Record<string, never>;
+    Functions: {
+      tera_owns_business: { Args: { p_business_id: string }; Returns: boolean };
+      tera_assert_period_writable: { Args: { p_business_id: string; p_period: string }; Returns: undefined };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+}

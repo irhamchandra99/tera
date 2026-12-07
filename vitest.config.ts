@@ -8,6 +8,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", "contracts/**", ".next/**"],
+    // Database integration tests run separately: npm run test:db (vitest.db.config.ts).
+    exclude: ["node_modules/**", "contracts/**", ".next/**", "**/*.integration.test.ts"],
   },
 });

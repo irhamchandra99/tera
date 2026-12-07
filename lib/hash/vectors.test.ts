@@ -94,7 +94,7 @@ describe("golden vectors (SPEC 11.1)", () => {
     expect(() => canonicalTime("2026-11-03 02:15:09.1234+00")).toThrow();
   });
 
-  it.todo("V10 integrasi: tulis ke Postgres timestamptz(3), baca lewat Supabase, hash identik (Tahap 2)");
+  // V10 against a real Postgres timestamptz(3) column: lib/supabase/db.integration.test.ts (npm run test:db).
 
   it("V11: partial period (UNTIL form) differs from the full form", async () => {
     const until = await monthly(v.V11_PERIOD, v.V11_ROWS, v.V11_COVERED_UNTIL);
