@@ -22,9 +22,12 @@ npm run test
 | Rute | File halaman | Isi |
 |---|---|---|
 | `/login` | `app/(auth)/login/page.tsx` | Form masuk |
+| `/signup` | `app/(auth)/signup/page.tsx` | Form daftar (lalu konfirmasi email, lalu masuk) |
+| `/onboarding` | `app/onboarding/page.tsx` | Buat usaha: nama dan saldo kas awal |
+| `/dashboard` | `app/(app)/dashboard/page.tsx` + `DashboardClient.tsx` | Peringatan, ringkasan bulan, pertumbuhan, per saluran, grafik 12 bulan, tabel angka |
 | `/transactions` | `app/(app)/transactions/page.tsx` | Form catat/ubah transaksi, pemilih bulan, ringkasan bulan, daftar transaksi |
 | `/reports` | `app/(app)/reports/page.tsx` | Pemilih bulan, tombol segel, daftar laporan |
-| `/` | `app/page.tsx` | Sementara diarahkan ke `/transactions` |
+| `/` | `app/page.tsx` | Sementara diarahkan ke `/dashboard` |
 | `/v/[docId]` | `app/v/[docId]/page.tsx` (+ `PdfCheckSection.tsx`) | Verifikasi publik tanpa login: status segel, hash, tautan Etherscan, cek file PDF di browser |
 
 `app/(app)/layout.tsx` adalah penjaga login dan header untuk semua halaman yang butuh login.
@@ -44,6 +47,13 @@ Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kela
 | `SealPanel.tsx` | Tombol "Segel bulan ..." dan hasilnya |
 | `ReportTable.tsx` | Daftar laporan: status, ID dokumen, tautan Etherscan, "Periksa status", "Kirim ulang" |
 | `Notice.tsx` | Kotak pesan (error, info, sukses) |
+| `SignupForm.tsx` | Form daftar |
+| `OnboardingForm.tsx` | Form buat usaha |
+| `AlertList.tsx` | Peringatan kas menipis dan lonjakan pengeluaran |
+| `GrowthCards.tsx` | Pertumbuhan pemasukan, pengeluaran, laba bersih dibanding bulan sebelumnya |
+| `ChannelTable.tsx` | Ringkasan per saluran (tunai, QRIS, transfer) |
+| `MonthlyChart.tsx` | Grafik SVG 12 bulan (batang pemasukan/pengeluaran, garis laba). Warna lewat kelas CSS `.chart-in`, `.chart-out`, `.chart-profit`, `.chart-profit-dot`, `.chart-axis`, `.chart-label` |
+| `MonthlyTable.tsx` | Angka yang sama dengan grafik dalam bentuk tabel |
 | `VerifyResult.tsx` | Hasil verifikasi publik: status besar, penjelasan, hash, catatan blockchain |
 | `PdfCheck.tsx` | Pilih file PDF dan hasil cek (asli / berbeda) |
 
@@ -54,7 +64,10 @@ Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kela
 ## `data-testid` yang wajib tetap ada
 
 - **Login:** `login-form`, `login-email`, `login-password`, `login-submit`, `login-error`
-- **Umum:** `page-loading`, `app-header`, `business-name`, `nav-transactions`, `nav-reports`, `logout-button`, `business-error`, `business-none`
+- **Daftar:** `signup-form`, `signup-email`, `signup-password`, `signup-password-confirm`, `signup-submit`, `signup-error`, `signup-info`, `to-login`, `to-signup`
+- **Onboarding:** `onboarding-form`, `onboarding-name`, `onboarding-opening-cash`, `onboarding-submit`, `onboarding-error`, `error-name`, `error-opening-cash`
+- **Dasbor:** `dashboard`, `dashboard-loading`, `dashboard-error`, `alerts`, `alert-cash` dan `alert-spend` (atribut `data-kind`), `growth`, `growth-in`, `growth-out`, `growth-profit` (atribut `data-kind`), `growth-in-percent`, `growth-out-percent`, `growth-profit-percent`, `channel-summary`, `channel-row` (atribut `data-channel`), `monthly-chart`, `chart-month` (atribut `data-period`), `monthly-table`, `monthly-row`
+- **Umum:** `page-loading`, `nav-dashboard`, `app-header`, `business-name`, `nav-transactions`, `nav-reports`, `logout-button`, `business-error`, `business-none`
 - **Bulan:** `month-picker`, `month-previous`, `month-next`, `month-input`, `month-label`, `month-loading`, `month-error`
 - **Form transaksi:** `transaction-form`, `input-date`, `input-type-in`, `input-type-out`, `input-type-prive`, `input-channel`, `input-item`, `input-quantity`, `input-amount`, `input-note`, `transaction-submit`, `transaction-cancel`, `transaction-feedback`, `error-date`, `error-type`, `error-channel`, `error-item`, `error-quantity`, `error-amount`, `error-note`
 - **Daftar transaksi:** `transaction-list` (atribut `data-lock`), `lock-note`, `transaction-empty`, `transaction-row` (atribut `data-id`, `data-type`), `transaction-amount`, `transaction-edit`, `transaction-delete`, `transaction-locked`

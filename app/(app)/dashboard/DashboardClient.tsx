@@ -1,0 +1,51 @@
+"use client";
+/** Dashboard glue: useDashboard + display components. */
+import { useState } from "react";
+import { AlertList } from "@/components/AlertList";
+import { ChannelTable } from "@/components/ChannelTable";
+import { GrowthCards } from "@/components/GrowthCards";
+import { MonthPicker } from "@/components/MonthPicker";
+import { MonthlyChart } from "@/components/MonthlyChart";
+import { MonthlyTable } from "@/components/MonthlyTable";
+import { MonthSummary } from "@/components/MonthSummary";
+import { Notice } from "@/components/Notice";
+import { useApp } from "@/lib/client/app-context";
+import { currentPeriod, monthLabel, shiftPeriod } from "@/lib/client/format";
+import { useDashboard } from "@/lib/client/use-dashboard";
+import type { AlertConfig } from "@/lib/metrics/alerts";
+import { T } from "@/lib/text";
+
+export function DashboardClient({ config }: { config: AlertConfig }) {
+  const { business } = useApp();
+  const [period, setPeriod] = useState(() => currentPeriod());
+  const d = useDashboard(business.id, business.openingCash, period, config);
+
+  return (
+    <div data-testid="dashboard">
+      <h1>{T.dashboard.title}</h1>
+      <MonthPicker
+        period={period}
+        label={monthLabel(period)}
+        onChange={setPeriod}
+        onPrevious={() => setPeriod((p) => shiftPeriod(p, -1))}
+        onNext={() => setPeriod((p) => shiftPeriod(p, 1))}
+      />
+      {d.error && <Notice kind="error" message={d.error} testId="dashboard-error" />}
+      {d.loading && <p data-testid="dashboard-loading">{T.common.loading}</p>}
+      {d.data && (
+        <>
+          <AlertList cash={d.data.alerts.cash} spend={d.data.alerts.spend} />
+          <MonthSummary summary={d.data.summary} />
+          <GrowthCards
+            growth={d.data.growth}
+            values={{ totalIn: d.data.summary.totals.totalIn, totalOut: d.data.summary.totals.totalOut, netProfit: d.data.summary.totals.netProfit }}
+            isCurrentMonth={d.data.isCurrentMonth}
+          />
+          <ChannelTable lines={d.data.channels} />
+          <MonthlyChart series={d.data.series} labels={d.data.series.map((p) => monthLabel(p.period))} />
+          <MonthlyTable series={d.data.series} labels={d.data.series.map((p) => monthLabel(p.period))} />
+        </>
+      )}
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ export const T = {
   appName: "Tera",
 
   nav: {
+    dashboard: "Dasbor",
     transactions: "Transaksi",
     reports: "Laporan",
     logout: "Keluar",
@@ -31,6 +32,40 @@ export const T = {
     rateLimited: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
     network: "Tidak bisa terhubung. Periksa koneksi internet lalu coba lagi.",
     emptyFields: "Isi email dan kata sandi.",
+    toSignup: "Belum punya akun? Daftar",
+  },
+
+  signup: {
+    title: "Daftar akun Tera",
+    email: "Email",
+    password: "Kata sandi (minimal 8 karakter)",
+    passwordConfirm: "Ulangi kata sandi",
+    submit: "Daftar",
+    submitting: "Memproses...",
+    toLogin: "Sudah punya akun? Masuk",
+    emptyFields: "Isi email dan kata sandi.",
+    invalidEmail: "Format email tidak valid.",
+    passwordTooShort: "Kata sandi minimal 8 karakter.",
+    passwordMismatch: "Kedua kata sandi tidak sama.",
+    weakPassword: "Kata sandi terlalu lemah. Pakai minimal 8 karakter dengan campuran huruf dan angka.",
+    rateLimited: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+    // Same message whether or not the email is registered.
+    failed: "Pendaftaran belum berhasil. Periksa email dan kata sandi, atau masuk bila sudah punya akun.",
+    checkEmail:
+      "Jika email ini bisa didaftarkan, kami sudah mengirim tautan konfirmasi. Buka tautannya, lalu masuk. Bila tidak ada email masuk, mungkin email ini sudah terdaftar: coba masuk.",
+  },
+
+  onboarding: {
+    title: "Buat data usaha",
+    intro: "Isi nama usaha dan saldo kas awal sebelum mulai mencatat.",
+    name: "Nama usaha",
+    openingCash: "Saldo kas awal (rupiah)",
+    openingCashHelp: "Uang kas usaha saat mulai memakai Tera. Isi 0 bila belum tahu; bisa diubah nanti.",
+    submit: "Simpan usaha",
+    submitting: "Menyimpan...",
+    nameRequired: "Isi nama usaha.",
+    nameTooLong: "Nama usaha terlalu panjang (maksimal 100 karakter).",
+    openingCashInvalid: "Saldo kas awal harus angka rupiah bulat, misalnya 500000 atau 500.000.",
   },
 
   month: {
@@ -195,6 +230,32 @@ export const T = {
     pdfUnavailable: "Sidik jari PDF di blockchain tidak tersedia, jadi file belum bisa dicek.",
     pdfNote: "Hanya PDF digital asli dari Tera yang bisa cocok. Hasil cetak atau PDF yang disimpan ulang akan berbeda.",
     pdfComputed: "Sidik jari file yang dipilih",
+  },
+
+  dashboard: {
+    title: "Dasbor",
+    growthTitle: "Dibanding bulan sebelumnya",
+    noComparison: "belum ada pembanding",
+    untilToday: "sampai hari ini",
+    metricIn: "Pemasukan",
+    metricOut: "Pengeluaran",
+    metricProfit: "Laba bersih",
+    chartTitle: "12 bulan terakhir",
+    chartLabel: (from: string, to: string) => `Grafik pemasukan, pengeluaran, dan laba bersih ${from} sampai ${to}`,
+    tableTitle: "Angka per bulan",
+    month: "Bulan",
+    channelTitle: "Ringkasan per saluran",
+    channel: "Saluran",
+    channelNet: "Arus bersih",
+    alertsTitle: "Peringatan",
+    alertsNote: "Peringatan hanya informasi, bukan nasihat keuangan.",
+    cashEmpty: "Saldo kas habis atau minus.",
+    cashLow: (days: number) => `Kas tinggal cukup untuk sekitar ${days} hari pengeluaran.`,
+    cashOk: "Kas aman untuk pengeluaran beberapa hari ke depan.",
+    spendSpike: (week: string, pct: string, base: string) =>
+      `Pengeluaran 7 hari terakhir ${week}, naik ${pct} dari rata-rata mingguan ${base}.`,
+    spendOk: "Pengeluaran 7 hari terakhir masih wajar.",
+    spendInsufficient: "Data belum cukup untuk memantau lonjakan pengeluaran.",
   },
 
   sealButton: (monthLabel: string) => `Segel bulan ${monthLabel}`,

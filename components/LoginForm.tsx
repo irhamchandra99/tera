@@ -1,4 +1,5 @@
 /** Email + password form. Display only: state and submit come from props. */
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { T } from "@/lib/text";
 import { Notice } from "./Notice";
@@ -41,6 +42,11 @@ export function LoginForm(p: LoginFormProps) {
       <button type="submit" disabled={p.submitting} data-testid="login-submit">
         {p.submitting ? T.login.submitting : T.login.submit}
       </button>
+      <p>
+        <Link href="/signup" data-testid="to-signup">
+          {T.login.toSignup}
+        </Link>
+      </p>
     </form>
   );
 }

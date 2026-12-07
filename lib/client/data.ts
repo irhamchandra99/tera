@@ -5,7 +5,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { mapDbError, mapLoginError } from "./errors";
+import { mapDbError, mapLoginError, mapSignUpError } from "./errors";
 import { periodOf } from "./format";
 import type { TransactionDraft } from "./transaction-form";
 
@@ -73,6 +73,31 @@ export async function signIn(client: Client, email: string, password: string): P
   }
 }
 
+/**
+ * Creates an account. The project requires email confirmation (mailer_autoconfirm = false):
+ * then no session is returned and the user must confirm, then sign in. Supabase answers a
+ * registered email the same way as a new one in that mode, and every other failure gets one
+ * generic message, so the page never reveals whether an email is registered.
+ */
+export async function signUp(
+  client: Client,
+  email: string,
+  password: string,
+  redirectTo?: string,
+): Promise<Result<{ needsConfirmation: boolean }>> {
+  try {
+    const { data, error } = await client.auth.signUp({
+      email: email.trim(),
+      password,
+      options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
+    });
+    if (error) return { ok: false, message: mapSignUpError(error) };
+    return { ok: true, data: { needsConfirmation: !data.session } };
+  } catch (error) {
+    return { ok: false, message: mapSignUpError(error) };
+  }
+}
+
 export async function signOut(client: Client): Promise<void> {
   await client.auth.signOut().catch(() => {});
 }
@@ -91,6 +116,35 @@ export async function loadBusiness(client: Client, userId: string): Promise<Resu
   if (error) return { ok: false, message: mapDbError(error) };
   if (!data) return { ok: true, data: null };
   return { ok: true, data: { id: data.id, name: data.name, openingCash: toAmount(data.opening_cash) } };
+}
+
+/** Creates the signed-in user's business (onboarding). owner_id is the session user (RLS checks it). */
+export async function createBusiness(
+  client: Client,
+  userId: string,
+  input: { name: string; openingCash: number },
+  currentPeriod: string,
+): Promise<Result<BusinessInfo>> {
+  const { data, error } = await client
+    .from("businesses")
+    .insert({ owner_id: userId, name: input.name, opening_cash: input.openingCash })
+    .select("id, name, opening_cash")
+    .single();
+  if (error) return { ok: false, message: mapDbError(error) };
+  await ensurePeriod(client, data.id, currentPeriod);
+  return { ok: true, data: { id: data.id, name: data.name, openingCash: toAmount(data.opening_cash) } };
+}
+
+/**
+ * Creates the periods row for (business, period) when it does not exist yet (status open).
+ * Existing rows, sealed ones included, are left untouched (ON CONFLICT DO NOTHING).
+ */
+export async function ensurePeriod(client: Client, businessId: string, period: string): Promise<Result<null>> {
+  const { error } = await client
+    .from("periods")
+    .upsert({ business_id: businessId, period }, { onConflict: "business_id,period", ignoreDuplicates: true });
+  if (error) return { ok: false, message: mapDbError(error) };
+  return { ok: true, data: null };
 }
 
 // ---------------------------------------------------------------- transactions
@@ -147,6 +201,35 @@ export async function listCashRows(client: Client, businessId: string, until: st
   return { ok: true, data: out };
 }
 
+export interface MetricRowItem {
+  trx_date: string;
+  type: string;
+  amount: number;
+  status: string;
+  channel: string;
+  source: string;
+}
+
+/** Every confirmed transaction of the business up to `until`, for the dashboard (SPEC 16). Paged. */
+export async function listConfirmedForMetrics(client: Client, businessId: string, until: string): Promise<Result<MetricRowItem[]>> {
+  const out: MetricRowItem[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await client
+      .from("transactions")
+      .select("trx_date, type, amount, status, channel, source")
+      .eq("business_id", businessId)
+      .eq("status", "confirmed")
+      .lte("trx_date", until)
+      .order("id", { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) return { ok: false, message: mapDbError(error) };
+    const rows = data ?? [];
+    out.push(...rows.map((r) => ({ ...r, amount: toAmount(r.amount) })));
+    if (rows.length < PAGE) break;
+  }
+  return { ok: true, data: out };
+}
+
 function draftColumns(draft: TransactionDraft) {
   return {
     trx_date: draft.trx_date,
@@ -162,6 +245,8 @@ function draftColumns(draft: TransactionDraft) {
 
 /** Inserts a transaction. created_at and source are left to the database (default + trigger). */
 export async function createTransaction(client: Client, businessId: string, draft: TransactionDraft): Promise<Result<string>> {
+  // The periods row is created on the first transaction of a month (TASKS Tahap 4).
+  await ensurePeriod(client, businessId, periodOf(draft.trx_date));
   const { data, error } = await client
     .from("transactions")
     .insert({ business_id: businessId, ...draftColumns(draft) })

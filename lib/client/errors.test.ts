@@ -41,3 +41,18 @@ describe("pemetaan galat login", () => {
     expect(mapLoginError({ name: "AuthRetryableFetchError", message: "Failed to fetch" })).toBe(T.login.network);
   });
 });
+
+describe("pemetaan galat daftar", () => {
+  it("email sudah terdaftar dan galat lain: satu pesan umum", async () => {
+    const { mapSignUpError } = await import("./errors");
+    const exists = mapSignUpError({ status: 422, code: "user_already_exists", message: "User already registered" } as never);
+    const invalid = mapSignUpError({ status: 400, message: "Unable to validate email address: invalid format" });
+    expect(exists).toBe(T.signup.failed);
+    expect(invalid).toBe(exists);
+  });
+  it("sandi lemah dan batas percobaan dibedakan", async () => {
+    const { mapSignUpError } = await import("./errors");
+    expect(mapSignUpError({ status: 422, code: "weak_password", message: "Password should be at least 8 characters." } as never)).toBe(T.signup.weakPassword);
+    expect(mapSignUpError({ status: 429, message: "email rate limit exceeded" })).toBe(T.signup.rateLimited);
+  });
+});

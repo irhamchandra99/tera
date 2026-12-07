@@ -10,10 +10,10 @@ import { T } from "@/lib/text";
 export default function LoginPage() {
   const router = useRouter();
   const session = useSession();
-  const login = useLogin(() => router.replace("/transactions"));
+  const login = useLogin(() => router.replace("/dashboard"));
 
   useEffect(() => {
-    if (session.status === "signed-in") router.replace("/transactions");
+    if (session.status === "signed-in") router.replace("/dashboard");
   }, [session.status, router]);
 
   if (session.status !== "signed-out") return <main data-testid="page-loading">{T.common.loading}</main>;

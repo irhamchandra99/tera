@@ -42,3 +42,19 @@ section { margin: 1.25rem 0; }
 .hash code { word-break: break-all; }
 .data-check-match { color: #1e7a34; }
 .data-check-mismatch, .data-check-error { color: #b00020; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; }
+.card { border: 1px solid #ddd; padding: 0.5rem 0.75rem; }
+.card h3 { margin: 0; font-size: 0.9rem; color: #555; }
+.card .value { font-weight: bold; margin: 0.25rem 0; }
+.growth-up { color: #1e7a34; }
+.growth-down { color: #b00020; }
+.growth-none { color: #777; }
+.alerts ul { padding-left: 1.2rem; }
+.alert-warn { color: #b00020; font-weight: bold; }
+.monthly-chart svg { max-width: 100%; height: auto; }
+.chart-axis { stroke: #999; }
+.chart-in, .legend-in { fill: #2e7d32; color: #2e7d32; }
+.chart-out, .legend-out { fill: #c62828; color: #c62828; }
+.chart-profit { stroke: #1565c0; stroke-width: 2; }
+.chart-profit-dot, .legend-profit { fill: #1565c0; color: #1565c0; }
+.chart-label { font-size: 11px; fill: #555; }

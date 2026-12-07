@@ -332,28 +332,28 @@ Memakai urutan bagian 5 langkah 1 sampai 12, kontrak yang sama, dan `docId` baru
 
 ## 6. Alur verifikasi
 ### 6.1 Halaman publik `/v/[docId]` (server component)
-1. Validasi format `docId` dengan `^TERA-[A-Z0-9]{8}$` (tanpa mengubah huruf atau memangkas spasi); tidak cocok: tampilkan "Dokumen tidak ditemukan". Cari `reports` berdasarkan `doc_id`. Tidak ada: tampilkan "Dokumen tidak ditemukan". Berstatus `pending`: tampilkan "Segel sedang menunggu konfirmasi jaringan" tanpa hasil verifikasi.
+Diperbarui 7 Des 2026 (Tahap 7): cakupan publik sengaja sempit demi privasi (keputusan di bagian 13).
+1. Validasi format `docId` dengan `^TERA-[A-Z0-9]{8}$` (tanpa mengubah huruf atau memangkas spasi). Format salah dan `docId` yang tidak ada di `reports` memberi jawaban yang sama persis: "Dokumen tidak ditemukan" (penyebabnya tidak dibedakan). Berstatus `pending`: tampilkan "Belum selesai disegel" tanpa hasil blockchain.
    Kontrak meng-hash `docId` sebagai byte mentah tanpa normalisasi, jadi `getSeal` selalu dipanggil dengan nilai `doc_id` dari baris `reports`, bukan dari URL atau input pengguna.
-2. Baca dari blockchain sesuai `reports.seal_mode` (3.6): `dataHash`, `fileHash`, dan waktu segel, dengan validasi sumber (alamat kontrak atau `from`).
-3. **Pemeriksaan data:** hitung ulang `dataHash` dari database (bagian 3; untuk `kind = 'annual'` memakai 3.8) dan bandingkan dengan on-chain. Hasil: `cocok` / `tidak cocok`.
-4. Tampilkan: status, jenis laporan (bulanan atau tahunan), nama usaha, periode atau tahun, tanggal segel, total pemasukan/pengeluaran/prive/laba bersih, tabel total per hari (bulanan) atau per bulan (tahunan) dari data tersegel, hash singkat, tautan ke Sepolia Etherscan (`https://sepolia.etherscan.io/tx/<tx_hash>`). Jika laporan memuat transaksi `sample`, tampilkan label "Data contoh" di dekat status. Jika `covered_until` terisi, tampilkan "Periode sampai tanggal <covered_until>" tepat di bawah periode atau tahun. Saldo kas dan peringatan tidak ditampilkan di halaman publik, karena saldo bergantung pada data di luar laporan (16.2).
-5. Tampilkan komponen **Unggah PDF** (6.2).
-6. Jika URL memuat `?t=<token>` yang valid (belum kedaluwarsa, belum dicabut): tampilkan juga rincian transaksi. Token tidak valid: abaikan token, jangan tampilkan rincian, tampilkan pesan "Tautan tidak berlaku".
+2. Data dibaca di server (service role hanya di server). Baca dari blockchain sesuai `reports.seal_mode` (3.6) dengan validasi sumber (alamat kontrak dari `TERA_CONTRACT_ADDRESS` atau `from` = `PLATFORM_ADDRESS`). Pembaca tidak memuat `PLATFORM_PRIVATE_KEY`.
+3. **Pencocokan dengan blockchain:** bandingkan `data_hash` dan `file_hash` yang tersimpan di `reports` dengan `dataHash` dan `fileHash` on-chain. Status akhir:
+   - "Tersegel dan cocok dengan blockchain" (keduanya sama persis);
+   - "Tersegel tetapi TIDAK cocok dengan blockchain" (berbeda, atau blockchain tidak punya catatan); ditampilkan jelas berikut hash on-chain;
+   - "Belum selesai disegel" (`pending`);
+   - "Dokumen tidak ditemukan";
+   - "Belum bisa diperiksa" bila database atau blockchain tidak terjangkau, agar gangguan jaringan tidak tampil sebagai "tidak cocok".
+4. Tampilkan **hanya**: `docId`, jenis laporan (bulanan atau tahunan), label periode atau tahun (dan "Periode sampai tanggal ..." bila `covered_until` terisi), status, waktu segel, `dataHash`, `fileHash`, `tx_hash` dengan tautan Sepolia Etherscan (`https://sepolia.etherscan.io/tx/<tx_hash>`), dan alamat kontrak (mode `contract`). Nama usaha, ringkasan angka, total per hari, rincian transaksi, dan data pribadi **tidak** ditampilkan. Field yang diizinkan didaftar di `PUBLIC_KEYS` (`lib/verify/service.ts`).
+5. Tampilkan komponen **Cek file PDF** (6.2) bila laporan tersegel.
+6. Tampilkan catatan jujur: segel membuktikan data dan dokumen tidak berubah sejak disegel, bukan kebenaran atau kelengkapan data awal.
+7. **Pemeriksaan data (hitung ulang `dataHash` dari database)** tidak dilakukan di halaman publik. Pemeriksaan ini hanya untuk pemilik lewat tombol "Periksa data" di halaman laporan (`GET /api/reports/[period]/verify-data`, bagian 7): server menghitung ulang `dataHash` bulanan dari transaksi `confirmed` (3.1 sampai 3.3, dengan `covered_until` laporan itu) dan membandingkannya dengan on-chain dan `reports.data_hash`. Hasil: "Data cocok" atau "Data berbeda dari yang disegel". Laporan tahunan belum didukung.
+8. Token akses (`?t=<token>`) untuk rincian transaksi tetap rencana fitur tambahan (bagian 10.2); belum diterapkan.
+9. Endpoint publik dibatasi lajunya per IP (30 permintaan per menit) dan hasil baca blockchain untuk dokumen tersegel di-cache 60 detik. Keduanya disimpan di memori per instance server (bukan global). Galat mentah tidak pernah dikirim ke pengguna dan rahasia tidak masuk log.
 
-### 6.2 Unggah PDF (komponen klien)
-1. Pengguna memilih file `.pdf`.
-2. Browser membaca `arrayBuffer`, menghitung SHA-256. **File tidak dikirim ke server.**
-3. Bandingkan dengan `fileHash` on-chain (diberikan halaman). Tampilkan hasil.
-4. Tampilkan tabel gabungan hasil (pemeriksaan data x pemeriksaan file):
-
-| Data | File | Pesan |
-|---|---|---|
-| cocok | cocok | Dokumen dan data asli, tidak berubah sejak disegel |
-| cocok | tidak cocok | Data di sistem asli, tetapi PDF yang dipegang berbeda dari yang disegel |
-| tidak cocok | cocok | PDF asli, tetapi data di database berubah setelah disegel |
-| tidak cocok | tidak cocok | PDF dan data sama-sama berbeda dari yang disegel |
-| cocok | belum diunggah | Data tersegel terverifikasi; dokumen di tangan pemeriksa belum dibuktikan |
-
+### 6.2 Cek file PDF (komponen klien)
+1. Penerima laporan memilih file `.pdf` di halaman `/v/[docId]`.
+2. Browser membaca `arrayBuffer`, menghitung SHA-256 dengan Web Crypto lewat `lib/hash`. **File tidak dikirim ke server.**
+3. Bandingkan dengan `fileHash` on-chain (diberikan halaman, bukan salinan database). Hasil: "PDF asli dan tidak berubah sejak disegel" atau "PDF berbeda dari yang disegel". File yang bukan PDF atau lebih dari 10 MB ditolak dengan pesan ramah.
+4. Tabel gabungan data x file tidak ditampilkan di halaman publik, karena pemeriksaan data hanya untuk pemilik (6.1 langkah 7).
 5. Catatan di UI: pemeriksaan file hanya untuk PDF digital asli; hasil cetak atau PDF yang disimpan ulang akan menghasilkan hash berbeda.
 
 ## 7. API (route handler)
@@ -371,7 +371,8 @@ Semua input divalidasi dengan `zod`. Respons galat: `{ error: { code, message } 
 | `POST /api/reports/annual/[year]/seal` | Proses segel laporan tahunan (5.3); isi opsional sama | Pemilik |
 | `GET /api/reports` | Daftar laporan tersegel | Pemilik |
 | `GET /api/reports/[id]/download` | Unduh PDF tersimpan (tanda tangan URL singkat) | Pemilik |
-| `GET /api/verify/[docId]` | Data verifikasi publik (hanya field yang diizinkan) | Publik |
+| `GET /api/reports/[period]/verify-data` | Pemeriksaan data oleh pemilik (6.1 langkah 7): hitung ulang `dataHash` bulanan dari database dan bandingkan dengan blockchain. Respons `{ status: match \| mismatch \| pending \| not-sealed \| unavailable, docId?, recomputed?, onChain? }`. Bulanan saja | Pemilik (Bearer) |
+| `GET /api/verify/[docId]` | Data verifikasi publik, hanya field di `PUBLIC_KEYS` (6.1). `200` untuk cocok, tidak cocok, dan pending; `404` seragam untuk tidak ditemukan dan format salah; `503` bila belum bisa diperiksa; `429` bila melewati batas laju | Publik |
 | `POST /api/share-tokens` | Buat token akses (`reportId`, `ttlDays`, default 7) | Pemilik |
 | `DELETE /api/share-tokens/[id]` | Cabut token | Pemilik |
 | `POST /api/voice/parse` | Parse kalimat jadi draf transaksi | Pemilik |
@@ -494,6 +495,12 @@ Tes perubahan satu karakter, dibandingkan dengan vektor dasarnya. Setiap perubah
 - Pesan galat tidak membocorkan detail internal.
 
 ## 13. Keputusan terbuka (tanyakan ke Irham, jangan menebak)
+- (Disetujui 7 Des 2026, Tahap 7) Cakupan halaman verifikasi publik sengaja sempit demi privasi: hanya hash, status, periode, waktu segel, tautan tx, dan alamat kontrak (6.1). Pemeriksaan data (hitung ulang `dataHash`) hanya untuk pemilik lewat "Periksa data"; penerima laporan mengecek PDF di browser (6.2).
+- (Disetujui 7 Des 2026) Status verifikasi kelima "Belum bisa diperiksa" bila database atau blockchain tidak terjangkau.
+- (Disetujui 7 Des 2026) Batas laju (30 per menit per IP) dan cache baca blockchain (60 detik) disimpan di memori per instance, bukan global.
+- (Ditunda) "Periksa data" untuk laporan tahunan.
+- (Disetujui 7 Des 2026) Pembaca blockchain untuk verifikasi memakai `ChainGateway` dengan akun acak sementara (tanpa saldo, bukan owner, tidak pernah menandatangani); `PLATFORM_PRIVATE_KEY` tidak dimuat. Mode baca-saja di `lib/chain/gateway.ts` bisa menggantikannya nanti.
+- (Disetujui 7 Des 2026) Uji manual verifikasi di browser sungguhan (termasuk segel nyata `TERA-4LQTAX4Z`) digeser ke tahap pengujian akhir (Fase 6).
 - Nama produk dan identitas visual final.
 - Penyedia LLM dan model.
 - (Sudah diputuskan) Memakai kontrak `TeraRegistry` (bagian 14), dengan mode `tx-data` sebagai cadangan.

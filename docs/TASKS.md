@@ -22,7 +22,7 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 
 ## Fondasi (7-8 Des)
 - [ ] Buat proyek Next.js + TypeScript + Tailwind, rapikan struktur folder sesuai CLAUDE.md, tambahkan `.env.example` dan `.gitignore` (`.env*` terkecuali `.env.example`).
-- [ ] Auth: daftar, masuk, keluar; pembuatan `businesses` saat pendaftaran pertama.
+- [x] Auth: daftar, masuk, keluar; pembuatan `businesses` saat pendaftaran pertama. (7 Des: `/signup`, lalu `/onboarding` membuat usaha dengan nama dan saldo kas awal. Proyek Supabase mewajibkan konfirmasi email (`mailer_autoconfirm = false`), jadi setelah daftar pengguna mengonfirmasi email lalu masuk; pesan galat tidak membedakan email terdaftar.)
 - [x] Inisialisasi Foundry di `contracts/`; tulis `TeraRegistry` sesuai SPEC bagian 14 dan seluruh tes di 14.3 (`forge test` lulus).
 - [x] Skrip `script/Deploy.s.sol`, deploy ke Sepolia dengan wallet khusus testnet, catat `TERA_CONTRACT_ADDRESS`, ekspor ABI ke `lib/chain/abi.ts`. Verifikasi kode sumber di Etherscan jika sempat. (Selesai 7 Des: audit skrip, deploy, verifikasi Etherscan, dan smoke test `TERA-SMOKE001`; lihat `docs/DEPLOYMENTS.md`.)
 - [ ] Token desain di Tailwind config (warna, font, spasi) dan komponen dasar (tombol, kartu, input, tabel, status).
@@ -66,8 +66,8 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 - [ ] `POST/GET/PATCH/DELETE /api/transactions` dengan validasi `zod`, aturan BR-05 (tanggal) dan penguncian periode.
 - [x] Jenis `in`/`out`/`prive`, `channel` wajib (bawaan `cash`), normalisasi teks saat simpan (SPEC 3.0), `source = 'sample'` ditolak, dan `audit_logs` untuk `trx_create`, `trx_update`, `trx_delete`, `trx_confirm`. (7 Des: lewat Supabase client dengan sesi pengguna + RLS + trigger; normalisasi dan validasi di `lib/client/transaction-form.ts`; audit oleh trigger.)
 - [x] Halaman `/transactions`: form cepat (jenis, item, jumlah, nominal, tanggal), buku kas dengan filter tanggal dan jenis, edit dan hapus pada periode `open`. (7 Des, tampilan polos: pemilih bulan, ringkasan bulan dengan saldo kas, baris terkunci untuk bulan tersegel/pending; filter jenis belum ada.)
-- [ ] Isian saldo kas awal (`businesses.opening_cash`) di pengaturan usaha.
-- [ ] Pembuatan otomatis baris `periods` saat transaksi pertama pada bulan itu.
+- [ ] Isian saldo kas awal (`businesses.opening_cash`) di pengaturan usaha. (7 Des: sudah diisi saat onboarding; halaman pengaturan untuk mengubahnya belum.)
+- [x] Pembuatan otomatis baris `periods` saat transaksi pertama pada bulan itu. (7 Des: `ensurePeriod` di `lib/client/data.ts`, juga untuk bulan berjalan saat usaha dibuat.)
 - [ ] Skrip seed data contoh 12 bulan sesuai SPEC 17 (Januari sampai Desember 2026, `source = 'sample'`, semua jenis dan saluran, koreksi, lonjakan pengeluaran, kas menipis).
 - [ ] Antarmuka responsif di ponsel.
 - [ ] Landing page `/` (SPEC bagian 15): hero, cara kerja 3 langkah, kolom cek keaslian dokumen, tombol Masuk/Daftar; desain sendiri tanpa template.
@@ -83,9 +83,9 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 **Selesai jika:** transaksi tercatat dalam < 15 detik; prive tersimpan dan tidak masuk pengeluaran; setiap perubahan transaksi tercatat di `audit_logs`; tampilan nyaman di layar ponsel; tidak ada galat konsol.
 
 ## Tahap 5: Dashboard (11 Des)
-- [ ] `GET /api/dashboard` dan halaman `/dashboard`: rekap harian dan bulanan (pemasukan, pengeluaran, laba), grafik, produk terlaris.
-- [ ] Laba bersih dan saldo kas sesuai SPEC 16.1 dan 16.2, dengan tes unit rumus.
-- [ ] Label "Data contoh" saat data memuat transaksi `sample` (SPEC 17).
+- [x] Halaman `/dashboard`: rekap bulanan (pemasukan, pengeluaran, prive, laba bersih, saldo kas), grafik 12 bulan (SVG buatan sendiri + tabel angka). (7 Des: dihitung di browser dari data milik pengguna lewat RLS, tanpa `GET /api/dashboard`; rekap harian dan produk terlaris belum.)
+- [x] Laba bersih dan saldo kas sesuai SPEC 16.1 dan 16.2, dengan tes unit rumus.
+- [x] Label "Data contoh" saat data memuat transaksi `sample` (SPEC 17). (Di ringkasan bulan.)
 
 **Selesai jika:** rekap, laba bersih, dan saldo kas cocok dengan hitungan manual dari data seed.
 
@@ -107,10 +107,10 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 **Garis batas 13 Des:** Fondasi dan Tahap 1 sampai 7 harus mulus sebelum mengerjakan tambahan.
 
 ## Tambahan (14-15 Des, fitur dibekukan akhir 15 Des)
-- [ ] **Pertumbuhan bulan ke bulan (14 Des):** grafik 12 bulan dan angka selisih serta persen untuk pemasukan, pengeluaran, dan laba bersih; "belum ada pembanding" untuk bulan pertama dan pembanding 0 (SPEC 16.4), dengan tes; ikut di PDF bulanan (5.1).
+- [x] **Pertumbuhan bulan ke bulan (14 Des):** (7 Des: di dasbor, `lib/metrics/growth.ts`; belum di PDF bulanan.) grafik 12 bulan dan angka selisih serta persen untuk pemasukan, pengeluaran, dan laba bersih; "belum ada pembanding" untuk bulan pertama dan pembanding 0 (SPEC 16.4), dengan tes; ikut di PDF bulanan (5.1).
 - [ ] **Laporan tahunan (15 Des):** `POST /api/reports/annual/[year]/seal` (SPEC 5.3), aturan BR-11 dengan pesan jelas, `dataHash` tahunan (3.8) termasuk `covered_until`, PDF tahunan (5.4), verifikasi `/v/[docId]` untuk `kind = 'annual'`, dan tes integrasi (`ANNUAL_NOT_READY`, `ANNUAL_DATA_MISMATCH`, sukses). (7 Des, dikerjakan bersama Tahap 3: route, BR-11, `dataHash` tahunan, `year_seal`, dan tes integrasi sudah ada; tersisa PDF tahunan lengkap 5.4 dan verifikasi.)
-- [ ] **Ringkasan per saluran (14 Des):** tunai/QRIS/transfer di dashboard dan PDF (SPEC 16.3), dengan tes invarian jumlah.
-- [ ] **Peringatan kas menipis dan pengeluaran melonjak (14 Des):** aturan SPEC 16.5 dengan ambang dari env (`ALERT_CASH_LOW_DAYS`, `ALERT_SPEND_SPIKE_PERCENT`, `ALERT_SPEND_SPIKE_MIN_RUPIAH`), dengan tes di sekitar ambang.
+- [x] **Ringkasan per saluran (14 Des):** (7 Des: di dasbor, `lib/metrics/series.ts`; belum di PDF.) tunai/QRIS/transfer di dashboard dan PDF (SPEC 16.3), dengan tes invarian jumlah.
+- [x] **Peringatan kas menipis dan pengeluaran melonjak (14 Des):** (7 Des: `lib/metrics/alerts.ts`, ambang dari `ALERT_*` dibaca server component `app/(app)/dashboard/page.tsx`.) aturan SPEC 16.5 dengan ambang dari env (`ALERT_CASH_LOW_DAYS`, `ALERT_SPEND_SPIKE_PERCENT`, `ALERT_SPEND_SPIKE_MIN_RUPIAH`), dengan tes di sekitar ambang.
 - [ ] **Audit log (14 Des):** pencatatan di semua aksi pada SPEC 10.1, tampilan riwayat di UI.
 - [ ] **Skor kesiapan modal (15 Des):** `lib/scoring/` dengan tes, `GET /api/readiness`, kartu di dashboard dengan rincian dan catatan "indikator".
 - [ ] Periksa seluruh pesan galat dan keadaan kosong (belum ada transaksi, belum ada laporan). (16 Des pagi, fitur kecil saja)

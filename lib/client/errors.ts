@@ -49,3 +49,17 @@ export function mapLoginError(error: unknown): string {
   if (isNetwork(e)) return T.login.network;
   return T.login.failed;
 }
+
+/**
+ * Error from signUp. A weak password is safe to name; every other failure (including "already
+ * registered" when confirmation is off) gets one generic message, so the page never reveals
+ * whether an email is registered.
+ */
+export function mapSignUpError(error: unknown): string {
+  const e = asErrorLike(error) as ErrorLike & { code?: string };
+  const text = `${e.code ?? ""} ${e.message ?? ""}`;
+  if (e.status === 429 || /rate limit|too many/i.test(text)) return T.signup.rateLimited;
+  if (isNetwork(e)) return T.login.network;
+  if (/weak_password|password should|password is too short|at least \d+ characters/i.test(text)) return T.signup.weakPassword;
+  return T.signup.failed;
+}

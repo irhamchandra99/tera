@@ -19,7 +19,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (session.status === "signed-out") router.replace("/login");
-  }, [session.status, router]);
+    // A signed-in user without a business goes to onboarding to create one.
+    if (session.status === "signed-in" && business.status === "none") router.replace("/onboarding");
+  }, [session.status, business.status, router]);
 
   async function onLogout() {
     await logout();
@@ -40,17 +42,16 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     );
   }
   if (business.status === "none") {
-    return (
-      <main>
-        <Notice kind="info" message={T.common.noBusiness} testId="business-none" />
-        <button type="button" onClick={onLogout} data-testid="logout-button">
-          {T.nav.logout}
-        </button>
-      </main>
-    );
+    return <main data-testid="page-loading">{T.common.loading}</main>;
   }
 
-  const current = pathname.startsWith("/reports") ? "reports" : pathname.startsWith("/transactions") ? "transactions" : null;
+  const current = pathname.startsWith("/reports")
+    ? "reports"
+    : pathname.startsWith("/transactions")
+      ? "transactions"
+      : pathname.startsWith("/dashboard")
+        ? "dashboard"
+        : null;
   return (
     <AppContextProvider value={{ userId: session.userId, email: session.email, business: business.business, logout: onLogout }}>
       <AppHeader businessName={business.business.name} email={session.email} current={current} onLogout={onLogout} />

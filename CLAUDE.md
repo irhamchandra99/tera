@@ -68,9 +68,10 @@ Sediakan `.env.example` dengan nama variabel tanpa nilai.
 ```
 app/
   layout.tsx, globals.css     # layout akar dan SATU file gaya global
-  (auth)/login/               # halaman masuk
+  (auth)/login/ signup/       # halaman masuk dan daftar
+  onboarding/                 # buat usaha (nama, saldo kas awal) untuk pengguna yang belum punya
   (app)/layout.tsx            # penjaga login + header; memuat usaha milik pengguna
-  (app)/transactions/ reports/  # halaman (dashboard/ share/ menyusul)
+  (app)/dashboard/ transactions/ reports/  # halaman (share/ menyusul); dashboard/page.tsx server component hanya untuk membaca ALERT_*
   v/[docId]/                  # halaman verifikasi publik (server component + PdfCheckSection klien)
   api/                        # route handler
 components/                   # komponen tampilan "bodoh": hanya props -> tampilan, tanpa panggilan data
