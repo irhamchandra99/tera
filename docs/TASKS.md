@@ -45,27 +45,40 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 
 **Selesai jika:** RLS menolak usaha lain membaca data (tes); percobaan `insert` ke periode `sealed` ditolak trigger; `sample` dari klien ditolak.
 
-## Tahap 3: Segel backend (9-10 Des)
+## Tahap 3: Segel backend (9-10 Des) — SELESAI (Tahap 3 dan 3b)
 - [x] `lib/chain/`: klien viem untuk Sepolia, fungsi kirim hash dan baca/validasi untuk kedua mode (`contract` dan `tx-data`, SPEC 3.5 dan 3.6), dipilih lewat `SEAL_MODE` dan dibaca dari `reports.seal_mode`. Isi saldo wallet testnet sejak awal fase. (7 Des: env divalidasi saat start lewat `instrumentation.ts`, chain id selain 11155111 ditolak; saldo wallet belum dicek.)
 - [x] Gas dari estimasi node ditambah `SEAL_GAS_MARGIN_PERCENT` dan aturan nonce MVP (SPEC 3.5); generator `docId` kriptografis. (Pengiriman juga diserialkan dengan `pg_advisory_xact_lock`.)
 - [x] `POST /api/reports/[period]/seal` sesuai urutan SPEC bagian 5, termasuk penanganan gagal di langkah 9 dan pencegahan segel ganda. PDF dibuat dan disimpan sebelum transaksi dikirim (memakai pembuat PDF dasar; isi lengkap di Tahap 6).
 - [x] Rekonsiliasi `pending` (SPEC 5.2) dan `audit_logs` `period_seal`.
 - [x] Tes integrasi alur segel (klien blockchain di-mock) dan penguncian periode. (Unit dengan transport tiruan; integrasi dengan anvil lokal di `npm run test`; store Postgres + anvil di `npm run test:db`.)
 - [x] Penyempurnaan 7 Des (Tahap 3b): baris `pending` dibuat sebelum kirim di bawah kunci periode (migrasi `0007`, `0008`), verifikasi data tidak berubah sebelum kirim, tes penulisan bersamaan tanpa catatan on-chain yatim, tes auth Bearer (token palsu, kedaluwarsa, sesi keluar, pengguna lain), `DATABASE_SSL_CA` berupa isi PEM atau path, skrip `npm run seal:live`.
-- [ ] Satu segel nyata di Sepolia lewat `npm run seal:live` (dijalankan manual oleh Irham; kriteria selesai).
+- [x] Satu segel nyata di Sepolia lewat `npm run seal:live` (dijalankan manual oleh Irham).
+
+**Bukti segel nyata pertama di Sepolia:**
+- docId: `TERA-4LQTAX4Z`
+- Tx: `0xf52aeb9ed3b5811424befd4514f2f51780d869a1e9aab0a33ee6d096cd47d957` (https://sepolia.etherscan.io/tx/0xf52aeb9ed3b5811424befd4514f2f51780d869a1e9aab0a33ee6d096cd47d957)
+- `getSeal("TERA-4LQTAX4Z")` lewat `cast call` ke `TeraRegistry` mengembalikan `dataHash` dan `fileHash` yang sama persis dengan yang tersimpan di baris `reports`.
+- Catatan: ini **segel percobaan**. URL verifikasi yang tercetak di PDF dan QR masih `localhost` (`APP_BASE_URL` lokal), sehingga PDF ini tidak dipakai untuk demo. docId `TERA-4LQTAX4Z` tetap tercatat permanen di kontrak. **Akun demo harus di-reset sebelum demo final** (data dan laporan disegel ulang dengan `APP_BASE_URL` produksi).
 
 **Selesai jika:** semua skenario integrasi di SPEC 11 lulus dengan klien blockchain di-mock; satu segel nyata berhasil di Sepolia.
 
 ## Tahap 4: Pencatatan (10-11 Des)
 - [ ] `POST/GET/PATCH/DELETE /api/transactions` dengan validasi `zod`, aturan BR-05 (tanggal) dan penguncian periode.
-- [ ] Jenis `in`/`out`/`prive`, `channel` wajib (bawaan `cash`), normalisasi teks saat simpan (SPEC 3.0), `source = 'sample'` ditolak, dan `audit_logs` untuk `trx_create`, `trx_update`, `trx_delete`, `trx_confirm`.
-- [ ] Halaman `/transactions`: form cepat (jenis, item, jumlah, nominal, tanggal), buku kas dengan filter tanggal dan jenis, edit dan hapus pada periode `open`.
+- [x] Jenis `in`/`out`/`prive`, `channel` wajib (bawaan `cash`), normalisasi teks saat simpan (SPEC 3.0), `source = 'sample'` ditolak, dan `audit_logs` untuk `trx_create`, `trx_update`, `trx_delete`, `trx_confirm`. (7 Des: lewat Supabase client dengan sesi pengguna + RLS + trigger; normalisasi dan validasi di `lib/client/transaction-form.ts`; audit oleh trigger.)
+- [x] Halaman `/transactions`: form cepat (jenis, item, jumlah, nominal, tanggal), buku kas dengan filter tanggal dan jenis, edit dan hapus pada periode `open`. (7 Des, tampilan polos: pemilih bulan, ringkasan bulan dengan saldo kas, baris terkunci untuk bulan tersegel/pending; filter jenis belum ada.)
 - [ ] Isian saldo kas awal (`businesses.opening_cash`) di pengaturan usaha.
 - [ ] Pembuatan otomatis baris `periods` saat transaksi pertama pada bulan itu.
 - [ ] Skrip seed data contoh 12 bulan sesuai SPEC 17 (Januari sampai Desember 2026, `source = 'sample'`, semua jenis dan saluran, koreksi, lonjakan pengeluaran, kas menipis).
 - [ ] Antarmuka responsif di ponsel.
 - [ ] Landing page `/` (SPEC bagian 15): hero, cara kerja 3 langkah, kolom cek keaslian dokumen, tombol Masuk/Daftar; desain sendiri tanpa template.
-- [ ] Middleware rute: `/`, `/login`, `/v/*`, `/api/verify/*` publik; rute lain dan `/api/*` terlindungi (tetap validasi sesi di tiap route handler). Pengguna yang sudah login dan membuka `/login` diarahkan ke `/dashboard`.
+- [ ] Middleware rute (catatan 7 Des: sementara penjaga login di sisi klien, `app/(app)/layout.tsx`; sesi Supabase disimpan di browser, bukan cookie, jadi `proxy.ts` belum bisa membacanya): `/`, `/login`, `/v/*`, `/api/verify/*` publik; rute lain dan `/api/*` terlindungi (tetap validasi sesi di tiap route handler). Pengguna yang sudah login dan membuka `/login` diarahkan ke `/dashboard`.
+
+**Frontend polos (7 Des, Tahap 4a):**
+- [x] Login/keluar email + kata sandi (pesan galat tidak membocorkan apakah email terdaftar); halaman lain butuh login.
+- [x] Halaman `/transactions`: catat, ubah, hapus, daftar per bulan, ringkasan (SPEC 16.1, 16.2), pesan galat trigger dalam bahasa sederhana.
+- [x] Halaman `/reports`: daftar laporan (status, docId, tautan Etherscan), tombol segel bulan terpilih (Bearer token sesi), "Periksa status" dan "Kirim ulang" untuk laporan pending.
+- [x] Struktur siap dipercantik: komponen tampilan di `components/`, logika di `lib/client/`, teks di `lib/text.ts`, gaya di `app/globals.css`, `data-testid` di elemen penting (lihat `docs/SERAH-TERIMA-FE.md`).
+- [ ] Belum: `POST/GET/PATCH/DELETE /api/transactions`, isian saldo kas awal, baris `periods` otomatis, landing page, middleware/proxy, filter jenis, tampilan rapi dan responsif.
 
 **Selesai jika:** transaksi tercatat dalam < 15 detik; prive tersimpan dan tidak masuk pengeluaran; setiap perubahan transaksi tercatat di `audit_logs`; tampilan nyaman di layar ponsel; tidak ada galat konsol.
 
@@ -84,9 +97,10 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 **Selesai jika:** satu laporan berhasil disegel end-to-end di Sepolia; PDF terunduh identik dengan yang disimpan (hash file sama); periode terkunci dan tidak bisa diedit.
 
 ## Tahap 7: Verifikasi publik (13 Des)
-- [ ] Halaman publik `/v/[docId]`: pemeriksaan data, ringkasan, total per hari, tautan Etherscan (SPEC 6.1).
-- [ ] Ringkasan menampilkan prive dan laba bersih; label "Data contoh"; saldo kas tidak ditampilkan (SPEC 6.1 langkah 4).
-- [ ] **Unggah PDF untuk dicek (13 Des, inti):** komponen klien sesuai SPEC 6.2, hash dihitung di browser, tabel hasil gabungan.
+- [x] Halaman publik `/v/[docId]`: tautan Etherscan dan pencocokan hash database dengan blockchain (7 Des, cakupan dipersempit atas permintaan Irham: hanya docId, jenis, periode, status, waktu segel, dataHash, fileHash, tx_hash, alamat kontrak; tanpa nama usaha, ringkasan, dan total per hari). Status: cocok, TIDAK cocok, belum selesai disegel, tidak ditemukan (seragam untuk format salah dan docId tidak ada), dan "belum bisa diperiksa" bila blockchain tidak terjangkau. `GET /api/verify/[docId]` dengan batas laju per IP dan cache baca blockchain 60 detik.
+- [ ] Ringkasan menampilkan prive dan laba bersih; label "Data contoh"; saldo kas tidak ditampilkan (SPEC 6.1 langkah 4). (Belum: di luar cakupan 7 Des.)
+- [x] **Unggah PDF untuk dicek (13 Des, inti):** komponen klien sesuai SPEC 6.2, hash dihitung di browser, tabel hasil gabungan. (7 Des: hash di browser dibandingkan dengan fileHash on-chain; tabel gabungan data x file belum, karena pemeriksaan data publik belum ada.)
+- [x] Cek data untuk pemilik: tombol "Periksa data" di `/reports` memanggil `GET /api/reports/[period]/verify-data` (hitung ulang dataHash dari database, bandingkan dengan blockchain). Bulanan saja; tahunan belum.
 
 **Selesai jika:** QR membuka halaman verifikasi yang menampilkan "cocok"; mengubah satu angka di database setelah segel membuat pemeriksaan data "tidak cocok"; PDF asli diunggah menghasilkan "cocok"; PDF yang diubah satu karakter menghasilkan "tidak cocok".
 

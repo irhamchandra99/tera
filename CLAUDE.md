@@ -67,10 +67,17 @@ Sediakan `.env.example` dengan nama variabel tanpa nilai.
 ## Struktur folder
 ```
 app/
-  (auth)/login/
-  (app)/dashboard/ transactions/ reports/ share/
-  v/[docId]/                  # halaman verifikasi publik
+  layout.tsx, globals.css     # layout akar dan SATU file gaya global
+  (auth)/login/               # halaman masuk
+  (app)/layout.tsx            # penjaga login + header; memuat usaha milik pengguna
+  (app)/transactions/ reports/  # halaman (dashboard/ share/ menyusul)
+  v/[docId]/                  # halaman verifikasi publik (server component + PdfCheckSection klien)
   api/                        # route handler
+components/                   # komponen tampilan "bodoh": hanya props -> tampilan, tanpa panggilan data
+lib/
+  text.ts                     # semua teks tampilan Bahasa Indonesia
+  client/                     # logika frontend: data.ts (Supabase client), hook use-*.ts, format, validasi form, seal-api, pdf-check, data-check-api
+  verify/                     # verifikasi (server): PublicVerifier, read-chain (baca saja, tanpa kunci privat), owner-check, rate-limit, server.ts
 lib/
   hash/                       # canonicalize.ts, sha256.ts, chain.ts  (+ *.test.ts)
   chain/                      # config.ts (validasi env), gateway.ts (kirim dan baca seal), abi.ts, testing/anvil.ts
@@ -80,12 +87,19 @@ lib/
   metrics/                    # rumus tampilan turunan: laba, saldo kas, saluran, pertumbuhan, peringatan (SPEC 16)
   scoring/                    # skor kesiapan modal
   voice/                      # parsing LLM + parser aturan cadangan
-components/
 supabase/migrations/          # SQL skema dan RLS (migrasi yang sudah diterapkan tidak diubah; perbaikan lewat migrasi baru)
 scripts/                      # db-apply, seed-demo, export-abi, seal-live (tsx)
 contracts/                    # Foundry: src/TeraRegistry.sol, test/, script/Deploy.s.sol
 docs/                         # SPEC.md, TASKS.md
 ```
+
+## Batas wilayah frontend
+- Teman desain hanya menyentuh `components/` dan `app/globals.css` (boleh menambah CSS modules di `components/`). Teks diubah di `lib/text.ts`.
+- Komponen di `components/` tidak boleh memanggil Supabase, `fetch`, atau hook data. Data dan aksi datang lewat props dari halaman di `app/(app)/**` dan `app/(auth)/**`.
+- Logika (state, panggilan Supabase/API) hanya di `lib/client/`. Jangan ubah `lib/hash`, `lib/chain`, `lib/seal`, `app/api`, `supabase/migrations`, `contracts/` untuk keperluan tampilan.
+- Kode browser hanya boleh memakai `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Penulisan transaksi lewat Supabase client dengan sesi pengguna (RLS), tanpa `created_at` dan `source` dari form; ID usaha dibaca dari database, bukan dari input.
+- Pertahankan atribut `data-testid` saat menata ulang.
+- Halaman publik `/v/[docId]` hanya boleh menampilkan field dari `PUBLIC_KEYS` (`lib/verify/service.ts`); tidak ada nama usaha, transaksi, atau data pribadi. Verifikasi tidak memuat `PLATFORM_PRIVATE_KEY`.
 
 ## Perintah
 ```

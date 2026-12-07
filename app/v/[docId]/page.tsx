@@ -1,0 +1,32 @@
+/**
+ * Public verification page /v/[docId] (SPEC 6.1, 6.2), no login. Data is read on the server
+ * (service role stays on the server); the page receives allowed fields only.
+ */
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { VerifyResult } from "@/components/VerifyResult";
+import { T } from "@/lib/text";
+import { getPublicVerification } from "@/lib/verify/server";
+import { PdfCheckSection } from "./PdfCheckSection";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: T.verify.title, robots: { index: false, follow: false } };
+
+export default async function VerifyPage({ params }: { params: Promise<{ docId: string }> }) {
+  const { docId } = await params;
+  const answer = await getPublicVerification(docId, await headers());
+  // The PDF is compared with what the blockchain holds, not with the database copy.
+  const expected = answer.status === "match" || answer.status === "mismatch" ? (answer.onChain?.fileHash ?? null) : null;
+  const showPdf = answer.status === "match" || answer.status === "mismatch";
+
+  return (
+    <main className="verify-page" data-testid="verify-page">
+      <p className="app-name">{T.verify.title}</p>
+      <VerifyResult answer={answer} />
+      {showPdf && <PdfCheckSection expectedFileHash={expected} />}
+      <p className="hint honesty" data-testid="verify-honesty">
+        {T.verify.honesty}
+      </p>
+    </main>
+  );
+}

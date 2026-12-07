@@ -1,0 +1,76 @@
+# Serah Terima Frontend (tampilan polos, 7 Des 2026)
+
+Semua fungsi sudah jalan, tampilannya sengaja polos. Tugasmu: mempercantik tampilan tanpa mengubah logika.
+
+## Menjalankan
+
+```
+npm install
+npm run dev
+```
+Buka http://localhost:3000. File `.env.local` minta ke Irham (jangan di-commit, jangan dibagikan). Akun untuk mencoba: akun demo dari Irham.
+
+Sebelum menyerahkan perubahan, jalankan:
+```
+npm run typecheck
+npm run lint
+npm run test
+```
+
+## Halaman
+
+| Rute | File halaman | Isi |
+|---|---|---|
+| `/login` | `app/(auth)/login/page.tsx` | Form masuk |
+| `/transactions` | `app/(app)/transactions/page.tsx` | Form catat/ubah transaksi, pemilih bulan, ringkasan bulan, daftar transaksi |
+| `/reports` | `app/(app)/reports/page.tsx` | Pemilih bulan, tombol segel, daftar laporan |
+| `/` | `app/page.tsx` | Sementara diarahkan ke `/transactions` |
+| `/v/[docId]` | `app/v/[docId]/page.tsx` (+ `PdfCheckSection.tsx`) | Verifikasi publik tanpa login: status segel, hash, tautan Etherscan, cek file PDF di browser |
+
+`app/(app)/layout.tsx` adalah penjaga login dan header untuk semua halaman yang butuh login.
+
+## Komponen (`components/`)
+
+Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kelas, dan tata letaknya sesukamu, asal **nama props dan `data-testid` tetap**.
+
+| Komponen | Untuk apa |
+|---|---|
+| `AppHeader.tsx` | Bar atas: nama usaha, navigasi, email, tombol keluar |
+| `LoginForm.tsx` | Form email dan kata sandi |
+| `MonthPicker.tsx` | Pilih bulan (sebelumnya / berikutnya / input bulan) |
+| `TransactionForm.tsx` | Form catat atau ubah transaksi |
+| `TransactionTable.tsx` | Tabel transaksi satu bulan; bulan terkunci tanpa tombol ubah/hapus |
+| `MonthSummary.tsx` | Total pemasukan, pengeluaran, prive, laba bersih, saldo kas awal/akhir |
+| `SealPanel.tsx` | Tombol "Segel bulan ..." dan hasilnya |
+| `ReportTable.tsx` | Daftar laporan: status, ID dokumen, tautan Etherscan, "Periksa status", "Kirim ulang" |
+| `Notice.tsx` | Kotak pesan (error, info, sukses) |
+| `VerifyResult.tsx` | Hasil verifikasi publik: status besar, penjelasan, hash, catatan blockchain |
+| `PdfCheck.tsx` | Pilih file PDF dan hasil cek (asli / berbeda) |
+
+## Gaya dan teks
+- Semua gaya ada di `app/globals.css`. Boleh diganti total, atau pindah ke CSS modules (`components/*.module.css`). Jangan menambah library UI tanpa izin Irham (aturan lomba: tanpa template).
+- Semua teks ada di `lib/text.ts`. Kalau mau mengganti kata-kata, ubah di sana. Jangan menulis "mencegah manipulasi" atau "anti-korupsi"; pakai "terdeteksi jika berubah" atau "tidak berubah sejak disegel".
+
+## `data-testid` yang wajib tetap ada
+
+- **Login:** `login-form`, `login-email`, `login-password`, `login-submit`, `login-error`
+- **Umum:** `page-loading`, `app-header`, `business-name`, `nav-transactions`, `nav-reports`, `logout-button`, `business-error`, `business-none`
+- **Bulan:** `month-picker`, `month-previous`, `month-next`, `month-input`, `month-label`, `month-loading`, `month-error`
+- **Form transaksi:** `transaction-form`, `input-date`, `input-type-in`, `input-type-out`, `input-type-prive`, `input-channel`, `input-item`, `input-quantity`, `input-amount`, `input-note`, `transaction-submit`, `transaction-cancel`, `transaction-feedback`, `error-date`, `error-type`, `error-channel`, `error-item`, `error-quantity`, `error-amount`, `error-note`
+- **Daftar transaksi:** `transaction-list` (atribut `data-lock`), `lock-note`, `transaction-empty`, `transaction-row` (atribut `data-id`, `data-type`), `transaction-amount`, `transaction-edit`, `transaction-delete`, `transaction-locked`
+- **Ringkasan:** `month-summary`, `sample-badge`, `summary-in`, `summary-out`, `summary-prive`, `summary-profit`, `summary-cash-open`, `summary-cash-close`, `summary-count`, `summary-negative-cash`
+- **Verifikasi publik:** `verify-page`, `verify-result` (atribut `data-status`: `match`, `mismatch`, `pending`, `not-found`, `unavailable`, `rate-limited`), `verify-status`, `verify-explain`, `verify-doc-id`, `verify-kind`, `verify-period`, `verify-covered-until`, `verify-sealed-at`, `verify-data-hash`, `verify-file-hash`, `verify-tx`, `verify-etherscan`, `verify-contract`, `verify-on-chain`, `verify-on-chain-none`, `verify-chain-data-hash`, `verify-chain-file-hash`, `verify-chain-sealed-at`, `verify-honesty`, `pdf-check`, `pdf-unavailable`, `pdf-input`, `pdf-file-name`, `pdf-checking`, `pdf-result-match`, `pdf-result-mismatch`, `pdf-result-invalid`, `pdf-computed`
+- **Cek data pemilik (di `/reports`):** `report-check-data`, `report-data-result` (atribut `data-result`)
+- **Laporan:** `seal-panel`, `seal-button`, `seal-busy`, `seal-result`, `seal-error`, `seal-etherscan`, `report-list`, `report-empty`, `report-row` (atribut `data-status`, `data-doc-id`), `report-status`, `report-doc-id`, `report-etherscan`, `report-check`, `report-resend`, `report-loading`, `report-load-error`
+
+## Yang boleh dan tidak boleh disentuh
+
+**Boleh:** `components/`, `app/globals.css` (dan CSS modules baru di `components/`), teks di `lib/text.ts`.
+
+**Jangan diubah** (tanya Irham dulu):
+- `lib/client/`: logika halaman (data, hook, validasi)
+- `app/(app)/**/page.tsx`, `app/(app)/layout.tsx`, `app/(auth)/login/page.tsx`: perekat antara logika dan komponen (boleh membungkus dengan elemen tata letak, tapi jangan mengubah hook dan props)
+- `lib/hash/`, `lib/chain/`, `lib/seal/`, `lib/verify/`, `lib/supabase/`, `lib/metrics/`, `lib/pdf/`
+- Halaman verifikasi publik tidak boleh menampilkan data lain selain yang sudah ada (nama usaha, transaksi, dan data pribadi dilarang tampil).
+- `app/api/`, `supabase/migrations/`, `contracts/`, `scripts/`
+- `.env*`: jangan dibaca ke komponen, jangan di-commit

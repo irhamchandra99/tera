@@ -1,0 +1,44 @@
+/*
+ * Gaya minimal (Tahap 4, tampilan polos). Semua gaya tampilan di file ini.
+ * Teman desain boleh mengganti isi file ini dan components/ sepenuhnya.
+ */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.4; color: #1a1a1f; }
+main { max-width: 960px; margin: 0 auto; padding: 1rem; }
+h1, h2 { margin: 0.5rem 0; }
+label { display: block; margin: 0.5rem 0; }
+label.inline { display: inline-block; margin-right: 1rem; }
+input, select, textarea, button { font: inherit; padding: 0.35rem 0.5rem; }
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], select, textarea { display: block; width: 100%; max-width: 24rem; }
+button { cursor: pointer; margin-right: 0.5rem; }
+button:disabled { cursor: not-allowed; opacity: 0.6; }
+fieldset { border: 1px solid #ccc; margin: 0.5rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
+th, td { border-bottom: 1px solid #ddd; padding: 0.35rem; text-align: left; vertical-align: top; }
+td.amount { text-align: right; white-space: nowrap; }
+section { margin: 1.25rem 0; }
+.app-header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #ddd; }
+.app-header nav a { margin-right: 0.75rem; }
+.app-header nav a[aria-current="page"] { font-weight: bold; }
+.month-picker { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.month-summary dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.5rem; }
+.month-summary dt { font-size: 0.85rem; color: #555; }
+.month-summary dd { margin: 0; font-weight: bold; }
+.negative { color: #b00020; }
+.notice { padding: 0.5rem 0.75rem; border-radius: 4px; }
+.notice-error { background: #fde8e8; }
+.notice-info { background: #e8f0fe; }
+.notice-success { background: #e6f4ea; }
+.field-error { display: block; color: #b00020; font-size: 0.85rem; }
+.lock-note, .sample-badge { background: #fff4e5; padding: 0.4rem 0.6rem; }
+.hint { font-size: 0.85rem; color: #555; }
+.login-form { max-width: 24rem; margin: 3rem auto; }
+.verify-result dl { display: grid; gap: 0.35rem; }
+.verify-result dt { font-size: 0.85rem; color: #555; }
+.verify-result dd { margin: 0; word-break: break-all; }
+.verify-match h1 { color: #1e7a34; }
+.verify-mismatch h1 { color: #b00020; }
+.verify-pending h1, .verify-unavailable h1 { color: #8a5a00; }
+.hash code { word-break: break-all; }
+.data-check-match { color: #1e7a34; }
+.data-check-mismatch, .data-check-error { color: #b00020; }

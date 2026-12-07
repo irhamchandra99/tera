@@ -1,0 +1,45 @@
+"use client";
+/** Reports page: glue between useReports and display components. */
+import { useState } from "react";
+import { MonthPicker } from "@/components/MonthPicker";
+import { Notice } from "@/components/Notice";
+import { ReportTable } from "@/components/ReportTable";
+import { SealPanel } from "@/components/SealPanel";
+import { useApp } from "@/lib/client/app-context";
+import { currentPeriod, monthLabel, shiftPeriod } from "@/lib/client/format";
+import { useDataCheck } from "@/lib/client/use-data-check";
+import { useReports } from "@/lib/client/use-reports";
+import { T } from "@/lib/text";
+
+export default function ReportsPage() {
+  const { business } = useApp();
+  // Default: previous month, the usual month to seal (BR-09).
+  const [period, setPeriod] = useState(() => shiftPeriod(currentPeriod(), -1));
+  const r = useReports(business.id);
+  const data = useDataCheck();
+
+  return (
+    <>
+      <h1>{T.reports.title}</h1>
+      <MonthPicker
+        period={period}
+        label={monthLabel(period)}
+        onChange={setPeriod}
+        onPrevious={() => setPeriod((p) => shiftPeriod(p, -1))}
+        onNext={() => setPeriod((p) => shiftPeriod(p, 1))}
+      />
+      <SealPanel monthLabel={monthLabel(period)} busy={r.busyPeriod !== null} result={r.result} onSeal={() => r.seal(period)} />
+      {r.loadError && <Notice kind="error" message={r.loadError} testId="report-load-error" />}
+      {r.loading ? (
+        <p data-testid="report-loading">{T.common.loading}</p>
+      ) : (
+        <ReportTable reports={r.reports} busyPeriod={r.busyPeriod} resendable={r.resendable} onCheck={r.seal}
+          onResend={r.resend}
+          dataChecks={data.results}
+          checkingData={data.checking}
+          onCheckData={data.check}
+        />
+      )}
+    </>
+  );
+}

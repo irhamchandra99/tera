@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { T } from "@/lib/text";
+import { mapDbError, mapLoginError } from "./errors";
+
+describe("pemetaan galat database", () => {
+  it("kode trigger TERA_ menjadi pesan sederhana", () => {
+    expect(mapDbError({ message: "TERA_PERIOD_SEALED: periode 2026-01 sudah disegel dan terkunci" })).toBe(T.errors.periodSealed);
+    expect(mapDbError({ message: "TERA_PERIOD_PENDING: periode 2026-01 sedang menunggu" })).toBe(T.errors.periodPending);
+    expect(mapDbError({ message: "TERA_SAMPLE_FORBIDDEN: data contoh" })).toBe(T.errors.sampleForbidden);
+    expect(mapDbError({ message: "TERA_SOURCE_LOCKED: x" })).toBe(T.errors.sourceLocked);
+    expect(mapDbError({ message: "TERA_BAD_CORRECTION: x" })).toBe(T.errors.badCorrection);
+    expect(mapDbError({ message: "TERA_IMMUTABLE: x" })).toBe(T.errors.immutable);
+  });
+
+  it("RLS, cek nilai, dan jaringan", () => {
+    expect(mapDbError({ code: "42501", message: 'new row violates row-level security policy for table "transactions"' })).toBe(T.errors.permission);
+    expect(mapDbError({ code: "23514", message: "violates check constraint" })).toBe(T.errors.invalidValue);
+    expect(mapDbError(new TypeError("Failed to fetch"))).toBe(T.errors.network);
+    expect(mapDbError({ message: "something else" })).toBe(T.errors.unknown);
+    expect(mapDbError(null)).toBe(T.errors.unknown);
+  });
+
+  it("pesan tidak pernah memuat teks galat mentah", () => {
+    const raw = "TERA_PERIOD_SEALED: periode 2026-01 sudah disegel";
+    expect(mapDbError({ message: raw })).not.toContain("TERA_");
+  });
+});
+
+describe("pemetaan galat login", () => {
+  it("email tidak terdaftar, sandi salah, dan email belum dikonfirmasi: pesan yang sama", () => {
+    const a = mapLoginError({ status: 400, message: "Invalid login credentials" });
+    const b = mapLoginError({ status: 400, message: "Email not confirmed" });
+    const c = mapLoginError({ status: 422, message: "User not found" });
+    expect(a).toBe(T.login.failed);
+    expect(b).toBe(a);
+    expect(c).toBe(a);
+  });
+
+  it("batas percobaan dan jaringan dibedakan", () => {
+    expect(mapLoginError({ status: 429, message: "Request rate limit reached" })).toBe(T.login.rateLimited);
+    expect(mapLoginError({ name: "AuthRetryableFetchError", message: "Failed to fetch" })).toBe(T.login.network);
+  });
+});

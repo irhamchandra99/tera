@@ -1,0 +1,60 @@
+"use client";
+/**
+ * Guard for every signed-in page: no session -> /login. Loads the user's own business once and
+ * shares it through AppContextProvider. Data access is still enforced by Row Level Security.
+ */
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
+import { AppHeader } from "@/components/AppHeader";
+import { Notice } from "@/components/Notice";
+import { AppContextProvider, logout, useBusiness } from "@/lib/client/app-context";
+import { useSession } from "@/lib/client/use-session";
+import { T } from "@/lib/text";
+
+export default function AppLayout({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const session = useSession();
+  const business = useBusiness(session.status === "signed-in" ? session.userId : null);
+
+  useEffect(() => {
+    if (session.status === "signed-out") router.replace("/login");
+  }, [session.status, router]);
+
+  async function onLogout() {
+    await logout();
+    router.replace("/login");
+  }
+
+  if (session.status !== "signed-in" || business.status === "loading") {
+    return <main data-testid="page-loading">{T.common.loading}</main>;
+  }
+  if (business.status === "error") {
+    return (
+      <main>
+        <Notice kind="error" message={business.message} testId="business-error" />
+        <button type="button" onClick={business.reload}>
+          {T.common.retry}
+        </button>
+      </main>
+    );
+  }
+  if (business.status === "none") {
+    return (
+      <main>
+        <Notice kind="info" message={T.common.noBusiness} testId="business-none" />
+        <button type="button" onClick={onLogout} data-testid="logout-button">
+          {T.nav.logout}
+        </button>
+      </main>
+    );
+  }
+
+  const current = pathname.startsWith("/reports") ? "reports" : pathname.startsWith("/transactions") ? "transactions" : null;
+  return (
+    <AppContextProvider value={{ userId: session.userId, email: session.email, business: business.business, logout: onLogout }}>
+      <AppHeader businessName={business.business.name} email={session.email} current={current} onLogout={onLogout} />
+      <main>{children}</main>
+    </AppContextProvider>
+  );
+}
