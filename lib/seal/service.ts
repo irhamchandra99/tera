@@ -12,11 +12,14 @@
 import { ChainError } from "@/lib/chain/errors";
 import type { ChainGateway, OnChainSeal } from "@/lib/chain/gateway";
 import { annualDataHash, fileHash as computeFileHash, monthlyDataHash, type DailyHash, type LedgerRow } from "@/lib/hash";
+import { cashFlow } from "@/lib/metrics/cash";
+import { channelSummary } from "@/lib/metrics/series";
 import { periodTotals, type PeriodTotals } from "@/lib/metrics/totals";
-import { buildBasicReportPdf } from "@/lib/pdf/basic";
+import { buildBasicReportPdf, type MonthlyReportDetails } from "@/lib/pdf/basic";
 import { assertDocId, generateDocId, InvalidDocIdError } from "./doc-id";
 import { MESSAGES, SealError } from "./errors";
 import { PERIOD_REGEX, YEAR_REGEX, annualReadiness, annualWindow, jakartaDate, monthlyWindow, periodLabel } from "./rules";
+import { ANVIL_CHAIN_ID, SEPOLIA_CHAIN_ID } from "@/lib/chain/config";
 import type { SealSettings } from "./settings";
 import {
   ReportConflictError,
@@ -75,6 +78,8 @@ interface Computed {
   sample: boolean;
   daily?: DailyHash[];
   months?: { period: string; docId: string; dataHash: string }[];
+  /** Monthly only: the confirmed rows that were hashed, for the full PDF (Tahap 6). */
+  rows?: LedgerRow[];
 }
 
 interface NewSeal {
@@ -187,7 +192,7 @@ export class SealService {
           const rows = await this.store.listConfirmedTransactions(business.id, period);
           if (rows.length === 0) throw noTransactions();
           const { dataHash, daily } = await monthlyDataHash({ businessId: business.id, period, transactions: rows, coveredUntil });
-          return { dataHash, daily, totals: periodTotals(rows), sample: rows.some((r) => r.source === "sample") };
+          return { dataHash, daily, rows, totals: periodTotals(rows), sample: rows.some((r) => r.source === "sample") };
         },
       });
     });
@@ -357,6 +362,7 @@ export class SealService {
         sample: first.sample,
         totals: first.totals,
         months: first.months,
+        details: s.kind === "monthly" && first.rows ? await this.pdfDetails(s, first.rows) : undefined,
       });
       const fileHash = await computeFileHash(pdf);
 
@@ -418,6 +424,43 @@ export class SealService {
       return this.pending(prepared, false);
     }
     return this.awaitOutcome({ ...prepared, txHash: sent.txHash, submittedAt }, s.actorId);
+  }
+
+  /**
+   * Display data for the full monthly PDF (SPEC 5.1, 16). Read after dataHash was computed and
+   * never fed back into it: the PDF only adds fileHash.
+   */
+  private async pdfDetails(s: NewSeal, rows: LedgerRow[]): Promise<MonthlyReportDetails> {
+    const flowBefore = await this.store.cashFlowBefore(s.business.id, `${s.period}-01`);
+    const openingCash = (s.business.openingCash ?? 0) + flowBefore;
+    const time = (v: string | Date) => new Date(v).getTime();
+    const sorted = [...rows].sort((a, b) =>
+      a.trx_date === b.trx_date ? time(a.created_at) - time(b.created_at) : a.trx_date < b.trx_date ? -1 : 1,
+    );
+    const chainId = this.chain.config.chainId;
+    const network =
+      chainId === SEPOLIA_CHAIN_ID
+        ? `Ethereum Sepolia (chain id ${chainId})`
+        : chainId === ANVIL_CHAIN_ID
+          ? `Jaringan uji lokal (chain id ${chainId})`
+          : `chain id ${chainId}`;
+    return {
+      network,
+      contractAddress: this.settings.mode === "contract" ? (this.chain.config.contractAddress ?? null) : null,
+      openingCash,
+      closingCash: openingCash + cashFlow(rows),
+      channels: channelSummary(rows),
+      transactions: sorted.map((r) => ({
+        trx_date: r.trx_date,
+        type: r.type,
+        channel: r.channel,
+        item: r.item,
+        quantity: r.quantity,
+        amount: r.amount,
+        note: r.note,
+        source: r.source,
+      })),
+    };
   }
 
   // ---------------------------------------------------------------- after sending

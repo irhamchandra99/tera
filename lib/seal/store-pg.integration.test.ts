@@ -121,7 +121,7 @@ describe.skipIf(!ready)("segel dengan database proyek dan anvil", { timeout: 120
   });
 
   it("menemukan usaha milik pengguna saja", async () => {
-    expect(await store.findBusinessByOwner(userId)).toEqual(business);
+    expect(await store.findBusinessByOwner(userId)).toEqual({ ...business, openingCash: 0 });
     expect(await store.findBusinessByOwner("00000000-0000-4000-8000-000000000000")).toBeNull();
   });
 

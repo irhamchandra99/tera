@@ -45,7 +45,7 @@ Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kela
 | `TransactionTable.tsx` | Tabel transaksi satu bulan; bulan terkunci tanpa tombol ubah/hapus |
 | `MonthSummary.tsx` | Total pemasukan, pengeluaran, prive, laba bersih, saldo kas awal/akhir |
 | `SealPanel.tsx` | Tombol "Segel bulan ..." dan hasilnya |
-| `ReportTable.tsx` | Daftar laporan: status, ID dokumen, tautan Etherscan, "Periksa status", "Kirim ulang" |
+| `ReportTable.tsx` | Daftar laporan: status, ID dokumen, tautan Etherscan, "Unduh PDF", "Periksa data", "Periksa status", "Kirim ulang" |
 | `Notice.tsx` | Kotak pesan (error, info, sukses) |
 | `SignupForm.tsx` | Form daftar |
 | `OnboardingForm.tsx` | Form buat usaha |
@@ -73,6 +73,7 @@ Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kela
 - **Daftar transaksi:** `transaction-list` (atribut `data-lock`), `lock-note`, `transaction-empty`, `transaction-row` (atribut `data-id`, `data-type`), `transaction-amount`, `transaction-edit`, `transaction-delete`, `transaction-locked`
 - **Ringkasan:** `month-summary`, `sample-badge`, `summary-in`, `summary-out`, `summary-prive`, `summary-profit`, `summary-cash-open`, `summary-cash-close`, `summary-count`, `summary-negative-cash`
 - **Verifikasi publik:** `verify-page`, `verify-result` (atribut `data-status`: `match`, `mismatch`, `pending`, `not-found`, `unavailable`, `rate-limited`), `verify-status`, `verify-explain`, `verify-doc-id`, `verify-kind`, `verify-period`, `verify-covered-until`, `verify-sealed-at`, `verify-data-hash`, `verify-file-hash`, `verify-tx`, `verify-etherscan`, `verify-contract`, `verify-on-chain`, `verify-on-chain-none`, `verify-chain-data-hash`, `verify-chain-file-hash`, `verify-chain-sealed-at`, `verify-honesty`, `pdf-check`, `pdf-unavailable`, `pdf-input`, `pdf-file-name`, `pdf-checking`, `pdf-result-match`, `pdf-result-mismatch`, `pdf-result-invalid`, `pdf-computed`
+- **Unduh PDF (di `/reports`):** `report-download`, `report-download-error`
 - **Cek data pemilik (di `/reports`):** `report-check-data`, `report-data-result` (atribut `data-result`)
 - **Laporan:** `seal-panel`, `seal-button`, `seal-busy`, `seal-result`, `seal-error`, `seal-etherscan`, `report-list`, `report-empty`, `report-row` (atribut `data-status`, `data-doc-id`), `report-status`, `report-doc-id`, `report-etherscan`, `report-check`, `report-resend`, `report-loading`, `report-load-error`
 
@@ -83,7 +84,7 @@ Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kela
 **Jangan diubah** (tanya Irham dulu):
 - `lib/client/`: logika halaman (data, hook, validasi)
 - `app/(app)/**/page.tsx`, `app/(app)/layout.tsx`, `app/(auth)/login/page.tsx`: perekat antara logika dan komponen (boleh membungkus dengan elemen tata letak, tapi jangan mengubah hook dan props)
-- `lib/hash/`, `lib/chain/`, `lib/seal/`, `lib/verify/`, `lib/supabase/`, `lib/metrics/`, `lib/pdf/`
+- `lib/hash/`, `lib/chain/`, `lib/seal/`, `lib/verify/`, `lib/reports/`, `lib/supabase/`, `lib/metrics/`, `lib/pdf/`
 - Halaman verifikasi publik tidak boleh menampilkan data lain selain yang sudah ada (nama usaha, transaksi, dan data pribadi dilarang tampil).
 - `app/api/`, `supabase/migrations/`, `contracts/`, `scripts/`
 - `.env*`: jangan dibaca ke komponen, jangan di-commit

@@ -67,12 +67,12 @@ export class PgSealStore implements SealStore {
   constructor(private readonly pool: pg.Pool = getPool()) {}
 
   async findBusinessByOwner(ownerId: string): Promise<Business | null> {
-    const { rows } = await this.pool.query<{ id: string; owner_id: string; name: string }>(
-      "select id, owner_id, name from public.businesses where owner_id = $1 order by created_at, id limit 1",
+    const { rows } = await this.pool.query<{ id: string; owner_id: string; name: string; opening_cash: string }>(
+      "select id, owner_id, name, opening_cash::text as opening_cash from public.businesses where owner_id = $1 order by created_at, id limit 1",
       [ownerId],
     );
     const b = rows[0];
-    return b ? { id: b.id, ownerId: b.owner_id, name: b.name } : null;
+    return b ? { id: b.id, ownerId: b.owner_id, name: b.name, openingCash: toAmount(b.opening_cash) } : null;
   }
 
   withPeriodLock<T>(businessId: string, period: string, fn: () => Promise<T>): Promise<T> {
@@ -136,6 +136,18 @@ export class PgSealStore implements SealStore {
       [businessId, prefix],
     );
     return rows.map((r) => ({ ...r, amount: toAmount(r.amount) }));
+  }
+
+  async cashFlowBefore(businessId: string, date: string): Promise<number> {
+    const { rows } = await this.pool.query<{ flow: string }>(
+      `select coalesce(sum(case when type = 'in' then amount else -amount end), 0)::text as flow
+         from public.transactions
+        where business_id = $1 and status = 'confirmed' and trx_date < $2::date`,
+      [businessId, date],
+    );
+    const n = Number(rows[0]?.flow ?? "0");
+    if (!Number.isSafeInteger(n)) throw new Error("Arus kas di luar batas bilangan bulat aman.");
+    return n;
   }
 
   async saveDailyHashes(businessId: string, period: string, daily: readonly DailyHash[]): Promise<void> {

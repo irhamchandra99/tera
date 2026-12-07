@@ -83,7 +83,8 @@ lib/
   hash/                       # canonicalize.ts, sha256.ts, chain.ts  (+ *.test.ts)
   chain/                      # config.ts (validasi env), gateway.ts (kirim dan baca seal), abi.ts, testing/anvil.ts
   seal/                       # alur segel SPEC 5: service.ts, rules.ts (BR-09, BR-11), doc-id.ts, store-pg.ts, server.ts (route dan buildSealRuntime)
-  pdf/                        # pembuat PDF laporan
+  pdf/                        # pembuat PDF: monthly.ts (laporan bulanan lengkap), basic.ts (pintu masuk dari SealService, versi dasar untuk tahunan)
+  reports/                    # unduh PDF tersimpan untuk pemilik (download.ts + server.ts)
   supabase/                   # klien server dan browser; pg.ts (pool DATABASE_URL dan advisory lock, hanya server)
   metrics/                    # rumus tampilan turunan: laba, saldo kas, saluran, pertumbuhan, peringatan (SPEC 16)
   scoring/                    # skor kesiapan modal

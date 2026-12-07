@@ -11,6 +11,8 @@ export interface Business {
   id: string;
   ownerId: string;
   name: string;
+  /** businesses.opening_cash (SPEC 16.2); display only, never hashed. Missing means 0. */
+  openingCash?: number;
 }
 
 /**
@@ -83,6 +85,11 @@ export interface SealStore {
   /** Confirmed transactions whose period starts with `prefix` ("YYYY-MM" or "YYYY-"). */
   listConfirmedTransactions(businessId: string, prefix: string): Promise<LedgerRow[]>;
   saveDailyHashes(businessId: string, period: string, daily: readonly DailyHash[]): Promise<void>;
+  /**
+   * Cash flow (pemasukan - pengeluaran - prive) of all confirmed transactions dated before
+   * `date` (YYYY-MM-DD), for the opening balance printed in the PDF (SPEC 16.2).
+   */
+  cashFlowBefore(businessId: string, date: string): Promise<number>;
   /**
    * Inserts the pending row before anything is sent. For a monthly report the row locks the
    * period at once; the insert waits for transaction writes already in flight (migration 0007).

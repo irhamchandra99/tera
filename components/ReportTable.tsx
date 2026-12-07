@@ -14,9 +14,25 @@ export interface ReportTableProps {
   dataChecks: Record<string, DataCheckView>;
   checkingData: string | null;
   onCheckData: (period: string) => void;
+  /** Download of the stored PDF (Tahap 6). */
+  downloading: string | null;
+  downloadErrors: Record<string, string>;
+  onDownload: (period: string) => void;
 }
 
-export function ReportTable({ reports, busyPeriod, resendable, onCheck, onResend, dataChecks, checkingData, onCheckData }: ReportTableProps) {
+export function ReportTable({
+  reports,
+  busyPeriod,
+  resendable,
+  onCheck,
+  onResend,
+  dataChecks,
+  checkingData,
+  onCheckData,
+  downloading,
+  downloadErrors,
+  onDownload,
+}: ReportTableProps) {
   return (
     <section className="report-list" data-testid="report-list">
       <h2>{T.reports.listTitle}</h2>
@@ -56,6 +72,18 @@ export function ReportTable({ reports, busyPeriod, resendable, onCheck, onResend
                   </td>
                   <td>{r.sealedAt ? new Date(r.sealedAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) : "-"}</td>
                   <td>
+                    {r.status === "sealed" && (
+                      <>
+                        <button type="button" disabled={downloading !== null} onClick={() => onDownload(r.period)} data-testid="report-download">
+                          {downloading === r.period ? T.reports.downloadingPdf : T.reports.downloadPdf}
+                        </button>
+                        {downloadErrors[r.period] && (
+                          <span className="data-check data-check-error" data-testid="report-download-error">
+                            {downloadErrors[r.period]}
+                          </span>
+                        )}
+                      </>
+                    )}
                     {r.status === "sealed" && monthly && (
                       <>
                         <button type="button" disabled={checkingData !== null} onClick={() => onCheckData(r.period)} data-testid="report-check-data">

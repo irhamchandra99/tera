@@ -12,6 +12,7 @@ import { ChainError } from "@/lib/chain/errors";
 import { ChainGateway, createMemoryLock, noLock, type SendLock } from "@/lib/chain/gateway";
 import { deployRegistry, findAnvil, fund, hasArtifact, startAnvil, type Anvil } from "@/lib/chain/testing/anvil";
 import { sha256Bytes } from "@/lib/hash";
+import { extractPages } from "@/lib/pdf/testing/extract-text";
 import { SealError } from "./errors";
 import { SealService, type SealLogger } from "./service";
 import type { SealSettings } from "./settings";
@@ -662,6 +663,35 @@ describe.skipIf(!ready)("segel dengan anvil lokal", { timeout: 60_000 }, () => {
       expect(done.report.docId).toBe("TERA-NOHASH02");
       expect((await h.chain.readContractSeal("TERA-NOHASH02")).dataHash).toBe("1".repeat(64));
     });
+  });
+
+  it("PDF tersimpan saat segel memuat transaksi, saldo kas, saluran, jaringan, dan kontrak (Tahap 6)", async () => {
+    const h = harness();
+    h.business.openingCash = 500_000;
+    h.store.transactions.push(tx(h.business.id, "2025-05-20", { amount: 200_000 })); // before the period
+    h.store.transactions.push(tx(h.business.id, "2025-06-03", { item: "Kopi susu gula aren", amount: 60_000, channel: "qris" }));
+    h.store.transactions.push(tx(h.business.id, "2025-06-04", { type: "out", item: "Beli gula", amount: 25_000, channel: "transfer" }));
+    h.store.transactions.push(tx(h.business.id, "2025-06-05", { type: "prive", item: "Ambil pribadi", amount: 10_000 }));
+    const out = await h.service.sealMonthly(h.business, null, "2025-06");
+    expect(out.status).toBe("sealed");
+    const stored = h.files.files.get(`${h.business.id}/${out.report.docId}.pdf`) as Uint8Array;
+    const text = (await extractPages(stored)).flat().join("\n");
+    for (const expected of [
+      out.report.docId,
+      "Kopi susu gula aren",
+      "Beli gula",
+      "Ambil pribadi",
+      "Rp60.000",
+      "Rp700.000", // saldo awal = 500.000 + 200.000
+      "Rp725.000", // saldo akhir = 700.000 + 60.000 - 25.000 - 10.000
+      "Jaringan uji lokal (chain id 31337)",
+      registry,
+      out.report.dataHash as string,
+    ]) {
+      expect(text.toLowerCase()).toContain(expected.toLowerCase());
+    }
+    // The stored bytes are what fileHash covers.
+    expect(await sha256Bytes(stored)).toBe(out.report.fileHash);
   });
 
   it("kunci privat tidak pernah muncul di log, galat, atau hasil", async () => {

@@ -90,9 +90,9 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 **Selesai jika:** rekap, laba bersih, dan saldo kas cocok dengan hitungan manual dari data seed.
 
 ## Tahap 6: Laporan bulanan PDF (12 Des)
-- [ ] `lib/pdf/`: PDF laporan sesuai SPEC 5.1 (ringkasan, total per hari, lampiran, QR, dataHash tercetak).
-- [ ] Isi tambahan 5.1: prive, saldo kas awal dan akhir, label "DATA CONTOH" bila ada transaksi `sample`, dan "Periode sampai tanggal ..." bila `covered_until` terisi (segel lewat `ALLOW_SEAL_CURRENT_PERIOD`).
-- [ ] Halaman `/reports`: daftar periode, pratinjau, tombol **Segel laporan**, daftar laporan tersegel, unduh PDF tersimpan.
+- [x] `lib/pdf/`: PDF laporan sesuai SPEC 5.1 (ringkasan, total per hari, lampiran, QR, dataHash tercetak). (7 Des: `lib/pdf/monthly.ts`, A4 beberapa halaman, header dan nomor halaman di tiap halaman, tabel pindah halaman otomatis, teks panjang dibungkus, font standar pdf-lib; blok bukti memuat dataHash, URL verifikasi, QR, jaringan, alamat kontrak. Dipanggil lewat `buildBasicReportPdf` dengan field `details` dari `SealService`; laporan tahunan masih PDF dasar.)
+- [x] Isi tambahan 5.1: prive, saldo kas awal dan akhir, label "DATA CONTOH" bila ada transaksi `sample`, dan "Periode sampai tanggal ..." bila `covered_until` terisi (segel lewat `ALLOW_SEAL_CURRENT_PERIOD`). (Belum: pertumbuhan dibanding bulan sebelumnya di PDF.)
+- [x] Halaman `/reports`: daftar periode, pratinjau, tombol **Segel laporan**, daftar laporan tersegel, unduh PDF tersimpan. (7 Des: "Unduh PDF" lewat `GET /api/reports/[period]/pdf`, hanya pemilik dan hanya laporan sealed, jawaban 404 seragam; pratinjau belum.)
 
 **Selesai jika:** satu laporan berhasil disegel end-to-end di Sepolia; PDF terunduh identik dengan yang disimpan (hash file sama); periode terkunci dan tidak bisa diedit.
 

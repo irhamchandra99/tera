@@ -82,6 +82,15 @@ export class MemorySealStore implements SealStore {
       .map((t) => ({ ...t }));
   }
 
+  async cashFlowBefore(businessId: string, date: string): Promise<number> {
+    let flow = 0;
+    for (const t of this.transactions) {
+      if (t.business_id !== businessId || t.status !== "confirmed" || t.trx_date >= date) continue;
+      flow += t.type === "in" ? t.amount : -t.amount;
+    }
+    return flow;
+  }
+
   async saveDailyHashes(businessId: string, period: string, daily: readonly DailyHash[]): Promise<void> {
     for (const d of daily) {
       this.dailyHashes.set(`${businessId}|${d.date}`, { period, hash: d.hash, prev: d.prev });

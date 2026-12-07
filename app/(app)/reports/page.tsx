@@ -8,6 +8,7 @@ import { SealPanel } from "@/components/SealPanel";
 import { useApp } from "@/lib/client/app-context";
 import { currentPeriod, monthLabel, shiftPeriod } from "@/lib/client/format";
 import { useDataCheck } from "@/lib/client/use-data-check";
+import { usePdfDownload } from "@/lib/client/use-pdf-download";
 import { useReports } from "@/lib/client/use-reports";
 import { T } from "@/lib/text";
 
@@ -17,6 +18,7 @@ export default function ReportsPage() {
   const [period, setPeriod] = useState(() => shiftPeriod(currentPeriod(), -1));
   const r = useReports(business.id);
   const data = useDataCheck();
+  const pdf = usePdfDownload();
 
   return (
     <>
@@ -38,6 +40,9 @@ export default function ReportsPage() {
           dataChecks={data.results}
           checkingData={data.checking}
           onCheckData={data.check}
+          downloading={pdf.downloading}
+          downloadErrors={pdf.errors}
+          onDownload={pdf.download}
         />
       )}
     </>

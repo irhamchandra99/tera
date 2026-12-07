@@ -6,6 +6,21 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
 import { dateLabel, periodLabel } from "@/lib/seal/rules";
+import { buildMonthlyReportPdf, type ReportChannel, type ReportTransaction } from "./monthly";
+
+/**
+ * Extra data for the full monthly report (Tahap 6, SPEC 5.1). When present on a monthly
+ * report, buildBasicReportPdf produces the full multi-page PDF; when absent it keeps the
+ * basic one-page layout (annual reports, older callers).
+ */
+export interface MonthlyReportDetails {
+  network: string;
+  contractAddress: string | null;
+  openingCash: number;
+  closingCash: number;
+  channels: ReportChannel[];
+  transactions: ReportTransaction[];
+}
 
 export interface BasicReportInput {
   kind: "monthly" | "annual";
@@ -22,6 +37,8 @@ export interface BasicReportInput {
   totals: { totalIn: number; totalOut: number; totalPrive: number; netProfit: number; transactionCount: number };
   /** Annual only: monthly reports covered. */
   months?: { period: string; docId: string; dataHash: string }[];
+  /** Monthly only: full report content (Tahap 6). */
+  details?: MonthlyReportDetails;
 }
 
 /** Standard PDF fonts only encode WinAnsi; other characters become "?". */
@@ -58,6 +75,19 @@ class Writer {
 }
 
 export async function buildBasicReportPdf(input: BasicReportInput): Promise<Uint8Array> {
+  if (input.kind === "monthly" && input.details) {
+    return buildMonthlyReportPdf({
+      docId: input.docId,
+      businessName: input.businessName,
+      period: input.period,
+      coveredUntil: input.coveredUntil,
+      sealDate: input.sealDate,
+      dataHash: input.dataHash,
+      verifyUrl: input.verifyUrl,
+      totals: input.totals,
+      ...input.details,
+    });
+  }
   const doc = await PDFDocument.create();
   doc.setTitle(pdfSafe(`Laporan ${input.docId}`));
   doc.setProducer("Tera");
