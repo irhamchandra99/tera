@@ -1,7 +1,7 @@
 /** Calls GET /api/reports/[period]/verify-data (owner data check) with the session's Bearer token. */
 import { T } from "@/lib/text";
 
-export type DataCheckView = { kind: "match" | "mismatch" | "pending" | "not-sealed" | "unavailable" | "error"; message: string };
+export type DataCheckView = { kind: "match" | "mismatch" | "pending" | "not-sealed" | "unavailable" | "legacy-rules" | "error"; message: string };
 
 type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
 
@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   pending: T.reports.dataPending,
   "not-sealed": T.reports.dataNotSealed,
   unavailable: T.reports.dataUnavailable,
+  "legacy-rules": T.reports.dataLegacyRules,
 };
 
 export async function requestDataCheck(accessToken: string, period: string, fetchFn?: FetchFn): Promise<DataCheckView> {

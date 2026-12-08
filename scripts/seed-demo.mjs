@@ -2,9 +2,14 @@
 // Usage: npm run db:seed              create demo user, business, and transactions
 //        npm run db:seed -- --dry-run  print the generated numbers only, touch nothing
 //        npm run db:seed -- --reset    delete the demo business's open-period transactions first
+//        npm run db:seed -- --new-account
+//                                      create a NEW demo user and business, seed them, and write
+//                                      the new DEMO_EMAIL / DEMO_PASSWORD to .env.local. The previous
+//                                      demo account is not read, changed, or deleted.
 //
 // Runs with the service role. Every transaction uses source = 'sample'. Demo credentials are
-// random and written only to .env.local (DEMO_EMAIL, DEMO_PASSWORD); they are never printed.
+// random and written only to .env.local (DEMO_EMAIL, DEMO_PASSWORD); the password is never printed
+// (only the email is shown, to confirm which account was created).
 import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -18,6 +23,11 @@ const BUSINESS_TYPE = "Kedai kopi dan kerajinan";
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has("--dry-run");
 const reset = args.has("--reset");
+const newAccount = args.has("--new-account");
+if (newAccount && reset) {
+  console.error("--new-account dan --reset tidak bisa dipakai bersamaan: akun baru selalu kosong.");
+  process.exit(1);
+}
 
 // ---------- deterministic data generation ----------
 
@@ -291,18 +301,18 @@ async function main() {
   const serviceKey = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  // 1. Demo user: reuse the one in .env.local, otherwise create one with random credentials.
-  let email = process.env.DEMO_EMAIL;
-  let password = process.env.DEMO_PASSWORD;
-  let user = email ? await findUserByEmail(admin, email) : null;
+  // 1. Demo user: reuse the one in .env.local, otherwise (or with --new-account) create one with
+  //    random credentials. The password is written to .env.local only and never printed.
+  let user = null;
+  if (!newAccount && process.env.DEMO_EMAIL) user = await findUserByEmail(admin, process.env.DEMO_EMAIL);
   if (!user) {
-    email = `demo-${randomBytes(4).toString("hex")}@example.com`;
-    password = randomBytes(24).toString("base64url");
+    const email = `demo-${randomBytes(4).toString("hex")}@example.com`;
+    const password = randomBytes(24).toString("base64url");
     const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
     if (error) throw new Error(`Gagal membuat akun demo: ${error.message}`);
     user = data.user;
     writeEnvLocal({ DEMO_EMAIL: email, DEMO_PASSWORD: password });
-    console.log("Akun demo dibuat. Email dan kata sandi ditulis ke .env.local (DEMO_EMAIL, DEMO_PASSWORD).");
+    console.log(`Kredensial demo diperbarui di .env.local (DEMO_EMAIL, DEMO_PASSWORD). Email: ${email}`);
   } else {
     console.log("Akun demo dari .env.local ditemukan, dipakai ulang.");
   }

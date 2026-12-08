@@ -81,7 +81,7 @@ Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kela
 - **Ringkasan:** `month-summary`, `sample-badge`, `summary-in`, `summary-out`, `summary-prive`, `summary-profit`, `summary-cash-open`, `summary-cash-close`, `summary-count`, `summary-negative-cash`
 - **Verifikasi publik:** `verify-page`, `verify-result` (atribut `data-status`: `match`, `mismatch`, `pending`, `not-found`, `unavailable`, `rate-limited`), `verify-status`, `verify-explain`, `verify-doc-id`, `verify-kind`, `verify-period`, `verify-covered-until`, `verify-sealed-at`, `verify-data-hash`, `verify-file-hash`, `verify-tx`, `verify-etherscan`, `verify-contract`, `verify-on-chain`, `verify-on-chain-none`, `verify-chain-data-hash`, `verify-chain-file-hash`, `verify-chain-sealed-at`, `verify-honesty`, `pdf-check`, `pdf-unavailable`, `pdf-input`, `pdf-file-name`, `pdf-checking`, `pdf-result-match`, `pdf-result-mismatch`, `pdf-result-invalid`, `pdf-computed`
 - **Unduh PDF (di `/reports`):** `report-download`, `report-download-error`
-- **Cek data pemilik (di `/reports`):** `report-check-data`, `report-data-result` (atribut `data-result`)
+- **Cek data pemilik (di `/reports`):** `report-check-data`, `report-data-result` (atribut `data-result`: `match`, `mismatch`, `pending`, `not-sealed`, `unavailable`, `legacy-rules`, `error`)
 - **Laporan:** `seal-panel`, `seal-button`, `seal-busy`, `seal-result`, `seal-error`, `seal-etherscan`, `report-list`, `report-empty`, `report-row` (atribut `data-status`, `data-doc-id`), `report-status`, `report-doc-id`, `report-etherscan`, `report-check`, `report-resend`, `report-loading`, `report-load-error`
 
 ## Yang boleh dan tidak boleh disentuh

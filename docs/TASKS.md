@@ -45,7 +45,9 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 - [x] Rumus turunan HPP, laba kotor, biaya tetap, biaya lain, rasio biaya variabel, dan BEP (estimasi) di `lib/metrics/costs.ts` (SPEC 16.6), dengan tes kasus tepi.
 - [x] Form transaksi: pilihan kategori wajib untuk Pengeluaran; daftar transaksi menampilkan kategori.
 - [x] Seed contoh memberi kategori pada setiap pengeluaran (hpp 71 baris, biaya tetap 23, biaya lain 14 untuk data sampai 8 Des).
-- [ ] **Reset akun demo** (Januari 2026 sudah tersegel dengan aturan 3.0 lewat `TERA-4LQTAX4Z`): menunggu persetujuan Irham atas cara reset.
+- [x] **Reset akun demo** (8 Des, disetujui Irham, opsi akun baru): `npm run db:seed -- --new-account` membuat akun dan usaha demo baru dengan 12 bulan data berkategori; kredensial baru ditulis ke `.env.local` oleh skrip. Akun lama (dengan `TERA-4LQTAX4Z`) tidak disentuh. Segel demo final dibuat di akun baru dengan `APP_BASE_URL` produksi (Fase 6).
+- [x] "Periksa data" untuk laporan aturan 3.0 menjawab `legacy-rules` dengan pesan jelas, bukan galat 500 (SPEC 6.1 langkah 7), dengan tes.
+- [x] Skrip hitung ulang independen vektor: `scripts/independent-vectors.py`.
 - [ ] Langkah B2: tampilkan HPP, laba kotor, dan BEP (berlabel estimasi) di dasbor dan PDF.
 
 **Selesai jika:** `npm run test` dan `npm run test:db` lulus; vektor baru sama dengan hitungan independen; menyegel bulan yang berisi pengeluaran tanpa kategori ditolak dengan pesan jelas.

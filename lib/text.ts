@@ -185,6 +185,8 @@ export const T = {
     dataPending: "Laporan belum selesai disegel, jadi data belum bisa diperiksa.",
     dataNotSealed: "Laporan bulan ini belum disegel.",
     dataUnavailable: "Blockchain tidak bisa dihubungi. Coba lagi sebentar lagi.",
+    dataLegacyRules:
+      "Laporan ini disegel dengan aturan lama (versi 3.0), pemeriksaan data tidak didukung. Pemeriksaan PDF tetap berlaku.",
   },
 
   errors: {

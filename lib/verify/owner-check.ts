@@ -4,11 +4,20 @@
  * Monthly reports only; annual reports are not checked here yet.
  */
 import type { ChainGateway } from "@/lib/chain/gateway";
-import { monthlyDataHash } from "@/lib/hash";
+import { HashInputError, monthlyDataHash } from "@/lib/hash";
 import { PERIOD_REGEX } from "@/lib/seal/rules";
 import type { SealStore } from "@/lib/seal/types";
 
-export type DataCheckStatus = "match" | "mismatch" | "pending" | "not-sealed" | "unavailable";
+export type DataCheckStatus = "match" | "mismatch" | "pending" | "not-sealed" | "unavailable" | "legacy-rules";
+
+/**
+ * Hash rules 4.0 (SPEC 3.0: `category` in the canonical transaction) took effect when migration
+ * 0009 was applied to the project database on 2026-12-08 10:21 UTC. A report sealed before this
+ * instant was hashed under rules 3.0, which are no longer supported (SPEC 13): its dataHash
+ * cannot be recomputed, so the check answers "legacy-rules" instead of a false mismatch.
+ * Every such report was sealed on 7 Dec 2026 (TERA-4LQTAX4Z and one other).
+ */
+export const HASH_RULES_V4_SINCE = new Date("2026-12-08T10:21:00.000Z");
 
 export interface DataCheckResult {
   status: DataCheckStatus;
@@ -28,14 +37,25 @@ export async function checkMonthlyData(
   const report = await deps.store.getReport(businessId, period);
   if (!report || report.kind !== "monthly") return { status: "not-sealed" };
   if (report.status !== "sealed" || !report.dataHash) return { status: "pending", docId: report.docId };
+  const sealedAt = report.sealedAt ?? report.submittedAt;
+  if (sealedAt.getTime() < HASH_RULES_V4_SINCE.getTime()) return { status: "legacy-rules", docId: report.docId };
 
   const rows = await deps.store.listConfirmedTransactions(businessId, period);
-  const { dataHash: recomputed } = await monthlyDataHash({
-    businessId,
-    period,
-    transactions: rows,
-    coveredUntil: report.coveredUntil,
-  });
+  let recomputed: string;
+  try {
+    ({ dataHash: recomputed } = await monthlyDataHash({
+      businessId,
+      period,
+      transactions: rows,
+      coveredUntil: report.coveredUntil,
+    }));
+  } catch (error) {
+    // A report sealed under rules 4.0 always had valid rows; rows that no longer hash (for
+    // example an expense whose category was removed by an edit that bypassed the lock) mean the
+    // data changed after sealing.
+    if (error instanceof HashInputError) return { status: "mismatch", docId: report.docId };
+    throw error;
+  }
 
   let onChain: string | null;
   try {

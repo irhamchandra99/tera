@@ -11,7 +11,7 @@ import { ChainGateway, createMemoryLock } from "@/lib/chain/gateway";
 import { deployRegistry, findAnvil, fund, hasArtifact, startAnvil, type Anvil } from "@/lib/chain/testing/anvil";
 import { SealService } from "@/lib/seal/service";
 import { MemoryReportFiles, MemorySealStore, type MemoryTransaction } from "@/lib/seal/store-memory";
-import { checkMonthlyData } from "./owner-check";
+import { HASH_RULES_V4_SINCE, checkMonthlyData } from "./owner-check";
 import { createReadOnlyGateway, loadReadOnlyChain } from "./read-chain";
 import { NOT_FOUND, PUBLIC_KEYS, PublicVerifier, type VerifyRow, type VerifyStore } from "./service";
 
@@ -214,7 +214,7 @@ describe.skipIf(!ready)("verifikasi publik dengan anvil", { timeout: 60_000 }, (
       files: new MemoryReportFiles(),
       chain: writer,
       settings: { mode: "contract", allowCurrentPeriod: false, pendingTimeoutMinutes: 30, receiptTimeoutMs: 5_000, appBaseUrl: "http://localhost:3000" },
-      now: () => new Date("2026-12-07T05:00:00Z"),
+      now: () => new Date("2026-12-09T05:00:00Z"), // after HASH_RULES_V4_SINCE: sealed under rules 4.0
       logger: { error: () => {}, warn: () => {} },
     });
     const sealed = await service.sealMonthly(business, null, "2026-03");
@@ -250,6 +250,87 @@ describe.skipIf(!ready)("verifikasi publik dengan anvil", { timeout: 60_000 }, (
       submittedAt: new Date(),
     });
     expect((await checkMonthlyData({ store, chain: reader }, business.id, "2026-05")).status).toBe("pending");
+  });
+
+  it("cek data pemilik: laporan aturan 4.0 yang pengeluarannya kehilangan kategori menjadi mismatch, bukan galat", async () => {
+    const store = new MemorySealStore();
+    const business = { id: randomUUID(), ownerId: randomUUID(), name: "Usaha Uji" };
+    store.businesses.push(business);
+    const base = {
+      business_id: business.id,
+      period: "2026-06",
+      channel: "cash",
+      quantity: 1,
+      corrects_id: null,
+      note: null,
+      source: "manual",
+      status: "confirmed",
+    };
+    store.transactions.push(
+      { ...base, id: randomUUID(), trx_date: "2026-06-02", type: "in", category: null, item: "Es teh", amount: 9_000, created_at: "2026-06-02T03:00:00.000Z" },
+      { ...base, id: randomUUID(), trx_date: "2026-06-03", type: "out", category: "hpp", item: "Gula", amount: 4_000, created_at: "2026-06-03T03:00:00.000Z" },
+    );
+    const service = new SealService({
+      store,
+      files: new MemoryReportFiles(),
+      chain: writer,
+      settings: { mode: "contract", allowCurrentPeriod: false, pendingTimeoutMinutes: 30, receiptTimeoutMs: 5_000, appBaseUrl: "http://localhost:3000" },
+      now: () => new Date("2026-12-09T05:00:00Z"),
+      logger: { error: () => {}, warn: () => {} },
+    });
+    const sealed = await service.sealMonthly(business, null, "2026-06");
+    expect((await checkMonthlyData({ store, chain: reader }, business.id, "2026-06")).status).toBe("match");
+    const expense = store.transactions.find((t) => t.type === "out");
+    if (expense) expense.category = null; // an edit that bypassed the lock and the database check
+    expect(await checkMonthlyData({ store, chain: reader }, business.id, "2026-06")).toEqual({ status: "mismatch", docId: sealed.report.docId });
+  });
+
+  it("cek data pemilik: laporan yang disegel dengan aturan lama (3.0) menjawab legacy-rules tanpa menghitung ulang", async () => {
+    const store = new MemorySealStore();
+    const business = { id: randomUUID(), ownerId: randomUUID(), name: "Usaha Lama" };
+    store.businesses.push(business);
+    // A row from before migration 0009: 'out' without category (cannot be hashed under 4.0).
+    store.transactions.push({
+      id: randomUUID(),
+      business_id: business.id,
+      period: "2026-01",
+      trx_date: "2026-01-05",
+      type: "out",
+      channel: "cash",
+      category: null,
+      item: "Beli gula",
+      quantity: null,
+      amount: 25_000,
+      corrects_id: null,
+      note: null,
+      source: "sample",
+      status: "confirmed",
+      created_at: "2026-01-05T03:00:00.000Z",
+    });
+    const row = await store.insertPendingReport({
+      docId: "TERA-LEGACY01",
+      businessId: business.id,
+      kind: "monthly",
+      period: "2026-01",
+      coveredUntil: null,
+      sealMode: "contract",
+      submittedAt: new Date("2026-12-07T12:55:00Z"),
+    });
+    await store.setPendingContent(row.id, "a".repeat(64), "b".repeat(64), `${business.id}/TERA-LEGACY01.pdf`);
+    await store.updatePendingTx(row.id, `0x${"c".repeat(64)}`, new Date("2026-12-07T12:55:00Z"));
+    const report = store.reports.find((r) => r.id === row.id);
+    if (report) Object.assign(report, { status: "sealed", sealedAt: new Date("2026-12-07T12:56:12.624Z") });
+    let listed = 0;
+    store.onListTransactions = () => listed++;
+
+    const result = await checkMonthlyData({ store, chain: reader }, business.id, "2026-01");
+    expect(result).toEqual({ status: "legacy-rules", docId: "TERA-LEGACY01" });
+    expect(listed).toBe(0); // nothing is recomputed, no hash error can surface
+    expect(new Date("2026-12-07T12:56:12.624Z").getTime()).toBeLessThan(HASH_RULES_V4_SINCE.getTime());
+
+    // The same report sealed after the cutover is recomputed (and differs, since the row cannot hash).
+    if (report) Object.assign(report, { sealedAt: new Date(HASH_RULES_V4_SINCE.getTime() + 1) });
+    expect((await checkMonthlyData({ store, chain: reader }, business.id, "2026-01")).status).toBe("mismatch");
   });
 });
 
