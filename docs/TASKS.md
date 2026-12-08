@@ -26,7 +26,7 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 - [x] Inisialisasi Foundry di `contracts/`; tulis `TeraRegistry` sesuai SPEC bagian 14 dan seluruh tes di 14.3 (`forge test` lulus).
 - [x] Skrip `script/Deploy.s.sol`, deploy ke Sepolia dengan wallet khusus testnet, catat `TERA_CONTRACT_ADDRESS`, ekspor ABI ke `lib/chain/abi.ts`. Verifikasi kode sumber di Etherscan jika sempat. (Selesai 7 Des: audit skrip, deploy, verifikasi Etherscan, dan smoke test `TERA-SMOKE001`; lihat `docs/DEPLOYMENTS.md`.)
 - [ ] Token desain di Tailwind config (warna, font, spasi) dan komponen dasar (tombol, kartu, input, tabel, status).
-- [ ] Deploy awal ke Vercel dengan variabel lingkungan.
+- [x] Deploy awal ke Vercel dengan variabel lingkungan. (8 Des: ter-deploy di `tera-lilac.vercel.app`, variabel lingkungan produksi sudah diisi.)
 
 **Selesai jika:** pengguna bisa mendaftar dan masuk di URL Vercel; `forge test` lulus dan kontrak sudah ter-deploy di Sepolia dengan alamat tercatat di `.env.local`.
 
