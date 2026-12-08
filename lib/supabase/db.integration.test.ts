@@ -91,6 +91,7 @@ function toTransactionInput(row: Pick<TransactionRow, keyof TransactionInput>): 
     quantity: row.quantity,
     amount: Number(row.amount),
     channel: row.channel,
+    category: row.category,
     corrects_id: row.corrects_id,
     note: row.note,
     source: row.source,
@@ -498,6 +499,92 @@ describe.skipIf(!ready)("database integration (SPEC 4)", () => {
       ];
       const results = await Promise.all(bad.map(([kind, period]) => report(kind, period)));
       results.forEach((res, i) => expect(res.error?.message, JSON.stringify(bad[i])).toMatch(/violates check constraint "reports_kind_period_check"/));
+    });
+  });
+
+  describe("(i) expense category (migration 0009, SPEC 3.0 version 4.0)", () => {
+    const TYPE_RULE = /violates check constraint "transactions_category_type_check"/;
+
+    it("type out needs a category; in and prive must not have one", async () => {
+      const noCategory = await a.client.from("transactions").insert(newTransaction(a.businessId, "2026-11-09", { type: "out" }));
+      expect(noCategory.error?.message).toMatch(TYPE_RULE);
+      const inWith = await a.client.from("transactions").insert(newTransaction(a.businessId, "2026-11-09", { category: "hpp" }));
+      expect(inWith.error?.message).toMatch(TYPE_RULE);
+      const priveWith = await a.client
+        .from("transactions")
+        .insert(newTransaction(a.businessId, "2026-11-09", { type: "prive", category: "biaya_lain" }));
+      expect(priveWith.error?.message).toMatch(TYPE_RULE);
+      // Service role (seed) is held to the same rule.
+      expect((await admin.from("transactions").insert(newTransaction(a.businessId, "2026-11-09", { type: "out" }))).error?.message).toMatch(TYPE_RULE);
+    });
+
+    it("rejects an unknown category value", async () => {
+      const res = await a.client
+        .from("transactions")
+        .insert(newTransaction(a.businessId, "2026-11-09", { type: "out", category: "bahan" as unknown as "hpp" }));
+      expect(res.error?.message).toMatch(/violates check constraint "transactions_category_check"/);
+    });
+
+    it("accepts each category for out and stores it; audit_logs records it before and after", async () => {
+      for (const category of ["hpp", "biaya_tetap", "biaya_lain"] as const) {
+        const res = await a.client
+          .from("transactions")
+          .insert(newTransaction(a.businessId, "2026-11-10", { type: "out", category }))
+          .select("id, category")
+          .single();
+        expect(res.error).toBeNull();
+        expect(res.data?.category).toBe(category);
+      }
+      const row = await a.client
+        .from("transactions")
+        .insert(newTransaction(a.businessId, "2026-11-10", { type: "out", category: "hpp" }))
+        .select("id")
+        .single();
+      expect(row.error).toBeNull();
+      const upd = await a.client.from("transactions").update({ category: "biaya_tetap" }).eq("id", row.data!.id);
+      expect(upd.error).toBeNull();
+      // Switching to income needs category null in the same update.
+      expect((await a.client.from("transactions").update({ type: "in" }).eq("id", row.data!.id)).error?.message).toMatch(TYPE_RULE);
+      expect((await a.client.from("transactions").update({ type: "in", category: null }).eq("id", row.data!.id)).error).toBeNull();
+
+      const audit = await a.client
+        .from("audit_logs")
+        .select("action, before, after")
+        .eq("entity_id", row.data!.id)
+        .order("id", { ascending: true });
+      expect(audit.error).toBeNull();
+      const entries = (audit.data ?? []) as { action: string; before: { category?: unknown } | null; after: { category?: unknown } | null }[];
+      expect(entries.map((e) => e.action)).toEqual(["trx_create", "trx_update", "trx_update"]);
+      expect(entries[0]?.after?.category).toBe("hpp");
+      expect(entries[1]?.before?.category).toBe("hpp");
+      expect(entries[1]?.after?.category).toBe("biaya_tetap");
+      expect(entries[2]?.after?.category).toBeNull();
+    });
+
+    it("the type rule is NOT VALID (old rows untouched); the value check is validated", async () => {
+      const rows = await withDb(async (db) =>
+        (
+          await db.query<{ conname: string; convalidated: boolean }>(
+            `select conname, convalidated from pg_constraint
+              where conrelid = 'public.transactions'::regclass
+                and conname in ('transactions_category_check', 'transactions_category_type_check')
+              order by conname`,
+          )
+        ).rows,
+      );
+      expect(rows).toEqual([
+        { conname: "transactions_category_check", convalidated: true },
+        { conname: "transactions_category_type_check", convalidated: false },
+      ]);
+    });
+
+    it("the period lock still answers first: a sealed period says TERA_PERIOD_SEALED, not a category error", async () => {
+      const res = await a.client.from("transactions").insert(newTransaction(a.businessId, "2026-10-12", { type: "out" }));
+      expect(res.error?.message).toMatch(/TERA_PERIOD_SEALED/);
+      const ok = await a.client
+        .from("transactions")
+        .insert(newTransaction(a.businessId, "2026-10-12", { type: "out", category: "hpp" }));
+      expect(ok.error?.message).toMatch(/TERA_PERIOD_SEALED/);
     });
   });
 });

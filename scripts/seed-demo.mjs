@@ -70,6 +70,7 @@ function generate(today) {
       period: date.slice(0, 7),
       trx_date: date,
       quantity: null,
+      category: null, // 'in' and 'prive'; every 'out' below sets one (SPEC 3.0 version 4.0)
       corrects_id: null,
       note: null,
       source: "sample",
@@ -119,18 +120,19 @@ function generate(today) {
           add(date, 8, {
             type: "out",
             channel: rand() < 0.6 ? "transfer" : "cash",
+            category: "hpp",
             item: "Bahan kopi, susu, dan roti",
             amount: round500(between(380000, 520000)),
           });
         }
       }
 
-      if (d === 2) add(date, 9, { type: "out", channel: "transfer", item: "Sewa tempat", amount: 1500000 });
+      if (d === 2) add(date, 9, { type: "out", channel: "transfer", category: "biaya_tetap", item: "Sewa tempat", amount: 1500000 });
       if (d === 10 || d === 24) {
-        add(date, 11, { type: "out", channel: "cash", item: "Kain kanvas dan tinta sablon", amount: round500(between(300000, 550000)) });
+        add(date, 11, { type: "out", channel: "cash", category: "hpp", item: "Kain kanvas dan tinta sablon", amount: round500(between(300000, 550000)) });
       }
-      if (d === 15) add(date, 10, { type: "out", channel: "transfer", item: "Token listrik", amount: round500(between(250000, 330000)) });
-      if (d === 28) add(date, 17, { type: "out", channel: "transfer", item: "Gaji karyawan paruh waktu", amount: 1200000 });
+      if (d === 15) add(date, 10, { type: "out", channel: "transfer", category: "biaya_lain", item: "Token listrik", amount: round500(between(250000, 330000)) });
+      if (d === 28) add(date, 17, { type: "out", channel: "transfer", category: "biaya_tetap", item: "Gaji karyawan paruh waktu", amount: 1200000 });
       if (d === 12 || d === 26) {
         add(date, 18, { type: "prive", channel: rand() < 0.5 ? "cash" : "transfer", item: "Ambil untuk kebutuhan rumah", amount: round500(between(600000, 900000)) });
       }
@@ -138,7 +140,7 @@ function generate(today) {
         add(date, 14, { type: "in", channel: "transfer", item: "Jasa desain logo", quantity: 1, amount: 750000 });
       }
       if (m === 8 && d === 20) {
-        add(date, 13, { type: "out", channel: "transfer", item: "Mesin press kaos bekas", quantity: 1, amount: 3500000 });
+        add(date, 13, { type: "out", channel: "transfer", category: "biaya_lain", item: "Mesin press kaos bekas", quantity: 1, amount: 3500000 });
       }
       // Large owner withdrawals: cash runs low by December while profit stays positive (BR-10).
       if (m === 7 && d === 20) add(date, 19, { type: "prive", channel: "transfer", item: "Biaya sekolah anak", amount: 5000000 });
@@ -148,8 +150,8 @@ function generate(today) {
         duplicate = add(date, 15, { type: "in", channel: "cash", item: "Es teh", quantity: 2, amount: 16000, note: "Tercatat ganda" });
       }
       // Spending spike in the first week of December (SPEC 17, triggers 16.5).
-      if (m === 12 && d === 4) add(date, 9, { type: "out", channel: "transfer", item: "Perbaikan mesin espresso", quantity: 1, amount: 1800000 });
-      if (m === 12 && d === 6) add(date, 10, { type: "out", channel: "cash", item: "Restock kain kanvas", amount: 950000 });
+      if (m === 12 && d === 4) add(date, 9, { type: "out", channel: "transfer", category: "biaya_lain", item: "Perbaikan mesin espresso", quantity: 1, amount: 1800000 });
+      if (m === 12 && d === 6) add(date, 10, { type: "out", channel: "cash", category: "hpp", item: "Restock kain kanvas", amount: 950000 });
     }
   }
 
@@ -160,6 +162,7 @@ function generate(today) {
     const fix = add("2026-04-02", 9, {
       type: "out",
       channel: "cash",
+      category: "biaya_lain",
       item: "Koreksi penjualan es teh tercatat ganda",
       amount: 16000,
       corrects_id: duplicate.id,
@@ -179,6 +182,10 @@ function summarize(all, today) {
   const months = new Map();
   for (const r of all) {
     const m = months.get(r.period) ?? { in: 0, out: 0, prive: 0, count: 0, days: new Set() };
+    if (r.type === "out" && !["hpp", "biaya_tetap", "biaya_lain"].includes(r.category)) {
+      throw new Error(`Pengeluaran contoh tanpa kategori: ${r.item}`);
+    }
+    if (r.type !== "out" && r.category !== null) throw new Error(`Kategori hanya untuk pengeluaran: ${r.item}`);
     m[r.type] += r.amount;
     m.count++;
     m.days.add(r.trx_date);
@@ -216,6 +223,15 @@ function printSummary(rows, summary) {
       `${period}  ${String(m.in).padStart(10)}  ${String(m.out).padStart(11)}  ${String(m.prive).padStart(9)}  ${String(laba).padStart(11)}  ${String(m.count).padStart(9)}  ${String(m.days.size).padStart(10)}`,
     );
   }
+  const byCategory = { hpp: [0, 0], biaya_tetap: [0, 0], biaya_lain: [0, 0] };
+  for (const r of rows) {
+    if (r.type !== "out") continue;
+    byCategory[r.category][0] += r.amount;
+    byCategory[r.category][1]++;
+  }
+  console.log(
+    `Kategori pengeluaran (rupiah/baris): hpp ${byCategory.hpp.join("/")}, biaya_tetap ${byCategory.biaya_tetap.join("/")}, biaya_lain ${byCategory.biaya_lain.join("/")}`,
+  );
   console.log(`Saldo kas awal (opening_cash): ${summary.openingCash}`);
   console.log(`Saldo kas hari ini: ${summary.saldo}; rata keluar harian 30 hari: ${summary.avgDaily}; kas menipis: ${summary.cashLow ? "ya" : "tidak"}`);
   console.log(`Pengeluaran 7 hari: ${summary.thisWeek}; dasar mingguan: ${summary.base}; lonjakan: ${summary.spike ? "ya" : "tidak"}`);

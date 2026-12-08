@@ -1,7 +1,8 @@
 /**
- * Fixed inputs for the golden vectors V1-V12 (SPEC 11.1).
- * Expected outputs live in vectors.json and are frozen. Never edit an input here
- * without approval: the frozen hashes in SPEC 11.1 depend on these exact values.
+ * Fixed inputs for the golden vectors V1-V15 (SPEC 11.1), hash rules version 4.0.
+ * Expected outputs live in vectors.json and are frozen (re-frozen 8 Dec 2026 when
+ * `category` joined the canonical transaction). Never edit an input here without
+ * approval: the frozen hashes in SPEC 11.1 depend on these exact values.
  */
 import type { AnnualInput, LedgerRow } from "./chain";
 import type { TransactionInput } from "./canonicalize";
@@ -16,6 +17,7 @@ export const V1_TX: TransactionInput = {
   quantity: 12,
   amount: 60000,
   channel: "qris",
+  category: null,
   corrects_id: null,
   note: null,
   source: "manual",
@@ -23,7 +25,7 @@ export const V1_TX: TransactionInput = {
 };
 
 export const V1_CANONICAL =
-  '{"amount":60000,"channel":"qris","corrects_id":null,"created_at":"2026-11-03T02:15:09.120Z","id":"0b6e3c1a-4d2f-4e8a-9c71-2f5d8a1b3c4e","item":"Es teh","note":null,"quantity":12,"source":"manual","type":"in"}';
+  '{"amount":60000,"category":null,"channel":"qris","corrects_id":null,"created_at":"2026-11-03T02:15:09.120Z","id":"0b6e3c1a-4d2f-4e8a-9c71-2f5d8a1b3c4e","item":"Es teh","note":null,"quantity":12,"source":"manual","type":"in"}';
 
 function row(trx_date: string, tx: TransactionInput): LedgerRow {
   return { ...tx, trx_date, status: "confirmed" };
@@ -40,6 +42,7 @@ export const V2_ROWS: LedgerRow[] = [
     quantity: 3,
     amount: 45000,
     channel: "qris",
+    category: null,
     corrects_id: null,
     note: null,
     source: "manual",
@@ -52,6 +55,7 @@ export const V2_ROWS: LedgerRow[] = [
     quantity: 2,
     amount: 36000,
     channel: "cash",
+    category: null,
     corrects_id: null,
     note: null,
     source: "manual",
@@ -64,6 +68,7 @@ export const V2_ROWS: LedgerRow[] = [
     quantity: 1,
     amount: 28000,
     channel: "transfer",
+    category: "hpp",
     corrects_id: null,
     note: null,
     source: "manual",
@@ -87,6 +92,7 @@ export const V3_ROWS: LedgerRow[] = [
     quantity: 5,
     amount: 375000,
     channel: "transfer",
+    category: null,
     corrects_id: null,
     note: null,
     source: "manual",
@@ -99,6 +105,7 @@ export const V3_ROWS: LedgerRow[] = [
     quantity: null,
     amount: 150000,
     channel: "cash",
+    category: "hpp",
     corrects_id: null,
     note: "Toko langganan",
     source: "manual",
@@ -114,6 +121,7 @@ const V4_BASE: TransactionInput = {
   quantity: 1,
   amount: 22000,
   channel: "cash",
+  category: null,
   corrects_id: null,
   note: null,
   source: "manual",
@@ -132,6 +140,7 @@ export const V5_TX: TransactionInput = {
   quantity: null,
   amount: 100000,
   channel: "transfer",
+  category: "biaya_lain",
   corrects_id: null,
   note: "   ",
   source: "manual",
@@ -148,6 +157,7 @@ export const V6_ROWS: LedgerRow[] = [
     quantity: 1,
     amount: 750000,
     channel: "qris",
+    category: null,
     corrects_id: null,
     note: null,
     source: "manual",
@@ -160,6 +170,7 @@ export const V6_ROWS: LedgerRow[] = [
     quantity: 1,
     amount: 250000,
     channel: "transfer",
+    category: "biaya_tetap",
     corrects_id: null,
     note: null,
     source: "manual",
@@ -172,6 +183,7 @@ export const V6_ROWS: LedgerRow[] = [
     quantity: null,
     amount: 200000,
     channel: "cash",
+    category: null,
     corrects_id: null,
     note: null,
     source: "manual",
@@ -187,6 +199,7 @@ export const V7_TX: TransactionInput = {
   quantity: 2,
   amount: 300000,
   channel: "cash",
+  category: null,
   corrects_id: null,
   note: null,
   source: "manual",
@@ -234,6 +247,7 @@ export const V11_ROWS: LedgerRow[] = [
     quantity: 4,
     amount: 340000,
     channel: "qris",
+    category: null,
     corrects_id: null,
     note: null,
     source: "sample",
@@ -246,6 +260,7 @@ export const V11_ROWS: LedgerRow[] = [
     quantity: 10,
     amount: 200000,
     channel: "cash",
+    category: "hpp",
     corrects_id: null,
     note: null,
     source: "sample",
@@ -255,3 +270,35 @@ export const V11_ROWS: LedgerRow[] = [
 
 /** V12: V8 sealed early, covered until 2026-12-07. */
 export const V12_COVERED_UNTIL = "2026-12-07";
+
+/** V13: one 'out' transaction per category; only `category` differs between them. */
+const V13_BASE: TransactionInput = {
+  id: "c1000000-0000-4000-8000-000000000001",
+  type: "out",
+  item: "Belanja usaha",
+  quantity: null,
+  amount: 125000,
+  channel: "cash",
+  category: "hpp",
+  corrects_id: null,
+  note: null,
+  source: "manual",
+  created_at: "2026-11-08T03:00:00.000Z",
+};
+export const V13_HPP: TransactionInput = { ...V13_BASE, category: "hpp" };
+export const V13_BIAYA_TETAP: TransactionInput = { ...V13_BASE, category: "biaya_tetap" };
+export const V13_BIAYA_LAIN: TransactionInput = { ...V13_BASE, category: "biaya_lain" };
+
+/** V14: 'in' and 'prive' carry `"category":null` explicitly. */
+export const V14_IN: TransactionInput = { ...V13_BASE, id: "c1000000-0000-4000-8000-000000000002", type: "in", category: null };
+export const V14_PRIVE: TransactionInput = { ...V13_BASE, id: "c1000000-0000-4000-8000-000000000003", type: "prive", category: null };
+
+/** V15: combinations that canonicalTransaction must reject (HashInputError). */
+export const V15_REJECTED: [string, TransactionInput][] = [
+  ["out tanpa kategori (null)", { ...V13_BASE, category: null }],
+  ["out dengan kategori tidak dikenal", { ...V13_BASE, category: "bahan" }],
+  ["out dengan kategori huruf besar", { ...V13_BASE, category: "HPP" }],
+  ["out dengan kategori string kosong", { ...V13_BASE, category: "" }],
+  ["in dengan kategori", { ...V14_IN, category: "hpp" }],
+  ["prive dengan kategori", { ...V14_PRIVE, category: "biaya_lain" }],
+];

@@ -19,7 +19,8 @@
     "db:apply": "node scripts/db-apply.mjs",
     "db:status": "node scripts/db-apply.mjs --status",
     "db:seed": "node scripts/seed-demo.mjs",
-    "seal:live": "tsx scripts/seal-live.ts"
+    "seal:live": "tsx scripts/seal-live.ts",
+    "pdf:preview": "tsx scripts/preview-pdf.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

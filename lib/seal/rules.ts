@@ -125,3 +125,32 @@ export function annualReadiness(
   }
   return { ok: true };
 }
+
+/** Minimal row shape for the category check: only type and category matter. */
+export interface CategoryRow {
+  type: string;
+  category?: string | null;
+  trx_date: string;
+  item: string;
+}
+
+/**
+ * Expense category rule (SPEC 3.0 version 4.0, migration 0009): every 'out' row needs a
+ * category before its period can be sealed. Returns a friendly message listing the first
+ * few rows, or null when every expense has a category. Rows written before migration 0009
+ * may still have none; they are never hashed with a guess.
+ */
+export function uncategorizedExpenses(period: string, rows: readonly CategoryRow[]): { count: number; message: string } | null {
+  const missing = rows
+    .filter((r) => r.type === "out" && (r.category === null || r.category === undefined))
+    .sort((a, b) => (a.trx_date < b.trx_date ? -1 : a.trx_date > b.trx_date ? 1 : 0));
+  if (missing.length === 0) return null;
+  const shown = missing.slice(0, 3).map((r) => `"${r.item}" (${dateLabel(r.trx_date)})`);
+  const more = missing.length > shown.length ? `, dan ${missing.length - shown.length} lainnya` : "";
+  return {
+    count: missing.length,
+    message:
+      `Ada ${missing.length} pengeluaran pada ${periodLabel(period)} yang belum punya kategori: ${shown.join(", ")}${more}. ` +
+      "Buka halaman Transaksi, ubah pengeluaran itu, dan pilih kategorinya (HPP, biaya tetap, atau biaya lain) sebelum menyegel.",
+  };
+}

@@ -74,6 +74,7 @@ function pickTransaction(row: LedgerRow): TransactionInput {
     quantity: row.quantity,
     amount: row.amount,
     channel: row.channel,
+    category: row.category,
     corrects_id: row.corrects_id,
     note: row.note,
     source: row.source,

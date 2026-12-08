@@ -15,6 +15,10 @@ describe("pemetaan galat database", () => {
   it("RLS, cek nilai, dan jaringan", () => {
     expect(mapDbError({ code: "42501", message: 'new row violates row-level security policy for table "transactions"' })).toBe(T.errors.permission);
     expect(mapDbError({ code: "23514", message: "violates check constraint" })).toBe(T.errors.invalidValue);
+    expect(
+      mapDbError({ code: "23514", message: 'new row for relation "transactions" violates check constraint "transactions_category_type_check"' }),
+    ).toBe(T.errors.categoryRequired);
+    expect(mapDbError({ code: "23514", message: 'violates check constraint "transactions_category_check"' })).toBe(T.errors.categoryRequired);
     expect(mapDbError(new TypeError("Failed to fetch"))).toBe(T.errors.network);
     expect(mapDbError({ message: "something else" })).toBe(T.errors.unknown);
     expect(mapDbError(null)).toBe(T.errors.unknown);

@@ -31,6 +31,8 @@ export function mapDbError(error: unknown): string {
   if (message.includes("TERA_SOURCE_LOCKED")) return T.errors.sourceLocked;
   if (message.includes("TERA_BAD_CORRECTION")) return T.errors.badCorrection;
   if (message.includes("TERA_IMMUTABLE")) return T.errors.immutable;
+  // Check constraints from migration 0009 (expense category).
+  if (/transactions_category(_type)?_check/.test(message)) return T.errors.categoryRequired;
   if (e.code === "42501" || /row-level security|permission denied/i.test(message)) return T.errors.permission;
   if (e.code === "23514" || e.code === "22P02" || e.code === "23502" || e.code === "23503" || e.code === "22007" || e.code === "22008") {
     return T.errors.invalidValue;

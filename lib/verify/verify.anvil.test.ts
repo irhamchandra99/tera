@@ -196,13 +196,19 @@ describe.skipIf(!ready)("verifikasi publik dengan anvil", { timeout: 60_000 }, (
       item: "Es teh",
       quantity: 1,
       amount,
+      category: null,
       corrects_id: null,
       note: null,
       source: "manual",
       status: "confirmed",
       created_at: `${date}T03:00:00.000Z`,
     });
-    store.transactions.push(tx("2026-03-02", 10_000), tx("2026-03-15", 20_000));
+    store.transactions.push(tx("2026-03-02", 10_000), tx("2026-03-15", 20_000), {
+      ...tx("2026-03-10", 6_000),
+      type: "out",
+      category: "hpp",
+      item: "Gula aren",
+    });
     const service = new SealService({
       store,
       files: new MemoryReportFiles(),
@@ -216,6 +222,15 @@ describe.skipIf(!ready)("verifikasi publik dengan anvil", { timeout: 60_000 }, (
 
     const ok = await checkMonthlyData({ store, chain: reader }, business.id, "2026-03");
     expect(ok).toMatchObject({ status: "match", docId: sealed.report.docId, onChain: sealed.report.dataHash });
+
+    // Hash rules 4.0: the expense category is sealed too. Changing only the category is detected.
+    const expense = store.transactions.find((t) => t.business_id === business.id && t.type === "out");
+    if (expense) expense.category = "biaya_lain";
+    const recategorized = await checkMonthlyData({ store, chain: reader }, business.id, "2026-03");
+    expect(recategorized.status).toBe("mismatch");
+    expect(recategorized.recomputed).not.toBe(sealed.report.dataHash);
+    if (expense) expense.category = "hpp";
+    expect((await checkMonthlyData({ store, chain: reader }, business.id, "2026-03")).status).toBe("match");
 
     const row = store.transactions.find((t) => t.business_id === business.id);
     if (row) row.amount += 1; // an edit that bypassed the lock

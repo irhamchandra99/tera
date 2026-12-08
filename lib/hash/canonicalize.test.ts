@@ -118,9 +118,10 @@ describe("canonicalTime (SPEC 3.0, V10)", () => {
 describe("canonicalTransaction (SPEC 3.0)", () => {
   const base: TransactionInput = { ...V1_TX };
 
-  it("produces exactly the ten keys in sorted order", () => {
+  it("produces exactly the eleven keys in sorted order", () => {
     expect(Object.keys(JSON.parse(canonicalTransactionJson(base)))).toEqual([
       "amount",
+      "category",
       "channel",
       "corrects_id",
       "created_at",
@@ -161,8 +162,23 @@ describe("canonicalTransaction (SPEC 3.0)", () => {
     ["id not a UUID", { id: "123" }],
     ["corrects_id not a UUID", { corrects_id: "abc" }],
     ["created_at without zone", { created_at: "2026-11-03T02:15:09.120" }],
+    ["out without category", { type: "out", category: null }],
+    ["out with unknown category", { type: "out", category: "bahan_baku" }],
+    ["out with category undefined", { type: "out", category: undefined }],
+    ["in with a category", { type: "in", category: "hpp" }],
+    ["prive with a category", { type: "prive", category: "biaya_tetap" }],
+    ["category not a string", { type: "out", category: 1 as unknown as string }],
   ])("rejects %s", (_name, patch) => {
     expect(() => canonicalTransaction({ ...base, ...patch } as TransactionInput)).toThrow(HashInputError);
+  });
+
+  it.each(["hpp", "biaya_tetap", "biaya_lain"])("accepts out with category %s and keeps it", (category) => {
+    expect(canonicalTransaction({ ...base, type: "out", category }).category).toBe(category);
+  });
+
+  it("keeps category null for in and prive", () => {
+    expect(canonicalTransaction({ ...base, type: "in", category: null }).category).toBeNull();
+    expect(canonicalTransaction({ ...base, type: "prive", category: null }).category).toBeNull();
   });
 
   it("rejects an extra key", () => {

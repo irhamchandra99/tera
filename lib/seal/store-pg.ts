@@ -119,6 +119,7 @@ export class PgSealStore implements SealStore {
       trx_date: string;
       type: string;
       channel: string;
+      category: string | null;
       item: string;
       quantity: number | null;
       amount: string;
@@ -128,7 +129,7 @@ export class PgSealStore implements SealStore {
       status: string;
       created_at: Date;
     }>(
-      `select id::text, period, trx_date::text as trx_date, type, channel, item, quantity, amount::text as amount,
+      `select id::text, period, trx_date::text as trx_date, type, channel, category, item, quantity, amount::text as amount,
               corrects_id::text as corrects_id, note, source, status, created_at
          from public.transactions
         where business_id = $1 and status = 'confirmed'

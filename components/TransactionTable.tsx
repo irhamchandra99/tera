@@ -34,6 +34,7 @@ export function TransactionTable({ rows, lock, onEdit, onDelete }: TransactionTa
               <th>{T.list.date}</th>
               <th>{T.list.type}</th>
               <th>{T.list.channel}</th>
+              <th>{T.list.category}</th>
               <th>{T.list.item}</th>
               <th>{T.list.quantity}</th>
               <th>{T.list.amount}</th>
@@ -46,6 +47,9 @@ export function TransactionTable({ rows, lock, onEdit, onDelete }: TransactionTa
                 <td>{shortDate(r.trx_date)}</td>
                 <td>{T.types[r.type] ?? r.type}</td>
                 <td>{T.channels[r.channel] ?? r.channel}</td>
+                <td data-testid="transaction-category" data-category={r.category ?? ""}>
+                  {r.type !== "out" ? "-" : r.category ? (T.categoriesShort[r.category] ?? r.category) : T.list.uncategorized}
+                </td>
                 <td>
                   {r.item}
                   {r.note && <small className="note"> · {r.note}</small>}

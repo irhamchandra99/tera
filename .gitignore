@@ -13,3 +13,6 @@ out/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+
+# Pratinjau PDF lokal (npm run pdf:preview)
+tmp-preview/

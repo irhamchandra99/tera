@@ -37,6 +37,19 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 
 **Selesai jika:** `npm run test` lulus untuk `lib/hash/`; string kanonis V1 sama persis dengan contoh di SPEC 3.0; setiap perubahan satu karakter di 11.1 mengubah hash.
 
+## Tahap 1b: Aturan hash 4.0, kategori pengeluaran (8 Des) — langkah B1
+- [x] SPEC naik ke versi 4.0: `category` (`hpp` | `biaya_tetap` | `biaya_lain`) wajib untuk `out` dan `null` untuk `in`/`prive`, ikut di-hash; transaksi kanonis 11 kunci (SPEC 3.0). `canonicalTransaction` menolak kombinasi salah dengan `HashInputError`.
+- [x] Vektor V1 sampai V12 dibekukan ulang 8 Des 2026 setelah dihitung ulang secara independen (Python `hashlib`, tanpa `lib/hash`); vektor baru V13 (out per kategori), V14 (in/prive dengan `null`), V15 (penolakan).
+- [x] Migrasi `0009`: kolom `transactions.category`, cek nilai, dan aturan jenis-kategori `NOT VALID` (baris lama dibiarkan). Diterapkan ke database proyek 8 Des 2026.
+- [x] Segel menolak periode yang masih berisi pengeluaran tanpa kategori (`SEAL_UNCATEGORIZED`); laporan tahunan menolak bulan tersegel dengan aturan lama (`ANNUAL_DATA_MISMATCH`).
+- [x] Rumus turunan HPP, laba kotor, biaya tetap, biaya lain, rasio biaya variabel, dan BEP (estimasi) di `lib/metrics/costs.ts` (SPEC 16.6), dengan tes kasus tepi.
+- [x] Form transaksi: pilihan kategori wajib untuk Pengeluaran; daftar transaksi menampilkan kategori.
+- [x] Seed contoh memberi kategori pada setiap pengeluaran (hpp 71 baris, biaya tetap 23, biaya lain 14 untuk data sampai 8 Des).
+- [ ] **Reset akun demo** (Januari 2026 sudah tersegel dengan aturan 3.0 lewat `TERA-4LQTAX4Z`): menunggu persetujuan Irham atas cara reset.
+- [ ] Langkah B2: tampilkan HPP, laba kotor, dan BEP (berlabel estimasi) di dasbor dan PDF.
+
+**Selesai jika:** `npm run test` dan `npm run test:db` lulus; vektor baru sama dengan hitungan independen; menyegel bulan yang berisi pengeluaran tanpa kategori ditolak dengan pesan jelas.
+
 ## Tahap 2: Database (8-9 Des)
 - [x] Siapkan Supabase: migrasi skema (SPEC bagian 4), trigger penguncian (4.1), RLS (4.2), bucket Storage privat `reports`.
 - [x] Skema mengikuti perluasan SPEC 4: `type` `prive`, `channel`, `source` `sample`, `created_at timestamptz(3)`, batas `amount`, `businesses.opening_cash`, `reports.kind` dengan cek format `period`, dan aksi audit `year_seal`.

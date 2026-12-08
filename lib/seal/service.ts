@@ -18,7 +18,16 @@ import { periodTotals, type PeriodTotals } from "@/lib/metrics/totals";
 import { buildBasicReportPdf, type MonthlyReportDetails } from "@/lib/pdf/basic";
 import { assertDocId, generateDocId, InvalidDocIdError } from "./doc-id";
 import { MESSAGES, SealError } from "./errors";
-import { PERIOD_REGEX, YEAR_REGEX, annualReadiness, annualWindow, jakartaDate, monthlyWindow, periodLabel } from "./rules";
+import {
+  PERIOD_REGEX,
+  YEAR_REGEX,
+  annualReadiness,
+  annualWindow,
+  jakartaDate,
+  monthlyWindow,
+  periodLabel,
+  uncategorizedExpenses,
+} from "./rules";
 import { ANVIL_CHAIN_ID, SEPOLIA_CHAIN_ID } from "@/lib/chain/config";
 import type { SealSettings } from "./settings";
 import {
@@ -179,8 +188,16 @@ export class SealService {
           "NO_TRANSACTIONS",
           `Belum ada transaksi terkonfirmasi pada ${periodLabel(period)}. Catat transaksi dulu sebelum menyegel.`,
         );
+      // An 'out' row without a category cannot be hashed under rules 4.0 (SPEC 3.0): refuse
+      // with a clear message instead of a hash error.
+      const assertCategorized = (rows: readonly LedgerRow[]) => {
+        const missing = uncategorizedExpenses(period, rows);
+        if (missing) throw new SealError("SEAL_UNCATEGORIZED", missing.message);
+      };
       // Early answer without writing anything; the data is read again once the period is locked.
-      if ((await this.store.listConfirmedTransactions(business.id, period)).length === 0) throw noTransactions();
+      const early = await this.store.listConfirmedTransactions(business.id, period);
+      if (early.length === 0) throw noTransactions();
+      assertCategorized(early);
 
       return this.sealNew({
         business,
@@ -191,6 +208,7 @@ export class SealService {
         compute: async () => {
           const rows = await this.store.listConfirmedTransactions(business.id, period);
           if (rows.length === 0) throw noTransactions();
+          assertCategorized(rows);
           const { dataHash, daily } = await monthlyDataHash({ businessId: business.id, period, transactions: rows, coveredUntil });
           return { dataHash, daily, rows, totals: periodTotals(rows), sample: rows.some((r) => r.source === "sample") };
         },
@@ -231,6 +249,15 @@ export class SealService {
 
         // Each monthly dataHash is recomputed from the database and must match (SPEC 3.8).
         for (const m of sealed) {
+          // A month sealed under rules 3.0 can hold 'out' rows without a category. Those rows
+          // cannot be hashed under 4.0 and the month is locked, so it can never be included.
+          if (uncategorizedExpenses(m.period, rows.filter((r) => monthOf(r) === m.period))) {
+            this.log.error("annual: month sealed under old hash rules", { docId: m.docId, period: m.period });
+            throw new SealError(
+              "ANNUAL_DATA_MISMATCH",
+              `Laporan ${periodLabel(m.period)} disegel dengan aturan lama (pengeluaran tanpa kategori), jadi tidak bisa dimasukkan ke laporan tahunan.`,
+            );
+          }
           const again = await monthlyDataHash({
             businessId: business.id,
             period: m.period,

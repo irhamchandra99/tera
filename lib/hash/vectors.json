@@ -1,79 +1,103 @@
 {
   "V1": {
-    "canonical": "{\"amount\":60000,\"channel\":\"qris\",\"corrects_id\":null,\"created_at\":\"2026-11-03T02:15:09.120Z\",\"id\":\"0b6e3c1a-4d2f-4e8a-9c71-2f5d8a1b3c4e\",\"item\":\"Es teh\",\"note\":null,\"quantity\":12,\"source\":\"manual\",\"type\":\"in\"}",
-    "hash": "c6ae57087087237d85a47541dcdc5cf6259944e046feab338d9da412d024a66b"
+    "canonical": "{\"amount\":60000,\"category\":null,\"channel\":\"qris\",\"corrects_id\":null,\"created_at\":\"2026-11-03T02:15:09.120Z\",\"id\":\"0b6e3c1a-4d2f-4e8a-9c71-2f5d8a1b3c4e\",\"item\":\"Es teh\",\"note\":null,\"quantity\":12,\"source\":\"manual\",\"type\":\"in\"}",
+    "hash": "56f7e4873308f10296f55964974ba5eb2eb676b56c185265c6f8bba578bec246"
   },
   "V2": {
-    "dayCanon": "{\"d\":\"2026-11-01\",\"t\":[{\"amount\":36000,\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-01T01:00:00.000Z\",\"id\":\"1a000000-0000-4000-8000-000000000003\",\"item\":\"Kopi susu\",\"note\":null,\"quantity\":2,\"source\":\"manual\",\"type\":\"in\"},{\"amount\":28000,\"channel\":\"transfer\",\"corrects_id\":null,\"created_at\":\"2026-11-01T02:30:00.500Z\",\"id\":\"1a000000-0000-4000-8000-000000000001\",\"item\":\"Gula aren 1 kg\",\"note\":null,\"quantity\":1,\"source\":\"manual\",\"type\":\"out\"},{\"amount\":45000,\"channel\":\"qris\",\"corrects_id\":null,\"created_at\":\"2026-11-01T02:30:00.500Z\",\"id\":\"1a000000-0000-4000-8000-000000000002\",\"item\":\"Roti bakar\",\"note\":null,\"quantity\":3,\"source\":\"manual\",\"type\":\"in\"}]}",
-    "dailyHash": "f874b9b38e2d80ff44bd836ad782648051965ebcdc2a8eec13f2b668c0f96b14"
+    "dayCanon": "{\"d\":\"2026-11-01\",\"t\":[{\"amount\":36000,\"category\":null,\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-01T01:00:00.000Z\",\"id\":\"1a000000-0000-4000-8000-000000000003\",\"item\":\"Kopi susu\",\"note\":null,\"quantity\":2,\"source\":\"manual\",\"type\":\"in\"},{\"amount\":28000,\"category\":\"hpp\",\"channel\":\"transfer\",\"corrects_id\":null,\"created_at\":\"2026-11-01T02:30:00.500Z\",\"id\":\"1a000000-0000-4000-8000-000000000001\",\"item\":\"Gula aren 1 kg\",\"note\":null,\"quantity\":1,\"source\":\"manual\",\"type\":\"out\"},{\"amount\":45000,\"category\":null,\"channel\":\"qris\",\"corrects_id\":null,\"created_at\":\"2026-11-01T02:30:00.500Z\",\"id\":\"1a000000-0000-4000-8000-000000000002\",\"item\":\"Roti bakar\",\"note\":null,\"quantity\":3,\"source\":\"manual\",\"type\":\"in\"}]}",
+    "dailyHash": "faecc73c9b7fdc8dc693b685d0b2a675d747d05c71e25e647ae0ccf099b5e170"
   },
   "V3": {
     "daily": [
       "7b53becacf4ae0ccf758b9f144bd7d75fcf2368107678c777d481cd2de09a484",
-      "9eccd26f46ec353af2ddf0fbe7fd840c58eab6f03081c4c5d398abe4bc8b4f3c",
-      "307ca3cee5e54ef2a9751831efcc9148fc5b299bccc0439c3e3ed0d5c325961f",
-      "a8ff09db01d23c880b71f97613b1eaf8f312c4a887ee955d8f761742b2507ebb",
-      "15b1cd34d3e2c099ea8347d9940591673372bad30d1ce90e7cfc3907a56422f3",
-      "f3627214a1ecae641791e15ff9f773b9e711c3a87ff3dc4bb401c3ac27f53564",
-      "9e072ec587763a9dbf325f0f5dfed006e7389063a17ef5f2db01fcd12a63767b",
-      "304fe5dccc1a91ab5a90c503989c21e260e1066a111dc5d58ac19f19b90660ca",
-      "548051a3c14d54871fe69b18246b272f4e34c37bdad7163dc283c527fc1af24a",
-      "4630552b7b0edd7aaf8d82823d03e0bea67c86e13ec89665b2eba30ce578a143",
-      "ec7118d0dd52946cf437ac16df3496e3d6ee1306d75e50f316f89d07b22dccdf",
-      "3a5bf2bc6d51e907d97aa836d4fc5e5f02da9fca4ee1d7a80bdbf1ec483de71b",
-      "a673dd60acd292c9b912faae8a9a84599974122dbdcf53d6d3da48ead42a9687",
-      "48cfea92aedd26bffafecab65704c274595327a9c40ccef7b0e7db584e1dcb87",
-      "76efc9a8aa69cc8ee1a1be9d42601743e843eba6568461101a62881ce22d6e5f",
-      "56a40c693a59217502946e5d7deabba634a5d736678d4dbb681d5decf7f64c9f",
-      "7332020947416b5caf8a65e3a1873741859680742b75413d0b18ad502dd0b10c",
-      "7a6c6bb54b844160faabf495aa9415132b3094b63ee1bbbe4bc1997fd94f7249",
-      "3f5017efe5954b52870f05bc0a5e301fd81078ba7b932a084e9c5b8be11856ed",
-      "c7d164c1d1df663560f610a150fefabff88fb13f433f7f65bf9fc4ad130a4183",
-      "b44cc41685a821257ff35cf63c6c19185c5c11247b01ec7263a8ee26e300aea2",
-      "6a0f2f02c24ff33056452a594cf5d666be2297ef3d997e3d67991e445c7be163",
-      "8e8f577eb23074044fdf170d2604344aaa0b95bfeb9b7945f9918160c6770bda",
-      "e33372a54b7b805f62e068b9a75bf07e43d70ca660eb6a92d8995babfcdf66ea",
-      "9e6f9203a2d817492f1a33ed2b0b08789d07f0e9243f193734afb912ff8c5dca",
-      "8ccf318681bb906f31b633c313e8ee3efecffb40fc3135c003b7812a62309465",
-      "d82ad2e59a6bd2f11bad36c76f5e24c779158186615d515df8f271a8aae5e461",
-      "b738664e4bb89108e33fdd9d9fbc31861580ca9be5195bdd7cfd6c5752763242"
+      "ed4a48d8ee8e9a50a4805d94f839c487d0da1fe1cfb39ff4a489d60ada833139",
+      "459aa5c30dd3e61e57b92abdc921bcc614d0503a176990a2f81954f8662550d8",
+      "1ade5a61727288121aace9ce79ecd575da72cfe522201f420cfccdb3430988f9",
+      "460cd4aaa57aac0f7ef09aa3d9b61541d6ad2e623e844bdb9fcd365d28c143f6",
+      "2e8ecad8147bee3a20738ade9deed825d2ca5168edb2c43cf4521b378c9e7e71",
+      "3f1f04f7344af1c17c1682e468ef75b476a0d485c9c94bac725a7096c01e90ad",
+      "96c591f5277364ab37fba73474c37eced6530d5b99aa67f4164cecd4dfa7b829",
+      "03f5d3725ef824ad9cc5d16c546c4e3a47d40b21330c9616e1316885df90f1d8",
+      "e556b9cc7f0cd8f912582bd3e6d8cd98d847fc070e67ec7b30f45430613d2ce4",
+      "7c03a6e2c8bc6b3f4ef0b4c9406291f7fb07191046593ab5f8452e54abbc63bc",
+      "4a1dbaf50ba3f0fb93d290ef14bde1b03512b8a64e49678caa5ab0758b7d913a",
+      "5d287ef32820b5b1026ca97cf69626462782fc2d907d88284a04ed1fe77c7697",
+      "625cd2af5f1945c73b5934d99b68eb879c8d85a3f5ceb44aaf27a897c81b2656",
+      "5d72063f864b8707d2bc68cdb423406a585693143763f943af84a112290e395b",
+      "ced851012a5c4e8cea2541d2e5c62e5ef4d3f6e8a3201b8c5485f6f2289ac1fc",
+      "d7c590f90ede2520f1ee33ca7ed9a1fa6299e7edd3b5f4cd14a09dd5a70cd59a",
+      "458d928106c22e6f525b388f74ee5e706576f6f79c167eaf5ebd032e757c0a20",
+      "fdb5226d100c1311b3cdfe517ff352e09eef5b03820146fbd622d9f6217bb478",
+      "6c2d36379b46926cd69a2a1770571913d5dcd635162b2a988437499fa75ca6bf",
+      "4d5637a7890b49a6b0fb653289e8f2fef251ad94428bdaede9f5d38e2bd7dd66",
+      "fe831073e9735f89372856608b1ebf9fcfc2eaa857001d59354d39ce809468f8",
+      "adc2d5a7965079693618ee183b44c056e860cba5c30674d6da2a566766f6ddf5",
+      "8b5f1771c8ceb1e10489a29ef8d7b9e40cda72f5263ac8d9afcff7c4fe123ee4",
+      "92dd1336903fe0c622fc1afffc8e1e7b7d2ff768bee3c86bad7849b16bd6bf12",
+      "420421bd758493adcedee7980f22b53b0c3fc4ca1971704512434d4257210226",
+      "30cbc773cbb9eb565098583fee33ceb36296575602044433cb88ae957ae26c9f",
+      "68a52acaacae29aac41c3e730d7c3545f79228fe3e4c75861c8854dc8dafcc7c"
     ],
-    "dataHash": "e2e4c747142d52175c6ae4a107d6e1676d6bf97a52e9157cacc7674f85a07f83"
+    "dataHash": "d599ef0a83fdec6df6c959ea8a944220026a698f03e6ac90c16a4038204abb01"
   },
   "V4": {
-    "a": "5feb4070f449d13c0a19a8fb8da3acd3d0deccac5608fe024cc16aa53462ed2a",
-    "b": "bdca0fbecb9df57fb62962fe01e77d69d7b44840327312b1045cc374e26f7f20"
+    "a": "170976320ba4208a25f27896ef8cfe41fbc9f287dd2c2fc7811f18b2ddcabf8b",
+    "b": "2bf1fd3829bfe9226f50fcf2966b4ac0b19c2a295824dc321bc17d83d75c907a"
   },
   "V5": {
-    "canonical": "{\"amount\":100000,\"channel\":\"transfer\",\"corrects_id\":null,\"created_at\":\"2026-11-06T05:00:00.000Z\",\"id\":\"5e000000-0000-4000-8000-000000000001\",\"item\":\"Listrik token\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"out\"}",
-    "hash": "68ee53e4c14d42da1c41c6bb03054020728565a6d967de06ab2160c2c60b423f"
+    "canonical": "{\"amount\":100000,\"category\":\"biaya_lain\",\"channel\":\"transfer\",\"corrects_id\":null,\"created_at\":\"2026-11-06T05:00:00.000Z\",\"id\":\"5e000000-0000-4000-8000-000000000001\",\"item\":\"Listrik token\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"out\"}",
+    "hash": "fcdd706a09ba0b1f133c4e5191dd015cacd123892838e5c46f8d22526bbe1a7d"
   },
   "V6": {
-    "dayCanon": "{\"d\":\"2026-11-01\",\"t\":[{\"amount\":750000,\"channel\":\"qris\",\"corrects_id\":null,\"created_at\":\"2026-11-01T02:00:00.000Z\",\"id\":\"6f000000-0000-4000-8000-000000000001\",\"item\":\"Jasa desain logo\",\"note\":null,\"quantity\":1,\"source\":\"manual\",\"type\":\"in\"},{\"amount\":250000,\"channel\":\"transfer\",\"corrects_id\":null,\"created_at\":\"2026-11-01T03:00:00.000Z\",\"id\":\"6f000000-0000-4000-8000-000000000002\",\"item\":\"Langganan aplikasi desain\",\"note\":null,\"quantity\":1,\"source\":\"manual\",\"type\":\"out\"},{\"amount\":200000,\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-01T04:00:00.000Z\",\"id\":\"6f000000-0000-4000-8000-000000000003\",\"item\":\"Ambil untuk belanja rumah\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"prive\"}]}",
-    "dailyHash": "1234300707fee719b18ad96255c0e894b9b22f6ee6786d2d7e8efc97930cd07e"
+    "dayCanon": "{\"d\":\"2026-11-01\",\"t\":[{\"amount\":750000,\"category\":null,\"channel\":\"qris\",\"corrects_id\":null,\"created_at\":\"2026-11-01T02:00:00.000Z\",\"id\":\"6f000000-0000-4000-8000-000000000001\",\"item\":\"Jasa desain logo\",\"note\":null,\"quantity\":1,\"source\":\"manual\",\"type\":\"in\"},{\"amount\":250000,\"category\":\"biaya_tetap\",\"channel\":\"transfer\",\"corrects_id\":null,\"created_at\":\"2026-11-01T03:00:00.000Z\",\"id\":\"6f000000-0000-4000-8000-000000000002\",\"item\":\"Langganan aplikasi desain\",\"note\":null,\"quantity\":1,\"source\":\"manual\",\"type\":\"out\"},{\"amount\":200000,\"category\":null,\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-01T04:00:00.000Z\",\"id\":\"6f000000-0000-4000-8000-000000000003\",\"item\":\"Ambil untuk belanja rumah\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"prive\"}]}",
+    "dailyHash": "246e3d3ff6c6f832f58e5bee73fa1e207279cd7bd75e5c28c791bd3493614cb3"
   },
   "V7": {
-    "canonical": "{\"amount\":300000,\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-07T06:00:00.000Z\",\"id\":\"7a000000-0000-4000-8000-000000000001\",\"item\":\"Kaos \\\"Logo\\\" \\\\ 🎨 edisi terbatas\",\"note\":null,\"quantity\":2,\"source\":\"manual\",\"type\":\"in\"}",
-    "hash": "bb5f7ae2b209948b9f9d9df7332379b7ba6818490790c310a30f9f01ccac4197"
+    "canonical": "{\"amount\":300000,\"category\":null,\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-07T06:00:00.000Z\",\"id\":\"7a000000-0000-4000-8000-000000000001\",\"item\":\"Kaos \\\"Logo\\\" \\\\ 🎨 edisi terbatas\",\"note\":null,\"quantity\":2,\"source\":\"manual\",\"type\":\"in\"}",
+    "hash": "9314fdd333a06e1646d2a8eaa82b182e1d247e536b9ba8cf846673db09cde806"
   },
   "V8": {
-    "canonical": "{\"business_id\":\"7d1f0c2e-8b3a-4c5d-9e6f-1a2b3c4d5e6f\",\"covered_until\":null,\"months\":[{\"data_hash\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"period\":\"2026-01\"},{\"data_hash\":\"e2e4c747142d52175c6ae4a107d6e1676d6bf97a52e9157cacc7674f85a07f83\",\"period\":\"2026-02\"},{\"data_hash\":\"3333333333333333333333333333333333333333333333333333333333333333\",\"period\":\"2026-03\"}],\"summary\":{\"net_profit\":6000000,\"total_in\":15000000,\"total_out\":9000000,\"total_prive\":1000000,\"transaction_count\":120},\"year\":\"2026\"}",
-    "hash": "bccb2f8fba9afb451d3b1973fe1a16273c4b14b75681345f49633f0c30ea5a38"
+    "canonical": "{\"business_id\":\"7d1f0c2e-8b3a-4c5d-9e6f-1a2b3c4d5e6f\",\"covered_until\":null,\"months\":[{\"data_hash\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"period\":\"2026-01\"},{\"data_hash\":\"d599ef0a83fdec6df6c959ea8a944220026a698f03e6ac90c16a4038204abb01\",\"period\":\"2026-02\"},{\"data_hash\":\"3333333333333333333333333333333333333333333333333333333333333333\",\"period\":\"2026-03\"}],\"summary\":{\"net_profit\":6000000,\"total_in\":15000000,\"total_out\":9000000,\"total_prive\":1000000,\"transaction_count\":120},\"year\":\"2026\"}",
+    "hash": "f09e146175f49b42c8ca358e492d3a8fb6957126e7bc61b93fcb9cd13d8468d6"
   },
   "V9": {
-    "bytes32": "0xc6ae57087087237d85a47541dcdc5cf6259944e046feab338d9da412d024a66b"
+    "bytes32": "0x56f7e4873308f10296f55964974ba5eb2eb676b56c185265c6f8bba578bec246"
   },
   "V10": {
     "canonical": "2026-11-03T02:15:09.120Z",
     "canonicalZeroMs": "2026-11-03T02:15:09.000Z",
-    "hash": "c6ae57087087237d85a47541dcdc5cf6259944e046feab338d9da412d024a66b"
+    "hash": "56f7e4873308f10296f55964974ba5eb2eb676b56c185265c6f8bba578bec246"
   },
   "V11": {
-    "untilDataHash": "b02638ff9ade19831966771b3fe0d82eefb9b1668692eec5662541d182c4bbc4",
-    "fullDataHash": "8fa49d5a60e119aec62b59ac61095edded5363e7750b1f8f2a8aeb0776f96b63"
+    "untilDataHash": "19843b5e452c7d64ed55537d9f17cbe84312f8b25ccc9307401a00844f28fd0c",
+    "fullDataHash": "de943308fd976cca66db88c232cc050871aa6b0851e31db6c6f8cb7723fca9c5"
   },
   "V12": {
-    "canonical": "{\"business_id\":\"7d1f0c2e-8b3a-4c5d-9e6f-1a2b3c4d5e6f\",\"covered_until\":\"2026-12-07\",\"months\":[{\"data_hash\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"period\":\"2026-01\"},{\"data_hash\":\"e2e4c747142d52175c6ae4a107d6e1676d6bf97a52e9157cacc7674f85a07f83\",\"period\":\"2026-02\"},{\"data_hash\":\"3333333333333333333333333333333333333333333333333333333333333333\",\"period\":\"2026-03\"}],\"summary\":{\"net_profit\":6000000,\"total_in\":15000000,\"total_out\":9000000,\"total_prive\":1000000,\"transaction_count\":120},\"year\":\"2026\"}",
-    "hash": "c870a92556b132223406d26dba213e5cd630b67c491920ba288b4ee5257b2f61"
+    "canonical": "{\"business_id\":\"7d1f0c2e-8b3a-4c5d-9e6f-1a2b3c4d5e6f\",\"covered_until\":\"2026-12-07\",\"months\":[{\"data_hash\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"period\":\"2026-01\"},{\"data_hash\":\"d599ef0a83fdec6df6c959ea8a944220026a698f03e6ac90c16a4038204abb01\",\"period\":\"2026-02\"},{\"data_hash\":\"3333333333333333333333333333333333333333333333333333333333333333\",\"period\":\"2026-03\"}],\"summary\":{\"net_profit\":6000000,\"total_in\":15000000,\"total_out\":9000000,\"total_prive\":1000000,\"transaction_count\":120},\"year\":\"2026\"}",
+    "hash": "73bcd0df6d458c5cae3fcf488e9a18fbf406dd9004ca36dc67faaafe7548eb8b"
+  },
+  "V13": {
+    "hpp": {
+      "canonical": "{\"amount\":125000,\"category\":\"hpp\",\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-08T03:00:00.000Z\",\"id\":\"c1000000-0000-4000-8000-000000000001\",\"item\":\"Belanja usaha\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"out\"}",
+      "hash": "f3cf30b5b0b91f79e1b6f08712677badfadd1b814c6a0a1199565f6ecfeebd67"
+    },
+    "biaya_tetap": {
+      "canonical": "{\"amount\":125000,\"category\":\"biaya_tetap\",\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-08T03:00:00.000Z\",\"id\":\"c1000000-0000-4000-8000-000000000001\",\"item\":\"Belanja usaha\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"out\"}",
+      "hash": "b75d0174e86c7bc96d70b5a03d0a6edf76e5ee29eb2b634b4e4e12c1125b3883"
+    },
+    "biaya_lain": {
+      "canonical": "{\"amount\":125000,\"category\":\"biaya_lain\",\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-08T03:00:00.000Z\",\"id\":\"c1000000-0000-4000-8000-000000000001\",\"item\":\"Belanja usaha\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"out\"}",
+      "hash": "524e3940b4e672116f33433d542ac01a34ca551e235c36e53da55fb9096ab604"
+    }
+  },
+  "V14": {
+    "in": {
+      "canonical": "{\"amount\":125000,\"category\":null,\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-08T03:00:00.000Z\",\"id\":\"c1000000-0000-4000-8000-000000000002\",\"item\":\"Belanja usaha\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"in\"}",
+      "hash": "f5189832e468ec5bc54287aa172f15ea17bda99bdc8ac624e49d6376de950049"
+    },
+    "prive": {
+      "canonical": "{\"amount\":125000,\"category\":null,\"channel\":\"cash\",\"corrects_id\":null,\"created_at\":\"2026-11-08T03:00:00.000Z\",\"id\":\"c1000000-0000-4000-8000-000000000003\",\"item\":\"Belanja usaha\",\"note\":null,\"quantity\":null,\"source\":\"manual\",\"type\":\"prive\"}",
+      "hash": "74a17123a4ae66c6ccb0e65c0064da05f5793bb20a91c240d576ccd3219254e9"
+    }
   }
 }

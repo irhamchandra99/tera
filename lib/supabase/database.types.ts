@@ -1,5 +1,5 @@
 /**
- * Database types for supabase-js, written by hand from supabase/migrations (0001-0007).
+ * Database types for supabase-js, written by hand from supabase/migrations (0001-0009).
  * Same shape as `supabase gen types typescript`. Rows are type aliases, not interfaces,
  * because supabase-js needs index-compatible row types. Update this file with every
  * migration that changes a table.
@@ -17,6 +17,8 @@ type Table<Row, Insert, Update = Partial<Insert>> = {
 export type TransactionType = "in" | "out" | "prive";
 export type Channel = "cash" | "qris" | "transfer";
 export type TransactionSource = "manual" | "voice" | "sample";
+/** Required for type 'out', null for 'in' and 'prive' (migration 0009, SPEC 3.0 version 4.0). */
+export type TransactionCategory = "hpp" | "biaya_tetap" | "biaya_lain";
 export type TransactionStatus = "draft" | "confirmed";
 export type PeriodStatus = "open" | "sealed";
 export type ReportKind = "monthly" | "annual";
@@ -56,6 +58,7 @@ export type TransactionRow = {
   trx_date: string;
   type: TransactionType;
   channel: Channel;
+  category: TransactionCategory | null;
   item: string;
   quantity: number | null;
   amount: number;
@@ -123,7 +126,7 @@ export type Database = {
         TransactionRow,
         Optional<
           TransactionRow,
-          "id" | "channel" | "quantity" | "source" | "status" | "corrects_id" | "note" | "created_at"
+          "id" | "channel" | "category" | "quantity" | "source" | "status" | "corrects_id" | "note" | "created_at"
         >
       >;
       reports: Table<

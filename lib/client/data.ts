@@ -23,6 +23,8 @@ export interface TransactionItem {
   trx_date: string;
   type: string;
   channel: string;
+  /** Expense category for 'out' (null for 'in', 'prive', and 'out' rows from before 0009). */
+  category: string | null;
   item: string;
   quantity: number | null;
   amount: number;
@@ -152,7 +154,7 @@ export async function ensurePeriod(client: Client, businessId: string, period: s
 export async function listMonthTransactions(client: Client, businessId: string, period: string): Promise<Result<TransactionItem[]>> {
   const { data, error } = await client
     .from("transactions")
-    .select("id, trx_date, type, channel, item, quantity, amount, note, source, status, created_at")
+    .select("id, trx_date, type, channel, category, item, quantity, amount, note, source, status, created_at")
     .eq("business_id", businessId)
     .eq("period", period)
     .order("trx_date", { ascending: false })
@@ -236,6 +238,7 @@ function draftColumns(draft: TransactionDraft) {
     period: periodOf(draft.trx_date),
     type: draft.type,
     channel: draft.channel,
+    category: draft.category,
     item: draft.item,
     quantity: draft.quantity,
     amount: draft.amount,

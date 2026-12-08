@@ -45,6 +45,21 @@ export function TransactionForm(p: TransactionFormProps) {
         <FieldError message={p.errors.type} field="type" />
       </fieldset>
 
+      {v.type === "out" && (
+        <label>
+          {T.form.category}
+          <select value={v.category} onChange={(e) => p.onChange("category", e.target.value)} required data-testid="input-category">
+            <option value="">{T.form.categoryPlaceholder}</option>
+            {(["hpp", "biaya_tetap", "biaya_lain"] as const).map((c) => (
+              <option key={c} value={c} data-testid={`input-category-${c}`}>
+                {T.categories[c]}
+              </option>
+            ))}
+          </select>
+          <FieldError message={p.errors.category} field="category" />
+        </label>
+      )}
+
       <label>
         {T.form.channel}
         <select value={v.channel} onChange={(e) => p.onChange("channel", e.target.value)} data-testid="input-channel">

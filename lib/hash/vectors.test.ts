@@ -1,10 +1,11 @@
 /**
- * Golden vectors V1-V12 (SPEC 11.1). The expected values in vectors.json are frozen and
+ * Golden vectors V1-V15 (SPEC 11.1, hash rules version 4.0). The expected values in vectors.json are frozen and
  * copied into SPEC 11.1. If a test here fails, the hashing rules changed: stop and ask,
  * do not regenerate vectors.json.
  */
 import { describe, expect, it } from "vitest";
 import {
+  HashInputError,
   type LedgerRow,
   type TransactionInput,
   annualCanonicalJson,
@@ -110,6 +111,39 @@ describe("golden vectors (SPEC 11.1)", () => {
     expect(await annualDataHash(input)).toBe(expected.V12.hash);
     expect(expected.V12.hash).not.toBe(expected.V8.hash);
   });
+
+  it("V13: out with each category; the category changes the hash", async () => {
+    expect(canonicalTransactionJson(v.V13_HPP)).toBe(expected.V13.hpp.canonical);
+    expect(canonicalTransactionJson(v.V13_BIAYA_TETAP)).toBe(expected.V13.biaya_tetap.canonical);
+    expect(canonicalTransactionJson(v.V13_BIAYA_LAIN)).toBe(expected.V13.biaya_lain.canonical);
+    expect(expected.V13.hpp.canonical).toContain('"category":"hpp"');
+    expect(await txHash(v.V13_HPP)).toBe(expected.V13.hpp.hash);
+    expect(await txHash(v.V13_BIAYA_TETAP)).toBe(expected.V13.biaya_tetap.hash);
+    expect(await txHash(v.V13_BIAYA_LAIN)).toBe(expected.V13.biaya_lain.hash);
+    expect(new Set([expected.V13.hpp.hash, expected.V13.biaya_tetap.hash, expected.V13.biaya_lain.hash]).size).toBe(3);
+  });
+
+  it("V14: in and prive carry category null (11 keys)", async () => {
+    for (const [tx, want] of [
+      [v.V14_IN, expected.V14.in],
+      [v.V14_PRIVE, expected.V14.prive],
+    ] as const) {
+      const canonical = canonicalTransactionJson(tx);
+      expect(canonical).toBe(want.canonical);
+      expect(canonical).toContain('"category":null');
+      expect(Object.keys(JSON.parse(canonical) as object)).toHaveLength(11);
+      expect(await txHash(tx)).toBe(want.hash);
+    }
+  });
+
+  it.each(v.V15_REJECTED)("V15: rejects %s", (_name, tx) => {
+    expect(() => canonicalTransaction(tx)).toThrow(HashInputError);
+  });
+
+  it("V15: rejects a transaction without the category key", () => {
+    const { category: _drop, ...rest } = v.V13_HPP; // eslint-disable-line @typescript-eslint/no-unused-vars
+    expect(() => canonicalTransaction(rest as TransactionInput)).toThrow(HashInputError);
+  });
 });
 
 describe("one-character changes that MUST change the hash (SPEC 11.1)", () => {
@@ -125,12 +159,25 @@ describe("one-character changes that MUST change the hash (SPEC 11.1)", () => {
     ["created_at + 1 ms", { created_at: "2026-11-03T02:15:09.121Z" }],
     ["one hex char of id", { id: "0b6e3c1a-4d2f-4e8a-9c71-2f5d8a1b3c4f" }],
     ["corrects_id null to uuid", { corrects_id: "1a000000-0000-4000-8000-000000000001" }],
+    ["type in to out (category follows)", { type: "out", category: "hpp" }],
   ];
 
   it.each(txCases)("transaction: %s", async (_name, patch) => {
     const changed = { ...base, ...patch } as TransactionInput;
     expect(canonicalTransaction(changed)).not.toEqual(canonicalTransaction(base));
     expect(await txHash(changed)).not.toBe(expected.V1.hash);
+  });
+
+  it.each<[string, TransactionInput]>([
+    ["category hpp to biaya_tetap", v.V13_BIAYA_TETAP],
+    ["category hpp to biaya_lain", v.V13_BIAYA_LAIN],
+  ])("transaction: %s", async (_name, changed) => {
+    expect(await txHash(changed)).not.toBe(expected.V13.hpp.hash);
+  });
+
+  it("monthly: category of the 27 Feb expense", async () => {
+    const changed = v.V3_ROWS.map((r) => (r.type === "out" ? { ...r, category: "biaya_lain" } : r));
+    expect((await monthly(v.V3_PERIOD, changed)).dataHash).not.toBe(expected.V3.dataHash);
   });
 
   const febRows = v.V3_ROWS;

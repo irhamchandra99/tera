@@ -13,6 +13,7 @@ function tx(id: number, trx_date: string, patch: Partial<LedgerRow> = {}): Ledge
     quantity: 1,
     amount: 10000 * id,
     channel: "cash",
+    category: null,
     corrects_id: null,
     note: null,
     source: "manual",

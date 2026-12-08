@@ -26,7 +26,7 @@ Proyek lomba Techcomfest 2027, Web Application, Sub-tema 2 (UMKM). Tenggat pengu
 - Deploy: Vercel.
 
 ## Aturan yang tidak boleh dilanggar
-1. **Hash harus deterministik.** Seluruh perhitungan hash lewat satu modul `lib/hash/` (canonicalize + sha256). Dilarang menghitung hash di tempat lain. Aturan rinci ada di `docs/SPEC.md` bagian 3. Modul ini wajib punya tes.
+1. **Hash harus deterministik.** Seluruh perhitungan hash lewat satu modul `lib/hash/` (canonicalize + sha256). Dilarang menghitung hash di tempat lain. Aturan rinci ada di `docs/SPEC.md` bagian 3 (versi aturan 4.0 sejak 8 Des 2026: transaksi kanonis 11 kunci, termasuk `category` yang wajib untuk `out` dan `null` untuk `in`/`prive`). Modul ini wajib punya tes. Vektor beku di `lib/hash/vectors.json` tidak boleh dibuat ulang tanpa persetujuan Irham dan hitung ulang independen (SPEC 11.1).
 2. **Blockchain hanya menerima hash.** Jangan pernah mengirim data transaksi, nama usaha, atau data pribadi ke blockchain.
 3. **PDF dibuat sekali** saat segel, lalu disimpan di Storage sebelum transaksi blockchain dikirim. `fileHash` dihitung dari byte file yang disimpan itu. Jangan membuat ulang PDF saat verifikasi atau unduh; unduh selalu mengambil file yang tersimpan.
 4. **Periode yang sudah disegel terkunci.** Transaksi pada periode itu tidak boleh diubah atau dihapus, baik lewat UI maupun API. Koreksi dibuat sebagai transaksi baru pada periode terbuka.
@@ -86,7 +86,7 @@ lib/
   pdf/                        # pembuat PDF: monthly.ts (laporan bulanan lengkap), basic.ts (pintu masuk dari SealService, versi dasar untuk tahunan)
   reports/                    # unduh PDF tersimpan untuk pemilik (download.ts + server.ts)
   supabase/                   # klien server dan browser; pg.ts (pool DATABASE_URL dan advisory lock, hanya server)
-  metrics/                    # rumus tampilan turunan: laba, saldo kas, saluran, pertumbuhan, peringatan (SPEC 16)
+  metrics/                    # rumus tampilan turunan: laba, saldo kas, saluran, pertumbuhan, peringatan, HPP/BEP estimasi (SPEC 16)
   scoring/                    # skor kesiapan modal
   voice/                      # parsing LLM + parser aturan cadangan
 supabase/migrations/          # SQL skema dan RLS (migrasi yang sudah diterapkan tidak diubah; perbaikan lewat migrasi baru)

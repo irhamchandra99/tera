@@ -77,6 +77,7 @@ describe.skipIf(!ready)("segel dengan database proyek dan anvil", { timeout: 120
       trx_date: `${period}-${d}`,
       type: (i % 3 === 0 ? "in" : i % 3 === 1 ? "out" : "prive") as "in" | "out" | "prive",
       channel: "cash" as const,
+      category: i % 3 === 1 ? ("hpp" as const) : null,
       item: `Barang ${i}`,
       quantity: 1,
       amount: 10_000 + i,

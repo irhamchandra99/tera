@@ -1,6 +1,7 @@
 /**
- * Canonical data for Tera hashes (SPEC 3.0, 3.1). Frozen on 7 Dec 2026:
- * any change here changes every hash and breaks verification of sealed reports.
+ * Canonical data for Tera hashes (SPEC 3.0, 3.1). Rules version 4.0, frozen on 8 Dec 2026
+ * (adds `category`; version 3.0 of 7 Dec 2026 is not supported any more, SPEC 13).
+ * Any change here changes every hash and breaks verification of sealed reports.
  */
 
 export class HashInputError extends Error {
@@ -21,13 +22,16 @@ export type CanonicalValue =
 export const TRANSACTION_TYPES = ["in", "out", "prive"] as const;
 export const CHANNELS = ["cash", "qris", "transfer"] as const;
 export const SOURCES = ["manual", "voice", "sample"] as const;
+/** Expense categories (SPEC 3.0, version 4.0). Required for type 'out', null otherwise. */
+export const CATEGORIES = ["hpp", "biaya_tetap", "biaya_lain"] as const;
 export const MAX_AMOUNT = 1_000_000_000_000;
 
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 export type Channel = (typeof CHANNELS)[number];
 export type Source = (typeof SOURCES)[number];
+export type Category = (typeof CATEGORIES)[number];
 
-/** The ten hashed fields of one transaction, as read from the database (SPEC 3.0). */
+/** The eleven hashed fields of one transaction, as read from the database (SPEC 3.0). */
 export interface TransactionInput {
   id: string;
   type: string;
@@ -35,6 +39,8 @@ export interface TransactionInput {
   quantity: number | null;
   amount: number;
   channel: string;
+  /** 'hpp' | 'biaya_tetap' | 'biaya_lain' for type 'out'; null for 'in' and 'prive'. */
+  category: string | null;
   corrects_id: string | null;
   note: string | null;
   source: string;
@@ -44,6 +50,7 @@ export interface TransactionInput {
 /** One transaction in canonical form. Key order here is irrelevant; canonicalJson sorts keys. */
 export interface CanonicalTransaction {
   amount: number;
+  category: Category | null;
   channel: Channel;
   corrects_id: string | null;
   created_at: string;
@@ -57,6 +64,7 @@ export interface CanonicalTransaction {
 
 const TRANSACTION_KEYS: readonly (keyof TransactionInput)[] = [
   "amount",
+  "category",
   "channel",
   "corrects_id",
   "created_at",
@@ -251,7 +259,22 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[], field: s
 }
 
 /**
- * Builds the canonical transaction (SPEC 3.0). The input must have exactly the ten
+ * Category rule (SPEC 3.0, version 4.0): type 'out' needs one of CATEGORIES; 'in' and
+ * 'prive' must have null. Any other combination is rejected, never guessed.
+ */
+function canonicalCategory(type: TransactionType, value: unknown): Category | null {
+  if (type === "out") {
+    if (value === null || value === undefined) {
+      throw new HashInputError("category wajib diisi untuk transaksi out.");
+    }
+    return oneOf(value, CATEGORIES, "category");
+  }
+  if (value !== null) throw new HashInputError(`category harus null untuk transaksi ${type}.`);
+  return null;
+}
+
+/**
+ * Builds the canonical transaction (SPEC 3.0). The input must have exactly the eleven
  * hashed keys: a missing or extra key is rejected.
  */
 export function canonicalTransaction(input: TransactionInput): CanonicalTransaction {
@@ -279,8 +302,11 @@ export function canonicalTransaction(input: TransactionInput): CanonicalTransact
     note = normalizeText(input.note) || null;
   }
 
+  const type = oneOf(input.type, TRANSACTION_TYPES, "type");
+
   return {
     amount,
+    category: canonicalCategory(type, input.category),
     channel: oneOf(input.channel, CHANNELS, "channel"),
     corrects_id: input.corrects_id === null ? null : canonicalUuid(input.corrects_id, "corrects_id"),
     created_at: canonicalTime(input.created_at),
@@ -289,7 +315,7 @@ export function canonicalTransaction(input: TransactionInput): CanonicalTransact
     note,
     quantity,
     source: oneOf(input.source, SOURCES, "source"),
-    type: oneOf(input.type, TRANSACTION_TYPES, "type"),
+    type,
   };
 }
 

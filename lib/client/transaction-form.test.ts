@@ -10,7 +10,7 @@ describe("validasi form transaksi", () => {
     const r = validateTransaction({ ...base, item: "  Es   teh ", note: "   ", quantity: "12", channel: "qris" }, TODAY);
     expect(r).toEqual({
       ok: true,
-      draft: { trx_date: TODAY, type: "in", channel: "qris", item: "Es teh", quantity: 12, amount: 60000, note: null },
+      draft: { trx_date: TODAY, type: "in", channel: "qris", category: null, item: "Es teh", quantity: 12, amount: 60000, note: null },
     });
     if (r.ok) {
       expect(r.draft).not.toHaveProperty("created_at");
@@ -37,7 +37,29 @@ describe("validasi form transaksi", () => {
 
   it("formFromRow mengisi form untuk diubah", () => {
     expect(
-      formFromRow({ trx_date: "2026-11-02", type: "out", channel: "transfer", item: "Gula", quantity: null, amount: 45000, note: null }),
-    ).toEqual({ trx_date: "2026-11-02", type: "out", channel: "transfer", item: "Gula", quantity: "", amount: "45000", note: "" });
+      formFromRow({ trx_date: "2026-11-02", type: "out", channel: "transfer", category: "hpp", item: "Gula", quantity: null, amount: 45000, note: null }),
+    ).toEqual({ trx_date: "2026-11-02", type: "out", channel: "transfer", category: "hpp", item: "Gula", quantity: "", amount: "45000", note: "" });
+    // Pengeluaran lama tanpa kategori: form kosong, pengguna wajib memilih saat menyimpan.
+    const old = formFromRow({ trx_date: "2026-11-02", type: "out", channel: "cash", category: null, item: "Plastik", quantity: null, amount: 5000, note: null });
+    expect(old.category).toBe("");
+    expect(validateTransaction(old, TODAY)).toEqual({ ok: false, errors: { category: T.validation.categoryRequired } });
+  });
+
+  it("kategori wajib untuk pengeluaran (SPEC 3.0 versi 4.0)", () => {
+    for (const category of ["hpp", "biaya_tetap", "biaya_lain"]) {
+      expect(validateTransaction({ ...base, type: "out", category }, TODAY)).toMatchObject({ ok: true, draft: { type: "out", category } });
+    }
+    expect(validateTransaction({ ...base, type: "out", category: "" }, TODAY)).toEqual({ ok: false, errors: { category: T.validation.categoryRequired } });
+    expect(validateTransaction({ ...base, type: "out", category: "bahan" }, TODAY)).toEqual({ ok: false, errors: { category: T.validation.categoryRequired } });
+    // Galat kategori muncul bersama galat lain.
+    expect(validateTransaction({ ...base, type: "out", category: "", amount: "x" }, TODAY)).toMatchObject({
+      ok: false,
+      errors: { category: T.validation.categoryRequired, amount: T.validation.amountInvalid },
+    });
+  });
+
+  it("pemasukan dan prive selalu mengirim kategori null, walau form masih menyimpan pilihan lama", () => {
+    expect(validateTransaction({ ...base, type: "in", category: "hpp" }, TODAY)).toMatchObject({ ok: true, draft: { type: "in", category: null } });
+    expect(validateTransaction({ ...base, type: "prive", category: "biaya_lain" }, TODAY)).toMatchObject({ ok: true, draft: { type: "prive", category: null } });
   });
 });

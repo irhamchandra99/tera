@@ -85,6 +85,7 @@ function tx(business: string, date: string, over: Partial<MemoryTransaction> = {
     item: "Es teh",
     quantity: 2,
     amount: 10_000,
+    category: null,
     corrects_id: null,
     note: null,
     source: "manual",
@@ -122,7 +123,7 @@ function harness(
 
 function addMonth(h: Harness, period: string, days = ["03", "15"]) {
   for (const d of days) h.store.transactions.push(tx(h.business.id, `${period}-${d}`));
-  h.store.transactions.push(tx(h.business.id, `${period}-${days[0]}`, { type: "out", amount: 4_000, item: "Gula" }));
+  h.store.transactions.push(tx(h.business.id, `${period}-${days[0]}`, { type: "out", category: "hpp", amount: 4_000, item: "Gula" }));
   h.store.transactions.push(tx(h.business.id, `${period}-${days[0]}`, { type: "prive", amount: 1_000, item: "Ambil" }));
 }
 
@@ -214,6 +215,47 @@ describe.skipIf(!ready)("segel dengan anvil lokal", { timeout: 60_000 }, () => {
     expect(out.status).toBe("sealed");
     expect(out.report.coveredUntil).toBe("2026-12-07");
     expect(demo.store.dailyHashes.size).toBe(7);
+  });
+
+  it("aturan hash 4.0: periode dengan pengeluaran tanpa kategori ditolak SEAL_UNCATEGORIZED tanpa kirim apa pun", async () => {
+    const h = harness();
+    addMonth(h, "2026-09");
+    // A row written before migration 0009: type 'out' without a category.
+    h.store.transactions.push(tx(h.business.id, "2026-09-20", { type: "out", category: null, item: "Beli plastik", amount: 7_000 }));
+    const before = await nonceOf();
+    const e = await expectSealError(h.service.sealMonthly(h.business, null, "2026-09"), "SEAL_UNCATEGORIZED");
+    expect(e.status).toBe(422);
+    expect(e.message).toContain("1 pengeluaran pada September 2026");
+    expect(e.message).toContain('"Beli plastik" (20 September 2026)');
+    expect(e.message).not.toMatch(/HashInputError|category/);
+    expect(await nonceOf()).toBe(before);
+    expect(h.store.reports).toHaveLength(0);
+    expect(h.files.files.size).toBe(0);
+    expect(await h.store.getPeriodStatus(h.business.id, "2026-09")).toBeNull();
+
+    // Once the owner picks a category the same period seals, and the category is in the hash.
+    const row = h.store.transactions.find((t) => t.item === "Beli plastik");
+    if (row) row.category = "biaya_lain";
+    const out = await h.service.sealMonthly(h.business, null, "2026-09");
+    expect(out.status).toBe("sealed");
+    expect(h.store.dailyHashes.size).toBe(30);
+    expect((await h.chain.readContractSeal(out.report.docId)).dataHash).toBe(out.report.dataHash);
+  });
+
+  it("aturan hash 4.0: baris tanpa kategori yang menyusup setelah periode dikunci tetap ditolak", async () => {
+    const h = harness();
+    addMonth(h, "2026-08");
+    let reads = 0;
+    h.store.onListTransactions = () => {
+      reads++;
+      // First read is the early check; the second runs under the pending row.
+      if (reads === 2) h.store.transactions.push(tx(h.business.id, "2026-08-21", { type: "out", category: null, item: "Sisipan", amount: 1 }));
+    };
+    const before = await nonceOf();
+    await expectSealError(h.service.sealMonthly(h.business, null, "2026-08"), "SEAL_UNCATEGORIZED");
+    expect(await nonceOf()).toBe(before);
+    expect(h.store.reports).toHaveLength(0);
+    expect(h.files.files.size).toBe(0);
   });
 
   it("mode tx-data: hash di data transaksi dari dan ke PLATFORM_ADDRESS", async () => {
@@ -529,6 +571,18 @@ describe.skipIf(!ready)("segel dengan anvil lokal", { timeout: 60_000 }, () => {
     expect(await nonceOf()).toBe(before);
   });
 
+  it("segel tahunan ditolak ANNUAL_DATA_MISMATCH bila bulan tersegel memuat pengeluaran tanpa kategori (aturan lama)", async () => {
+    const h = harness();
+    addMonth(h, "2025-07");
+    await h.service.sealMonthly(h.business, null, "2025-07");
+    const row = h.store.transactions.find((t) => t.business_id === h.business.id && t.type === "out");
+    if (row) row.category = null; // what a month sealed under hash rules 3.0 looks like
+    const before = await nonceOf();
+    const e = await expectSealError(h.service.sealAnnual(h.business, null, "2025"), "ANNUAL_DATA_MISMATCH");
+    expect(e.message).toContain("Juli 2025 disegel dengan aturan lama");
+    expect(await nonceOf()).toBe(before);
+  });
+
   describe("baris pending sebelum kirim (migrasi 0007)", () => {
     it("tulis transaksi bersamaan saat penyegelan ditolak; segel memakai data yang terkunci", async () => {
       const h = harness();
@@ -670,7 +724,7 @@ describe.skipIf(!ready)("segel dengan anvil lokal", { timeout: 60_000 }, () => {
     h.business.openingCash = 500_000;
     h.store.transactions.push(tx(h.business.id, "2025-05-20", { amount: 200_000 })); // before the period
     h.store.transactions.push(tx(h.business.id, "2025-06-03", { item: "Kopi susu gula aren", amount: 60_000, channel: "qris" }));
-    h.store.transactions.push(tx(h.business.id, "2025-06-04", { type: "out", item: "Beli gula", amount: 25_000, channel: "transfer" }));
+    h.store.transactions.push(tx(h.business.id, "2025-06-04", { type: "out", category: "hpp", item: "Beli gula", amount: 25_000, channel: "transfer" }));
     h.store.transactions.push(tx(h.business.id, "2025-06-05", { type: "prive", item: "Ambil pribadi", amount: 10_000 }));
     const out = await h.service.sealMonthly(h.business, null, "2025-06");
     expect(out.status).toBe("sealed");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annualReadiness, annualWindow, jakartaDate, joinIndonesian, monthlyWindow } from "./rules";
+import { annualReadiness, annualWindow, jakartaDate, joinIndonesian, monthlyWindow, uncategorizedExpenses } from "./rules";
 
 const at = (iso: string) => new Date(iso);
 
@@ -54,5 +54,28 @@ describe("BR-11 segel tahunan", () => {
   it("joinIndonesian", () => {
     expect(joinIndonesian(["Maret"])).toBe("Maret");
     expect(joinIndonesian(["Maret", "Juli", "Agustus"])).toBe("Maret, Juli, dan Agustus");
+  });
+});
+
+describe("pengeluaran tanpa kategori (SPEC 3.0 versi 4.0)", () => {
+  const row = (trx_date: string, type: string, category: string | null, item = "Barang") => ({ trx_date, type, category, item });
+
+  it("null bila semua pengeluaran berkategori; pemasukan dan prive tidak diperiksa", () => {
+    expect(uncategorizedExpenses("2026-01", [row("2026-01-02", "out", "hpp"), row("2026-01-03", "in", null), row("2026-01-04", "prive", null)])).toBeNull();
+    expect(uncategorizedExpenses("2026-01", [])).toBeNull();
+  });
+
+  it("menyebut jumlah, bulan, dan paling banyak tiga contoh urut tanggal", () => {
+    const r = uncategorizedExpenses("2026-01", [
+      row("2026-01-20", "out", null, "D"),
+      row("2026-01-05", "out", null, "A"),
+      row("2026-01-06", "out", null, "B"),
+      row("2026-01-07", "out", "hpp", "X"),
+      { trx_date: "2026-01-08", type: "out", item: "C" }, // category tidak terbaca sama sekali
+    ]);
+    expect(r?.count).toBe(4);
+    expect(r?.message).toContain("Ada 4 pengeluaran pada Januari 2026 yang belum punya kategori");
+    expect(r?.message).toContain('"A" (5 Januari 2026), "B" (6 Januari 2026), "C" (8 Januari 2026), dan 1 lainnya');
+    expect(r?.message).not.toContain('"X"');
   });
 });
