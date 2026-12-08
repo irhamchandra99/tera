@@ -738,6 +738,9 @@ describe.skipIf(!ready)("segel dengan anvil lokal", { timeout: 60_000 }, () => {
       "Rp60.000",
       "Rp700.000", // saldo awal = 500.000 + 200.000
       "Rp725.000", // saldo akhir = 700.000 + 60.000 - 25.000 - 10.000
+      // Cost analysis from the same hashed rows (pdfDetails passes category): HPP 25.000, no fixed cost.
+      "Analisis biaya (estimasi)",
+      "BEP belum bisa dihitung karena belum ada biaya tetap bulan ini.",
       "Jaringan uji lokal (chain id 31337)",
       registry,
       out.report.dataHash as string,

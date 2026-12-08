@@ -481,6 +481,8 @@ export class SealService {
         trx_date: r.trx_date,
         type: r.type,
         channel: r.channel,
+        // Same hashed row: the PDF cost analysis reads its category from here (SPEC 16.6).
+        category: r.category,
         item: r.item,
         quantity: r.quantity,
         amount: r.amount,

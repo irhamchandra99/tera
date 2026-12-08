@@ -4,7 +4,8 @@
  * blockchain, no database, no keys, no .env. Files are local previews, never sealed.
  *   tmp-preview/laporan-campuran-40.pdf   about 40 mixed transactions (some sample)
  *   tmp-preview/laporan-300-transaksi.pdf 300 transactions (many pages)
- *   tmp-preview/laporan-kosong.pdf        a month without transactions
+ *   tmp-preview/laporan-kosong.pdf        a month without transactions (BEP: no revenue)
+ * Every expense has a category, so the "Analisis biaya (estimasi)" section shows HPP and BEP.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -19,6 +20,13 @@ const BASE_URL = "http://localhost:3000";
 const DATA_HASH = "3f9a".repeat(16); // sample value, not a real seal
 const ITEMS = ["Es teh manis", "Kopi susu gula aren", "Beli gula pasir 5 kg", "Gelas plastik", "Tas anyaman pandan", "Bayar listrik", "Ongkos kirim", "Ambil untuk keperluan rumah"];
 const CHANNELS = ["cash", "qris", "transfer"];
+/** Expense category per item (SPEC 3.0 version 4.0): every 'out' row gets one. */
+const CATEGORY_OF: Record<string, string> = {
+  "Beli gula pasir 5 kg": "hpp",
+  "Gelas plastik": "hpp",
+  "Bayar listrik": "biaya_tetap",
+  "Ongkos kirim": "biaya_lain",
+};
 
 /** Deterministic pseudo-random numbers so every run gives the same PDFs. */
 function seeded(seed: number) {
@@ -40,6 +48,7 @@ function makeTransactions(period: string, count: number, seed: number, withSampl
       trx_date: `${period}-${String(1 + Math.floor(rand() * days)).padStart(2, "0")}`,
       type,
       channel: CHANNELS[Math.floor(rand() * 3)] as string,
+      category: type === "out" ? (CATEGORY_OF[item] ?? "hpp") : null,
       item: i === 3 ? "Pesanan katering acara keluarga besar dengan menu nasi kotak, kue basah, dan minuman untuk seratus orang" : item,
       quantity: type === "in" ? 1 + Math.floor(rand() * 12) : null,
       amount: (5 + Math.floor(rand() * 200)) * 1_000,

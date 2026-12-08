@@ -6,12 +6,16 @@
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
+import { costBreakdown } from "@/lib/metrics/costs";
 import { dateLabel, periodLabel } from "@/lib/seal/rules";
+import { T } from "@/lib/text";
 
 export interface ReportTransaction {
   trx_date: string;
   type: string;
   channel: string;
+  /** Expense category of an 'out' row (hpp | biaya_tetap | biaya_lain); null otherwise. */
+  category: string | null;
   item: string;
   quantity: number | null;
   amount: number;
@@ -53,7 +57,10 @@ export interface MonthlyReportInput {
   closingCash: number;
   totals: ReportTotals;
   channels: ReportChannel[];
-  /** Confirmed transactions of the period. */
+  /**
+   * Confirmed transactions of the period: the same rows that were hashed (SealService.pdfDetails).
+   * The cost analysis (SPEC 16.6) is computed from these rows with lib/metrics/costs.ts.
+   */
   transactions: ReportTransaction[];
 }
 
@@ -308,6 +315,38 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
     color: MUTED,
   });
 
+  // Cost analysis (SPEC 16.6): one formula (costBreakdown) over the same rows as the hash.
+  const costs = costBreakdown(input.transactions.map((t) => ({ type: t.type, amount: t.amount, status: "confirmed", category: t.category })));
+  w.heading(`${T.costs.title} (${T.costs.estimate.toLowerCase()})`);
+  const costLines: [string, number][] = [
+    [T.costs.revenue, costs.revenue],
+    [T.costs.cogs, costs.cogs],
+    [T.costs.grossProfit, costs.grossProfit],
+    [T.costs.fixedCost, costs.fixedCost],
+    [T.costs.otherCost, costs.otherCost],
+    [T.costs.netProfit, costs.netProfit],
+  ];
+  for (const [k, v] of costLines) {
+    w.ensure(16);
+    w.text(k, { size: 10 });
+    textRight(w, rupiah(v), w.width, 10, fonts.bold);
+    w.y -= 15;
+  }
+  w.ensure(16);
+  w.text(`${T.costs.breakEven}`, { size: 10 });
+  if (costs.breakEven !== null) {
+    textRight(w, `${rupiah(costs.breakEven)} ${T.costs.perMonth}`, w.width, 10, fonts.bold);
+    w.y -= 15;
+  } else {
+    textRight(w, "-", w.width, 10, fonts.bold);
+    w.y -= 15;
+    w.paragraph(T.costs.reasons[costs.breakEvenReason ?? ""] ?? "", { size: 9 });
+  }
+  if (costs.incomplete) {
+    w.paragraph(T.costs.incomplete(costs.uncategorizedCount, rupiah(costs.uncategorized)), { size: 9, font: fonts.bold, color: WARN });
+  }
+  w.paragraph(T.costs.breakEvenNote, { size: 8.5, color: MUTED });
+
   // Channels
   w.heading("Ringkasan per saluran pembayaran");
   table(
@@ -364,7 +403,8 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
         { title: "Tanggal", width: 48 },
         { title: "Jenis", width: 66 },
         { title: "Saluran", width: 52 },
-        { title: "Keterangan", width: w.width - 48 - 66 - 52 - 34 - 92 },
+        { title: "Kategori", width: 60 },
+        { title: "Keterangan", width: w.width - 48 - 66 - 52 - 60 - 34 - 92 },
         { title: "Jml", width: 34, align: "right" },
         { title: "Nominal", width: 92, align: "right" },
       ],
@@ -372,6 +412,7 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
         shortDate(t.trx_date),
         TYPE_LABEL[t.type] ?? t.type,
         CHANNEL_LABEL[t.channel] ?? t.channel,
+        t.type !== "out" ? "-" : t.category ? (T.categoriesShort[t.category] ?? t.category) : T.list.uncategorized,
         `${t.item}${t.note ? ` (${t.note})` : ""}${t.source === "sample" ? " [contoh]" : ""}`,
         t.quantity === null ? "-" : String(t.quantity),
         rupiah(t.amount),

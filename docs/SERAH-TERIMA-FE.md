@@ -62,7 +62,17 @@ Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kela
 - Form: pilihan kategori (`input-category`) hanya tampil untuk Pengeluaran dan wajib diisi; untuk Pemasukan dan Prive disembunyikan dan dikirim `null` oleh `lib/client/transaction-form.ts`. Jangan memindahkan aturan ini ke komponen.
 - Daftar transaksi: kolom Kategori. Pengeluaran lama tanpa kategori tampil "Belum dikategorikan"; saat diubah, pengguna wajib memilih kategori. Bulan yang masih berisi pengeluaran tanpa kategori tidak bisa disegel (galat `SEAL_UNCATEGORIZED` dengan pesan yang menyebut transaksinya).
 - Label ada di `lib/text.ts`: `T.categories` (panjang, untuk form), `T.categoriesShort` (pendek, untuk tabel), `T.form.category`, `T.list.category`, `T.list.uncategorized`.
-- Dasbor dan PDF belum menampilkan HPP, laba kotor, dan BEP (langkah B2). Rumusnya sudah ada di `lib/metrics/costs.ts` (SPEC 16.6); hasilnya selalu berlabel "estimasi".
+- Dasbor menampilkan analisis biaya (langkah B2, 8 Des 2026). Rumus hanya di `lib/metrics/costs.ts` dan data grafik di `lib/metrics/charts.ts`; komponen hanya menskalakan angka dari props. Label "Estimasi" di kartu BEP dan grafik BEP wajib tetap ada (SPEC 16.6).
+
+### Komponen dasbor baru (langkah B2)
+| Komponen | Isi |
+|---|---|
+| `CostCards.tsx` | Kartu Omzet, HPP, Laba kotor, Biaya tetap, Biaya lain, Laba bersih, BEP (label Estimasi, posisi omzet terhadap BEP, alasan bila BEP tidak ada), peringatan pengeluaran belum dikategorikan |
+| `CostCompositionChart.tsx` | Batang horizontal komposisi pengeluaran per kategori + tabel |
+| `BreakEvenChart.tsx` | Grafik garis omzet dan total biaya, titik BEP, penanda omzet bulan ini + tabel; hanya dirender bila BEP ada |
+| `CashBalanceChart.tsx` | Garis saldo kas akhir 12 bulan (titik merah bila minus) + tabel |
+
+Warna grafik lewat kelas CSS di `app/globals.css` (`.bar-hpp`, `.bar-biaya_tetap`, `.bar-biaya_lain`, `.bar-uncategorized`, `.bep-revenue`, `.bep-cost`, `.bep-point`, `.bep-current`, `.cash-line`, `.cash-dot`, `.badge-estimate`, `.cost-incomplete`). Ukuran SVG bisa diubah lewat prop `width`/`height`. Teks di `T.costs` dan `T.cashChart` (`lib/text.ts`). Tes render ada di `components/b2-charts.test.ts`.
 
 ## Gaya dan teks
 - Semua gaya ada di `app/globals.css`. Boleh diganti total, atau pindah ke CSS modules (`components/*.module.css`). Jangan menambah library UI tanpa izin Irham (aturan lomba: tanpa template).
@@ -73,6 +83,7 @@ Semua komponen "bodoh": hanya menerima props lalu menampilkan. Ubah markup, kela
 - **Login:** `login-form`, `login-email`, `login-password`, `login-submit`, `login-error`
 - **Daftar:** `signup-form`, `signup-email`, `signup-password`, `signup-password-confirm`, `signup-submit`, `signup-error`, `signup-info`, `to-login`, `to-signup`
 - **Onboarding:** `onboarding-form`, `onboarding-name`, `onboarding-opening-cash`, `onboarding-submit`, `onboarding-error`, `error-name`, `error-opening-cash`
+- **Analisis biaya (dasbor):** `cost-analysis`, `cost-incomplete` (atribut `data-count`), `cost-revenue`, `cost-cogs`, `cost-gross-profit`, `cost-fixed`, `cost-other`, `cost-net-profit`, `cost-bep` (atribut `data-reason`: kosong, `NO_REVENUE`, `NO_FIXED_COST`, `VARIABLE_COST_TOO_HIGH`), `cost-bep-estimate`, `cost-bep-value`, `cost-bep-reason`, `cost-bep-position` (atribut `data-status`: `above`, `below`, `equal`), `cost-bep-note`, `cost-composition`, `cost-composition-empty`, `composition-bar` dan `composition-row` (atribut `data-key`), `composition-total`, `cost-composition-table`, `bep-chart`, `bep-line-revenue`, `bep-line-cost`, `bep-current`, `bep-point`, `bep-chart-table`, `bep-row-start`, `bep-row-current`, `bep-row-point`, `bep-row-end`, `cash-chart`, `cash-chart-month` dan `cash-row` (atribut `data-period`), `cash-table`
 - **Dasbor:** `dashboard`, `dashboard-loading`, `dashboard-error`, `alerts`, `alert-cash` dan `alert-spend` (atribut `data-kind`), `growth`, `growth-in`, `growth-out`, `growth-profit` (atribut `data-kind`), `growth-in-percent`, `growth-out-percent`, `growth-profit-percent`, `channel-summary`, `channel-row` (atribut `data-channel`), `monthly-chart`, `chart-month` (atribut `data-period`), `monthly-table`, `monthly-row`
 - **Umum:** `page-loading`, `nav-dashboard`, `app-header`, `business-name`, `nav-transactions`, `nav-reports`, `logout-button`, `business-error`, `business-none`
 - **Bulan:** `month-picker`, `month-previous`, `month-next`, `month-input`, `month-label`, `month-loading`, `month-error`

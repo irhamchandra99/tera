@@ -58,3 +58,19 @@ section { margin: 1.25rem 0; }
 .chart-profit { stroke: #1565c0; stroke-width: 2; }
 .chart-profit-dot, .legend-profit { fill: #1565c0; color: #1565c0; }
 .chart-label { font-size: 11px; fill: #555; }
+/* Cost analysis and B2 charts (SPEC 16.6, 16.2): minimal, restyle freely. */
+.cost-incomplete { border: 1px solid #c62828; color: #c62828; padding: 0.5rem 0.75rem; }
+.badge-estimate { font-size: 0.75rem; border: 1px solid #b26a00; color: #b26a00; padding: 0 0.3rem; font-weight: normal; }
+.card .note, .cash-chart .note { font-size: 0.8rem; color: #555; }
+.cost-composition svg, .bep-chart svg, .cash-chart svg { max-width: 100%; height: auto; }
+.bar-hpp { fill: #6d4c41; }
+.bar-biaya_tetap { fill: #1565c0; }
+.bar-biaya_lain { fill: #00897b; }
+.bar-uncategorized { fill: #9e9e9e; }
+.bep-revenue, .legend-bep-revenue { stroke: #2e7d32; color: #2e7d32; stroke-width: 2; }
+.bep-cost, .legend-bep-cost { stroke: #c62828; color: #c62828; stroke-width: 2; }
+.bep-point, .legend-bep-point { fill: #f9a825; color: #b26a00; }
+.bep-current, .legend-bep-current { stroke: #1565c0; color: #1565c0; stroke-dasharray: 4 3; }
+.cash-line { stroke: #1565c0; stroke-width: 2; }
+.cash-dot { fill: #1565c0; }
+.cash-dot.negative { fill: #c62828; }

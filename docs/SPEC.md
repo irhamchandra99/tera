@@ -310,9 +310,10 @@ Invarian: tidak ada periode `sealed` tanpa `tx_hash` dan tanpa seal on-chain yan
 ### 5.1 Isi PDF
 - Header: nama usaha, periode, `docId`. Jika `covered_until` terisi, tulis di bawah periode: "Periode sampai tanggal <covered_until>" (format tanggal Indonesia, misalnya "7 Desember 2026"). Jika laporan memuat transaksi `source = 'sample'`, setiap halaman diberi tulisan "DATA CONTOH" di header (BR-12).
 - Ringkasan: total pemasukan, total pengeluaran, prive, laba bersih, saldo kas awal dan akhir periode, serta pertumbuhan dibanding bulan sebelumnya (rumus bagian 16; nilai yang tercetak dibekukan oleh `fileHash`).
+- Analisis biaya (estimasi), versi 4.0: omzet, HPP, laba kotor, biaya tetap, biaya lain, laba bersih, dan BEP per bulan (16.6), dengan catatan bahwa hasilnya estimasi yang bergantung pada kategori dari pemilik usaha. Bila BEP `null`, tertulis "-" dan alasannya; bila ada pengeluaran belum dikategorikan, tertulis peringatannya. Dihitung dengan `costBreakdown` dari baris transaksi yang sama dengan yang di-hash (`SealService.pdfDetails` meneruskan `category` dari baris itu), setelah `dataHash` dihitung; urutan dataHash, PDF, fileHash tidak berubah.
 - Ringkasan per saluran pembayaran (16.3).
 - Tabel total per hari (pemasukan, pengeluaran, laba).
-- Lampiran: rincian seluruh transaksi urut tanggal.
+- Lampiran: rincian seluruh transaksi urut tanggal, dengan kolom Kategori untuk baris pengeluaran ("-" untuk pemasukan dan prive).
 - Kolom bukti: `dataHash`, tanggal segel, tulisan "Verifikasi di: `APP_BASE_URL/v/<docId>`", QR menuju URL itu.
 - Catatan kecil: "Tera membuktikan dokumen ini tidak berubah sejak disegel; bukan jaminan kebenaran data awal."
 - `fileHash` dan `tx_hash` TIDAK dicetak di dalam PDF (fileHash tidak bisa ada di dalam filenya sendiri; tx_hash ditampilkan di halaman verifikasi).
@@ -670,7 +671,10 @@ Aturan pembulatan (bilangan bulat, tanpa float; hasil antara memakai `BigInt` ag
 
 Transaksi `out` lama tanpa kategori (dibuat sebelum migrasi `0009`) dihitung sebagai **"belum dikategorikan"**: jumlah dan banyaknya dilaporkan terpisah, tidak masuk `hpp`, `biayaTetap`, `biayaLain`, maupun BEP, tetapi tetap masuk laba bersih. Jika ada, tampilan wajib menyebut bahwa estimasi belum lengkap.
 
-Tampilan di dasbor dan PDF adalah langkah B2 (belum dikerjakan per 8 Des 2026).
+Tampilan (langkah B2, 8 Des 2026):
+- **Dasbor (bulan terpilih):** kartu Omzet, HPP, Laba kotor, Biaya tetap, Biaya lain, Laba bersih, dan BEP berlabel "Estimasi" dengan catatan bahwa hasil bergantung pada kategori pilihan pemilik. Di bawah BEP: posisi omzet terhadap BEP (di atas/di bawah/tepat, selisih rupiah, dan persen `selisih / BEP` dengan cara 16.4). BEP `null` ditulis sebagai alasan sederhana; baris belum dikategorikan memunculkan peringatan dengan jumlah transaksinya.
+- **Grafik (SVG buatan sendiri, masing-masing dengan tabel angka):** (1) komposisi pengeluaran per kategori (persen per mil dari semua pengeluaran, pembulatan setengah menjauhi nol; butir "Belum dikategorikan" hanya bila ada); (2) grafik BEP, hanya bila BEP ada: sumbu omzet `0` sampai `ceil(1,5 x max(omzet, BEP))`, garis omzet `y = x`, garis total biaya `y = biayaTetap + round((hpp + biayaLain) x x / omzet)`, titik temu `(BEP, BEP)`, dan penanda omzet bulan ini; (3) saldo kas akhir tiap bulan selama 12 bulan (16.2: `opening_cash` + akumulasi pemasukan - pengeluaran - prive sampai hari terakhir bulan, atau hari ini untuk bulan berjalan; bulan yang belum dimulai kosong). Fungsi murninya di `lib/metrics/charts.ts`; semua angka biaya berasal dari `costBreakdown`.
+- **PDF bulanan (5.1):** bagian "Analisis biaya (estimasi)" dan kolom Kategori di rincian transaksi (lihat 5.1).
 
 ## 17. Data contoh untuk demo
 - Skrip seed (server, service role) membuat satu akun demo dan satu usaha fiktif dari sektor UMKM atau kreatif dengan nama yang jelas fiktif, beserta 12 bulan transaksi: Januari sampai Desember 2026. Desember hanya sampai hari seed dijalankan, karena BR-05 melarang tanggal di masa depan.

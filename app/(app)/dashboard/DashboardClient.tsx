@@ -2,7 +2,11 @@
 /** Dashboard glue: useDashboard + display components. */
 import { useState } from "react";
 import { AlertList } from "@/components/AlertList";
+import { BreakEvenChart } from "@/components/BreakEvenChart";
+import { CashBalanceChart } from "@/components/CashBalanceChart";
 import { ChannelTable } from "@/components/ChannelTable";
+import { CostCards } from "@/components/CostCards";
+import { CostCompositionChart } from "@/components/CostCompositionChart";
 import { GrowthCards } from "@/components/GrowthCards";
 import { MonthPicker } from "@/components/MonthPicker";
 import { MonthlyChart } from "@/components/MonthlyChart";
@@ -41,9 +45,13 @@ export function DashboardClient({ config }: { config: AlertConfig }) {
             values={{ totalIn: d.data.summary.totals.totalIn, totalOut: d.data.summary.totals.totalOut, netProfit: d.data.summary.totals.netProfit }}
             isCurrentMonth={d.data.isCurrentMonth}
           />
+          <CostCards breakdown={d.data.costs.breakdown} position={d.data.costs.position} isCurrentMonth={d.data.isCurrentMonth} />
+          <CostCompositionChart composition={d.data.costs.composition} monthLabel={monthLabel(period)} />
+          {d.data.costs.chart && <BreakEvenChart chart={d.data.costs.chart} monthLabel={monthLabel(period)} />}
           <ChannelTable lines={d.data.channels} />
           <MonthlyChart series={d.data.series} labels={d.data.series.map((p) => monthLabel(p.period))} />
           <MonthlyTable series={d.data.series} labels={d.data.series.map((p) => monthLabel(p.period))} />
+          <CashBalanceChart balances={d.data.cashBalances} labels={d.data.cashBalances.map((b) => monthLabel(b.period))} />
         </>
       )}
     </div>

@@ -51,3 +51,42 @@ describe("data dasbor", () => {
     expect(young.alerts.spend).toEqual({ kind: "insufficient-data" });
   });
 });
+
+describe("data dasbor: HPP, BEP, dan saldo kas (langkah B2)", () => {
+  const cat = (trx_date: string, type: string, amount: number, category: string | null): DashboardRow => ({
+    trx_date,
+    type,
+    amount,
+    channel: "cash",
+    source: "manual",
+    status: "confirmed",
+    category,
+  });
+  const rows = [
+    cat("2026-10-31", "in", 999_999, null), // bulan lain: tidak masuk analisis November
+    cat("2026-11-02", "in", 10_000_000, null),
+    cat("2026-11-03", "out", 4_000_000, "hpp"),
+    cat("2026-11-04", "out", 1_000_000, "biaya_lain"),
+    cat("2026-11-05", "out", 2_000_000, "biaya_tetap"),
+    cat("2026-11-06", "prive", 500_000, null),
+  ];
+
+  it("memakai costBreakdown untuk bulan terpilih saja, dengan posisi, komposisi, dan grafik BEP", () => {
+    const d = buildDashboard(rows, 0, "2026-11", TODAY, DEFAULT_ALERT_CONFIG);
+    expect(d.costs.breakdown).toMatchObject({ revenue: 10_000_000, cogs: 4_000_000, grossProfit: 6_000_000, breakEven: 4_000_000, incomplete: false });
+    expect(d.costs.position).toMatchObject({ status: "above", diff: 6_000_000 });
+    expect(d.costs.composition.total).toBe(7_000_000);
+    expect(d.costs.chart?.breakEven).toEqual({ x: 4_000_000, y: 4_000_000 });
+    expect(d.cashBalances).toHaveLength(12);
+    expect(d.cashBalances.at(-1)).toEqual({ period: "2026-11", closing: 999_999 + 10_000_000 - 7_000_000 - 500_000, untilToday: false });
+  });
+
+  it("pengeluaran lama tanpa kategori: incomplete; bulan tanpa omzet: BEP null tanpa grafik", () => {
+    const d = buildDashboard([...rows, cat("2026-11-07", "out", 300_000, null)], 0, "2026-11", TODAY, DEFAULT_ALERT_CONFIG);
+    expect(d.costs.breakdown).toMatchObject({ incomplete: true, uncategorizedCount: 1, uncategorized: 300_000 });
+    const empty = buildDashboard(rows, 0, "2026-09", TODAY, DEFAULT_ALERT_CONFIG);
+    expect(empty.costs.breakdown.breakEvenReason).toBe("NO_REVENUE");
+    expect(empty.costs.chart).toBeNull();
+    expect(empty.costs.position).toBeNull();
+  });
+});

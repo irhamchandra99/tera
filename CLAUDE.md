@@ -86,7 +86,7 @@ lib/
   pdf/                        # pembuat PDF: monthly.ts (laporan bulanan lengkap), basic.ts (pintu masuk dari SealService, versi dasar untuk tahunan)
   reports/                    # unduh PDF tersimpan untuk pemilik (download.ts + server.ts)
   supabase/                   # klien server dan browser; pg.ts (pool DATABASE_URL dan advisory lock, hanya server)
-  metrics/                    # rumus tampilan turunan: laba, saldo kas, saluran, pertumbuhan, peringatan, HPP/BEP estimasi (SPEC 16)
+  metrics/                    # rumus tampilan turunan: laba, saldo kas, saluran, pertumbuhan, peringatan, HPP/BEP estimasi (costs.ts), data grafik (charts.ts) (SPEC 16)
   scoring/                    # skor kesiapan modal
   voice/                      # parsing LLM + parser aturan cadangan
 supabase/migrations/          # SQL skema dan RLS (migrasi yang sudah diterapkan tidak diubah; perbaikan lewat migrasi baru)

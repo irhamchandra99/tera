@@ -48,7 +48,7 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 - [x] **Reset akun demo** (8 Des, disetujui Irham, opsi akun baru): `npm run db:seed -- --new-account` membuat akun dan usaha demo baru dengan 12 bulan data berkategori; kredensial baru ditulis ke `.env.local` oleh skrip. Akun lama (dengan `TERA-4LQTAX4Z`) tidak disentuh. Segel demo final dibuat di akun baru dengan `APP_BASE_URL` produksi (Fase 6).
 - [x] "Periksa data" untuk laporan aturan 3.0 menjawab `legacy-rules` dengan pesan jelas, bukan galat 500 (SPEC 6.1 langkah 7), dengan tes.
 - [x] Skrip hitung ulang independen vektor: `scripts/independent-vectors.py`.
-- [ ] Langkah B2: tampilkan HPP, laba kotor, dan BEP (berlabel estimasi) di dasbor dan PDF.
+- [x] Langkah B2 (8 Des): dasbor menampilkan kartu Omzet, HPP, Laba kotor, Biaya tetap, Biaya lain, Laba bersih, dan BEP (berlabel Estimasi) dengan posisi omzet terhadap BEP, alasan bila BEP tidak ada, dan peringatan pengeluaran belum dikategorikan; tiga grafik SVG baru dengan tabel angka (komposisi pengeluaran, grafik BEP, saldo kas akhir 12 bulan; fungsi murni di `lib/metrics/charts.ts`). PDF bulanan: bagian "Analisis biaya (estimasi)" dan kolom Kategori, dari baris yang sama dengan yang di-hash. `npm run pdf:preview` memakai data berkategori.
 
 **Selesai jika:** `npm run test` dan `npm run test:db` lulus; vektor baru sama dengan hitungan independen; menyegel bulan yang berisi pengeluaran tanpa kategori ditolak dengan pesan jelas.
 

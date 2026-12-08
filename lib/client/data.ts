@@ -210,6 +210,8 @@ export interface MetricRowItem {
   status: string;
   channel: string;
   source: string;
+  /** Expense category (SPEC 16.6); null for 'in', 'prive', and 'out' rows from before migration 0009. */
+  category: string | null;
 }
 
 /** Every confirmed transaction of the business up to `until`, for the dashboard (SPEC 16). Paged. */
@@ -218,7 +220,7 @@ export async function listConfirmedForMetrics(client: Client, businessId: string
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await client
       .from("transactions")
-      .select("trx_date, type, amount, status, channel, source")
+      .select("trx_date, type, amount, status, channel, source, category")
       .eq("business_id", businessId)
       .eq("status", "confirmed")
       .lte("trx_date", until)

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   currentPeriod,
   etherscanTxUrl,
+  formatPermille,
   formatRupiah,
   groupByPeriod,
   monthLabel,
@@ -67,5 +68,15 @@ describe("tautan Etherscan", () => {
     expect(etherscanTxUrl(hash)).toBe(`https://sepolia.etherscan.io/tx/${hash}`);
     expect(etherscanTxUrl(null)).toBeNull();
     expect(etherscanTxUrl("javascript:alert(1)")).toBeNull();
+  });
+});
+
+describe("format persen dari per mil", () => {
+  it("satu desimal dengan koma", () => {
+    expect(formatPermille(605)).toBe("60,5%");
+    expect(formatPermille(0)).toBe("0,0%");
+    expect(formatPermille(1000)).toBe("100,0%");
+    expect(formatPermille(1500)).toBe("150,0%");
+    expect(formatPermille(-25)).toBe("-2,5%");
   });
 });

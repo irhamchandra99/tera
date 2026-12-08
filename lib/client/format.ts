@@ -13,6 +13,13 @@ export function formatRupiah(value: number): string {
   return `${sign}Rp${digits}`;
 }
 
+/** Per mille (1000 = 100%) to an Indonesian percent with one decimal: 605 -> "60,5%". */
+export function formatPermille(permille: number): string {
+  const sign = permille < 0 ? "-" : "";
+  const abs = Math.abs(Math.trunc(permille));
+  return `${sign}${Math.floor(abs / 10)},${abs % 10}%`;
+}
+
 /**
  * Parses a rupiah amount typed by a user. Accepts "60000", "60.000", "Rp 60.000", "60 000".
  * Rejects decimals ("60.000,50", "1.5"), negatives, and anything above 1 trillion.

@@ -1,13 +1,15 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { buildBasicReportPdf } from "./basic";
+import { costBreakdown } from "@/lib/metrics/costs";
+import { T } from "@/lib/text";
 import { buildMonthlyReportPdf, rupiah, type MonthlyReportInput, type ReportTransaction } from "./monthly";
 import { extractPages } from "./testing/extract-text";
 
 const DATA_HASH = "ab".repeat(32);
 
 function tx(day: number, i: number, over: Partial<ReportTransaction> = {}): ReportTransaction {
-  return {
+  const row = {
     trx_date: `2026-01-${String(day).padStart(2, "0")}`,
     type: i % 3 === 0 ? "out" : i % 5 === 0 ? "prive" : "in",
     channel: ["cash", "qris", "transfer"][i % 3] as string,
@@ -18,6 +20,8 @@ function tx(day: number, i: number, over: Partial<ReportTransaction> = {}): Repo
     source: "manual",
     ...over,
   };
+  // Rules 4.0: every expense has a category unless the test sets one explicitly.
+  return { ...row, category: "category" in over ? (over.category ?? null) : row.type === "out" ? "hpp" : null };
 }
 
 function input(transactions: ReportTransaction[], over: Partial<MonthlyReportInput> = {}): MonthlyReportInput {
@@ -102,7 +106,8 @@ describe("PDF laporan bulanan lengkap", () => {
     const text = flat(pages);
     expect(text).toContain("Tidak ada transaksi pada periode ini.");
     expect(text).toContain("Rp0");
-    expect(pages).toHaveLength(1);
+    // Summary + cost analysis + proof block: at most two pages (the B2 section added one block).
+    expect(pages.length).toBeLessThanOrEqual(2);
   });
 
   it("data campuran sample: label di setiap halaman dan baris contoh ditandai", async () => {
@@ -144,5 +149,62 @@ describe("PDF laporan bulanan lengkap", () => {
     expect(full).toContain("Rincian transaksi (urut tanggal)");
     expect(basic).not.toContain("Rincian transaksi (urut tanggal)");
     expect(basic).toContain("TERA-PDF0TEST");
+  });
+
+  describe("analisis biaya (estimasi, SPEC 16.6)", () => {
+    const rows = [
+      tx(2, 1, { type: "in", amount: 10_000_000 }),
+      tx(3, 3, { type: "out", category: "hpp", amount: 4_000_000, item: "Beli bahan kopi" }),
+      tx(4, 6, { type: "out", category: "biaya_lain", amount: 1_000_000, item: "Ongkos kirim" }),
+      tx(5, 9, { type: "out", category: "biaya_tetap", amount: 2_345_678, item: "Sewa kios" }),
+      tx(6, 5, { type: "prive", amount: 300_000 }),
+    ];
+
+    it("angka HPP, laba kotor, dan BEP sama dengan lib/metrics/costs.ts; kolom kategori di rincian", async () => {
+      const expected = costBreakdown(rows.map((r) => ({ ...r, status: "confirmed" })));
+      expect(expected.breakEven).not.toBeNull();
+      const text = flat(await extractPages(await buildMonthlyReportPdf(input(rows))));
+      expect(text).toContain("Analisis biaya (estimasi)");
+      for (const value of [expected.revenue, expected.cogs, expected.grossProfit, expected.fixedCost, expected.otherCost, expected.netProfit]) {
+        expect(text).toContain(rupiah(value));
+      }
+      expect(text).toContain(`${rupiah(expected.breakEven as number)} per bulan`);
+      expect(text).toContain(rupiah(4_691_356)); // BEP = ceil(2.345.678 / (1 - 0,5)) = 4.691.356
+      expect(text).toContain(T.costs.breakEvenNote);
+      expect(text).toContain("Kategori");
+      for (const label of ["HPP", "Biaya lain", "Biaya tetap"]) expect(text).toContain(label);
+      expect(text).not.toContain(T.costs.reasons.NO_REVENUE as string);
+    });
+
+    it("BEP null: tanda '-' dan alasan dalam Bahasa Indonesia", async () => {
+      const noRevenue = flat(await extractPages(await buildMonthlyReportPdf(input([tx(3, 3, { type: "out", category: "biaya_tetap", amount: 500_000 })]))));
+      expect(noRevenue).toContain(T.costs.reasons.NO_REVENUE as string);
+      const noFixed = flat(await extractPages(await buildMonthlyReportPdf(input([tx(2, 1, { type: "in", amount: 900 }), tx(3, 3, { type: "out", category: "hpp", amount: 100 })]))));
+      expect(noFixed).toContain(T.costs.reasons.NO_FIXED_COST as string);
+      const tooHigh = flat(
+        await extractPages(
+          await buildMonthlyReportPdf(
+            input([tx(2, 1, { type: "in", amount: 900 }), tx(3, 3, { type: "out", category: "hpp", amount: 900 }), tx(4, 6, { type: "out", category: "biaya_tetap", amount: 1 })]),
+          ),
+        ),
+      );
+      expect(tooHigh).toContain("BEP tidak bisa dihitung karena HPP dan biaya lain");
+      const empty = flat(await extractPages(await buildMonthlyReportPdf(input([]))));
+      expect(empty).toContain(T.costs.reasons.NO_REVENUE as string);
+    });
+
+    it("pengeluaran belum dikategorikan diberi peringatan dan label di rincian", async () => {
+      const text = flat(await extractPages(await buildMonthlyReportPdf(input([...rows, tx(7, 12, { type: "out", category: null, amount: 70_000 })]))));
+      expect(text).toContain("1 pengeluaran (Rp70.000) belum dikategorikan");
+      expect(text).toMatch(/Belum\s+dikategorikan/); // wrapped inside the narrow Kategori column
+    });
+
+    it("byte PDF sama untuk input sama, berbeda bila kategori berubah", async () => {
+      const a = await buildMonthlyReportPdf(input(rows));
+      const b = await buildMonthlyReportPdf(input(rows.map((r) => ({ ...r }))));
+      expect(Buffer.from(a).equals(Buffer.from(b))).toBe(true);
+      const changed = await buildMonthlyReportPdf(input(rows.map((r) => (r.category === "biaya_lain" ? { ...r, category: "hpp" } : r))));
+      expect(Buffer.from(changed).equals(Buffer.from(a))).toBe(false);
+    });
   });
 });
