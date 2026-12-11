@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tera — Analisis biaya (BEP)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F5F1;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+input,select,textarea{color:#0B1F14;color-scheme:light}
+a{color:#15803D}a:hover{color:#0B1F14}
+h1,h2,h3{font-weight:600;letter-spacing:-0.01em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #15803D;outline-offset:2px}
+td,th{padding:11px 10px;text-align:left;white-space:nowrap}th{font-size:12px;font-weight:600;color:#55635B;background:#F5F8F5}tbody tr{border-top:1px solid #E2E8E3}.r{text-align:right}
+.pat{background-color:#F3F5F1;background-image:radial-gradient(38% 28% at 92% 4%,rgba(34,197,94,0.22),transparent 70%),radial-gradient(30% 22% at 4% 38%,rgba(34,197,94,0.18),transparent 70%),radial-gradient(34% 24% at 96% 72%,rgba(61,220,132,0.18),transparent 70%),radial-gradient(28% 20% at 18% 96%,rgba(34,197,94,0.16),transparent 70%),linear-gradient(115deg,transparent 30%,rgba(255,255,255,0.65) 42%,transparent 54%),radial-gradient(rgba(21,128,61,0.14) 1px,transparent 1.3px);background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,22px 22px}
+</style>
+</helmet>
+<div class="pat" style="font-family: Montserrat, system-ui, sans-serif; color: #0B1F14; min-height: 100vh; display: flex; flex-wrap: wrap">
+<aside style="flex: 1 1 220px; max-width: 100%; background: #0A2A1A; border-right: 0; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<a href="Main.dc.html" style="padding: 0 8px; text-decoration: none"><img src="/_blob/f49c426f5ef4f33a0174ff5c800fd142" alt="Tera" style="height: 30px; width: auto; display: block"></a>
+<nav style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<a href="Dashboard.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; background: rgba(34,197,94,0.08); color: #3DDC84; font-weight: 600">Dasbor</a>
+<a href="Catat.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Transaksi</a>
+<a href="Laporan.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Laporan</a>
+<a href="Profil.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Profil usaha</a>
+</nav>
+<div style="margin-top: auto; padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06)">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #FFFFFF">Kedai &amp; Kriya Senja</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #B9CCC0; overflow: hidden; text-overflow: ellipsis">demo@example.com</p>
+<a href="Masuk.dc.html" style="margin-top: 10px; display: inline-block; font-size: 13px; color: #B9CCC0">Keluar</a>
+</div>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 48px; box-sizing: border-box">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+<div>
+<p style="margin: 0 0 8px; display: inline-block; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 9999px; background: #FFF4DB; color: #92400E">Keadaan lain di Dasbor</p>
+<h1 style="margin: 0; font-size: 30px">Analisis biaya saat BEP bisa dihitung</h1>
+<p style="margin: 4px 0 0; color: #55635B">Contoh bulan November 2026. Bagian ini menggantikan kartu Analisis biaya di Dasbor ketika omzet, biaya tetap, dan kategori pengeluaran sudah cukup.</p>
+</div>
+
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 18px">Analisis biaya</h2>
+<span style="font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 9999px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); color: #55635B">Data contoh</span>
+</div>
+<div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px"><div style="flex: 1 1 140px; padding: 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3"><p style="margin: 0; font-size: 12px; color: #55635B"> Omzet</p><p style="margin: 6px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #0B1F14">Rp10.196.000</p></div><div style="flex: 1 1 140px; padding: 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3"><p style="margin: 0; font-size: 12px; color: #55635B">− HPP</p><p style="margin: 6px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #0B1F14">Rp3.800.000</p></div><div style="flex: 1 1 140px; padding: 14px; border-radius: 12px; background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.20)"><p style="margin: 0; font-size: 12px; color: #55635B">= Laba kotor</p><p style="margin: 6px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #15803D">Rp6.396.000</p></div><div style="flex: 1 1 140px; padding: 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3"><p style="margin: 0; font-size: 12px; color: #55635B">− Biaya tetap</p><p style="margin: 6px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #0B1F14">Rp1.500.000</p></div><div style="flex: 1 1 140px; padding: 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3"><p style="margin: 0; font-size: 12px; color: #55635B">− Biaya lain</p><p style="margin: 6px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #0B1F14">Rp635.000</p></div><div style="flex: 1 1 140px; padding: 14px; border-radius: 12px; background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.20)"><p style="margin: 0; font-size: 12px; color: #55635B">= Laba bersih</p><p style="margin: 6px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #15803D">Rp4.261.000</p></div></div>
+
+<p role="status" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: #FFF8E6; border: 1px solid #F3D9A4; font-size: 13px; line-height: 1.5; color: #7C4A03">2 pengeluaran (Rp185.000) belum dikategorikan, jadi tidak ikut dihitung dalam HPP dan BEP. <a href="Catat.dc.html" style="color: #7C4A03; font-weight: 600">Ubah transaksi itu dan pilih kategorinya</a> agar estimasi lengkap.</p>
+
+<div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+<div style="flex: 1 1 280px; padding: 20px; border-radius: 16px; background: radial-gradient(70% 80% at 100% 0%, rgba(61,220,132,0.35), transparent 70%), linear-gradient(160deg, #0F4A2C 0%, #0A2A1A 100%); color: #FFFFFF">
+<div style="display: flex; align-items: center; gap: 8px"><p style="margin: 0; font-size: 14px; font-weight: 600">BEP (titik impas per bulan)</p><span style="font-size: 11px; padding: 3px 9px; border-radius: 9999px; background: rgba(255,255,255,0.14)">Estimasi</span></div>
+<p style="margin: 14px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">Rp2.654.900</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: #CFE6D8">per bulan</p>
+<p style="margin: 16px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.10); font-size: 13px; line-height: 1.5">Omzet bulan ini di atas BEP: lebih <strong>Rp7.541.100</strong> (284,0%).</p>
+<p style="margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: #CFE6D8">Hasil ini estimasi dan bergantung pada kategori pengeluaran yang dipilih pemilik usaha.</p>
+</div>
+
+<figure style="flex: 2 1 460px; min-width: 0; margin: 0; padding: 18px; border-radius: 16px; border: 1px solid #E2E8E3; background: #FFFFFF">
+<figcaption style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">Grafik titik impas (BEP) <span style="font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 9999px; background: #F1F4F1; border: 1px solid #D5DDD7; color: #55635B">Estimasi</span></figcaption>
+<svg viewBox="0 0 1000 320" width="100%" role="img" aria-label="Grafik omzet dan total biaya November 2026, titik temu adalah BEP" style="margin-top: 10px; display: block">
+<line x1="40" y1="280" x2="960" y2="280" stroke="#CBD5CE" stroke-width="1.5"></line>
+<line x1="40" y1="280" x2="40" y2="20" stroke="#CBD5CE" stroke-width="1.5"></line>
+<polygon points="243.5,222.5 960,20 960,134.4" fill="rgba(34,197,94,0.08)"></polygon>
+<line x1="40" y1="280" x2="960" y2="20" stroke="#16A34A" stroke-width="3"></line>
+<line x1="40" y1="247.5" x2="960" y2="134.4" stroke="#0B1F14" stroke-width="3" stroke-dasharray="10 7"></line>
+<line x1="821.7" y1="280" x2="821.7" y2="20" stroke="#55635B" stroke-width="1.5" stroke-dasharray="4 5"></line>
+<text x="826" y="36" font-size="15" fill="#55635B" font-family="Montserrat, sans-serif">Omzet bulan ini Rp10.196.000</text>
+<circle cx="243.5" cy="222.5" r="9" fill="#FFFFFF" stroke="#15803D" stroke-width="4"></circle>
+<text x="243.5" y="306" font-size="15" font-weight="600" fill="#15803D" text-anchor="middle" font-family="Montserrat, sans-serif">BEP Rp2.654.900</text>
+<text x="40" y="306" font-size="14" fill="#55635B" font-family="Montserrat, sans-serif">0</text>
+<text x="960" y="306" font-size="14" fill="#55635B" text-anchor="end" font-family="Montserrat, sans-serif">Rp12.000.000</text>
+<text x="700" y="88" font-size="14" fill="#15803D" font-family="Montserrat, sans-serif">daerah untung</text>
+</svg>
+<div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12px; color: #55635B">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 3px; background: #16A34A"></span>Garis omzet</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 0; border-top: 3px dashed #0B1F14"></span>Garis total biaya (biaya tetap + biaya variabel)</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 3px solid #15803D; box-sizing: border-box"></span>Titik BEP</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 0; height: 12px; border-left: 2px dashed #55635B"></span>Omzet bulan ini</span>
+</div>
+<details style="margin-top: 10px">
+<summary style="cursor: pointer; font-size: 14px; color: #15803D">Angka grafik BEP</summary>
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px">
+<thead><tr><th>Titik</th><th class="r">Omzet (sumbu x)</th><th class="r">Total biaya pada omzet itu</th></tr></thead>
+<tbody>
+<tr><td>Awal sumbu</td><td class="r">Rp0</td><td class="r">Rp1.500.000</td></tr>
+<tr><td>Titik BEP</td><td class="r">Rp2.654.900</td><td class="r">Rp2.654.900</td></tr>
+<tr><td>Omzet bulan ini</td><td class="r">Rp10.196.000</td><td class="r">Rp5.935.000</td></tr>
+<tr><td>Ujung sumbu</td><td class="r">Rp12.000.000</td><td class="r">Rp6.720.000</td></tr>
+</tbody>
+</table>
+</details>
+</figure>
+</div>
+</section>
+
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<h2 style="margin: 0; font-size: 18px">Pesan BEP lainnya</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #55635B">Ditampilkan di kotak BEP sesuai kondisi data. Grafik hanya muncul saat BEP bisa dihitung.</p>
+<div style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; font-size: 14px">
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3">Omzet bulan ini di bawah BEP: kurang Rp850.000 (32,0%).</p>
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3">Omzet bulan ini tepat di BEP.</p>
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3">BEP belum bisa dihitung karena belum ada omzet bulan ini.</p>
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3">BEP belum bisa dihitung karena belum ada biaya tetap bulan ini.</p>
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F5F8F5; border: 1px solid #E2E8E3">BEP tidak bisa dihitung karena HPP dan biaya lain sudah sama atau lebih besar dari omzet.</p>
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #FDF1EE; border: 1px solid #F5C9BE; color: #C2412D">Saldo minus. Periksa saldo awal atau transaksi yang belum dicatat.</p>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

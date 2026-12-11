@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tera — Verifikasi dokumen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F5F1;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+input,select,textarea{color:#0B1F14;color-scheme:light}
+a{color:#15803D}a:hover{color:#0B1F14}
+h1,h2,h3{font-weight:600;letter-spacing:-0.01em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #15803D;outline-offset:2px}
+td,th{padding:11px 10px;text-align:left;white-space:nowrap}th{font-size:12px;font-weight:600;color:#55635B;background:#F5F8F5}tbody tr{border-top:1px solid #E2E8E3}.r{text-align:right}
+.pat{background-color:#F3F5F1;background-image:radial-gradient(38% 28% at 92% 4%,rgba(34,197,94,0.22),transparent 70%),radial-gradient(30% 22% at 4% 38%,rgba(34,197,94,0.18),transparent 70%),radial-gradient(34% 24% at 96% 72%,rgba(61,220,132,0.18),transparent 70%),radial-gradient(28% 20% at 18% 96%,rgba(34,197,94,0.16),transparent 70%),linear-gradient(115deg,transparent 30%,rgba(255,255,255,0.65) 42%,transparent 54%),radial-gradient(rgba(21,128,61,0.14) 1px,transparent 1.3px);background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,22px 22px}
+</style>
+</helmet>
+<div class="pat" style="font-family: Montserrat, system-ui, sans-serif; color: #0B1F14; min-height: 100vh">
+<header style="background: #0A2A1A; border-bottom: 0">
+<div style="max-width: 920px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<a href="Main.dc.html" style="text-decoration: none"><img src="/_blob/f49c426f5ef4f33a0174ff5c800fd142" alt="Tera" style="height: 30px; width: auto; display: block"></a>
+<p style="margin: 0; font-size: 13px; color: #B9CCC0">Halaman publik, tidak perlu masuk</p>
+</div>
+</header>
+<main style="max-width: 920px; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 28px">Verifikasi dokumen Tera</h1>
+
+<section style="position: relative; padding: 24px; border-radius: 16px; background: {{ statusBg }}; border: 1px solid {{ statusBd }}; box-shadow: {{ statusGlow }}; display: flex; gap: 16px; align-items: flex-start">
+<div style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; background: {{ iconBg }}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ isOk }}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+<sc-if value="{{ isBad }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path></svg></sc-if>
+<sc-if value="{{ isWarn }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 16.5v.5" stroke="#0B1F14" stroke-width="2.2" stroke-linecap="round"></path></svg></sc-if>
+</div>
+<div>
+<h2 style="margin: 0; font-size: 22px; color: {{ statusColor }}">{{ statusTitle }}</h2>
+<p style="margin: 6px 0 0; font-size: 15px; color: #2B3A31">{{ statusText }}</p>
+</div>
+</section>
+
+<sc-if value="{{ showProfile }}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px; display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 2 1 380px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 18px">Kedai &amp; Kriya Senja</h2><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; background: #E3F2E8; color: #15803D">Kuliner</span></div>
+<p style="margin: 6px 0 0; font-size: 14px; color: #55635B; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#55635B" stroke-width="2"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>Kab. Sleman, DI Yogyakarta · <a href="#">Lihat di OpenStreetMap ↗</a></p>
+<p style="margin: 12px 0 0; font-size: 14px; line-height: 1.6">Kedai kopi dan kerajinan kanvas lukis tangan di Yogyakarta.</p>
+<p style="margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #F5F8F5; border: 1px solid #E2E8E3; font-size: 12px; line-height: 1.5; color: #55635B">Profil ini diisi oleh pemilik usaha dan bukan bagian dari catatan yang disegel.</p>
+</div>
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #2B3A31">Kontak</p>
+<p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5F8F5; display: flex; justify-content: space-between; gap: 10px"><span style="color: #55635B">Telepon</span><span>081234567890</span></p>
+<p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5F8F5; display: flex; justify-content: space-between; gap: 10px"><span style="color: #55635B">Instagram</span><a href="#">@kedaisenja</a></p>
+<p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5F8F5; display: flex; justify-content: space-between; gap: 10px"><span style="color: #55635B">Situs web</span><a href="#">kedaisenja.id</a></p>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{ hasDoc }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section style="flex: 3 1 420px; min-width: 0; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<h2 style="margin: 0 0 4px; font-size: 18px">Detail dokumen</h2>
+<dl style="margin: 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">ID dokumen</dt><dd style="margin: 0; font-size: 14px; ">TERA-QMZ6W6B6</dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">Jenis laporan</dt><dd style="margin: 0; font-size: 14px; ">Bulanan</dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">Periode</dt><dd style="margin: 0; font-size: 14px; ">Februari 2026</dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">Waktu segel</dt><dd style="margin: 0; font-size: 14px; ">8/12/2026, 19.16.14 WIB</dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">dataHash (sidik jari data)</dt><dd style="margin: 0; font-size: 14px; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; max-width: 100%">386b5d6832072bc26ae373a90e308b99d23a5fd1aa164a96f49bfaf9c97e6d95</dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">fileHash (sidik jari PDF)</dt><dd style="margin: 0; font-size: 14px; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; max-width: 100%">162920ebec819b685c528425a3a866317ea65d30f262fdae1a6c4494044ccc65</dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">Transaksi blockchain</dt><dd style="margin: 0; font-size: 14px; "><a href="#">0xff1c290e…d1d798 ↗</a></dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">Alamat kontrak</dt><dd style="margin: 0; font-size: 14px; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; max-width: 100%">0xc29B65A9…2B92C</dd></div>
+</dl>
+</section>
+<section style="flex: 2 1 300px; min-width: 0; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; border-color: rgba(34,197,94,0.25); padding: 22px; background: radial-gradient(60% 60% at 100% 0%, rgba(34,197,94,0.12), transparent 70%), #FFFFFF">
+<h2 style="margin: 0 0 4px; font-size: 18px">Tercatat di blockchain</h2>
+<dl style="margin: 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">dataHash (sidik jari data)</dt><dd style="margin: 0; font-size: 14px; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; max-width: 100%"><span style="color: {{ dhColor }}">386b5d6832072bc26ae373a90e308b99d23a5fd1aa164a96f49bfaf9c97e6d95</span></dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">fileHash (sidik jari PDF)</dt><dd style="margin: 0; font-size: 14px; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; max-width: 100%">162920ebec819b685c528425a3a866317ea65d30f262fdae1a6c4494044ccc65</dd></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E2E8E3"><dt style="font-size: 13px; color: #55635B">Waktu segel</dt><dd style="margin: 0; font-size: 14px; ">8/12/2026, 19.16.12 WIB</dd></div>
+</dl>
+</section>
+</div>
+
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<h2 style="margin: 0; font-size: 18px">Cek file PDF</h2>
+<p style="margin: 6px 0 0; font-size: 14px; color: #55635B">Pilih file PDF laporan. File diperiksa di perangkatmu dan tidak diunggah ke server.</p>
+<sc-if value="{{ fileNone }}" hint-placeholder-val="{{ true }}">
+<label for="pdf" style="margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px; border-radius: 12px; border: 1.5px dashed #CBD5CE; text-align: center; cursor: pointer">
+<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="#15803D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-weight: 500">File PDF</span>
+<span style="font-size: 13px; color: #55635B">Klik untuk memilih file</span>
+</label>
+<input id="pdf" type="file" accept="application/pdf" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+<button type="button" onClick="{{ pickFile }}" style="margin-top: 10px; padding: 10px 16px; border-radius: 10px; border: 1px solid #D5DDD7; background: #F1F4F1; color: #0B1F14; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px">Pilih file PDF</button>
+</sc-if>
+<sc-if value="{{ fileDone }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 14px; padding: 14px; border-radius: 12px; background: {{ fBg }}; border: 1px solid {{ fBd }}">
+<p style="margin: 0; font-weight: 600; color: {{ fColor }}">{{ fTitle }}</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #2B3A31">laporan-februari-2026.pdf · {{ fText }}</p>
+<p style="margin: 8px 0 0; font-family: ui-monospace, monospace; font-size: 12px; color: #55635B; word-break: break-all">fileHash: {{ fHash }}</p>
+</div>
+<button type="button" onClick="{{ resetFile }}" style="margin-top: 8px; padding: 8px 0; border: 0; background: transparent; color: #15803D; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px">Periksa file lain</button>
+</sc-if>
+<p style="margin: 12px 0 0; font-size: 12px; color: #55635B">Hanya PDF digital asli dari Tera yang bisa cocok. Hasil cetak atau PDF yang disimpan ulang akan berbeda.</p>
+</section>
+</sc-if>
+
+<p style="margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: #55635B">Segel Tera membuktikan data dan dokumen tidak berubah sejak disegel. Segel tidak membuktikan bahwa data awal yang dicatat pemilik usaha benar atau lengkap.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["cocok","tidak_cocok","menunggu","tidak_terhubung","tidak_ditemukan","terlalu_banyak"],"default":"cocok"},"hasilFile":{"editor":"enum","options":["belum","cocok","tidak"],"default":"belum"},"tampilkanProfil":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+renderVals() {
+const status = this.props.status ?? 'cocok';
+const hasil = (this.state && this.state.file) || this.props.hasilFile || 'belum';
+const S = {
+cocok: ['Tersegel dan cocok dengan blockchain','Catatan dokumen ini sama persis dengan yang tercatat di blockchain.','ok'],
+tidak_cocok: ['Tersegel tetapi TIDAK cocok dengan blockchain','Catatan dokumen ini berbeda dengan yang tercatat di blockchain. Jangan mengandalkan dokumen ini sebelum dikonfirmasi ke pemiliknya.','bad'],
+menunggu: ['Belum selesai disegel','Segel sedang menunggu konfirmasi jaringan. Buka lagi halaman ini beberapa saat lagi.','warn'],
+tidak_terhubung: ['Belum bisa diperiksa','Blockchain atau server sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi.','warn'],
+tidak_ditemukan: ['Dokumen tidak ditemukan','Periksa kembali ID dokumen pada PDF atau QR.','warn'],
+terlalu_banyak: ['Terlalu banyak permintaan','Tunggu sebentar lalu muat ulang halaman ini.','warn']
+}[status];
+const k = S[2];
+const F = { cocok: ['PDF cocok','PDF asli dan tidak berubah sejak disegel.','#15803D','rgba(34,197,94,0.08)','rgba(34,197,94,0.25)','162920ebec819b685c528425a3a866317ea65d30f262fdae1a6c4494044ccc65'],
+tidak: ['PDF tidak cocok','PDF berbeda dari yang disegel.','#C2412D','#FDF1EE','#F5C9BE','9e04c1a7b2d35f86e0a4c3b17d92f5e6a1c08b4d73e2f9a65b1d0c84e7f3a296'] }[hasil] || [];
+return {
+showProfile: (this.props.tampilkanProfil ?? true) && (status === 'cocok' || status === 'tidak_cocok' || status === 'menunggu'),
+statusTitle: S[0], statusText: S[1],
+isOk: k === 'ok', isBad: k === 'bad', isWarn: k === 'warn', hasDoc: status === 'cocok' || status === 'tidak_cocok' || status === 'menunggu',
+statusColor: k === 'ok' ? '#15803D' : k === 'bad' ? '#C2412D' : '#0B1F14',
+iconBg: k === 'ok' ? '#15803D' : k === 'bad' ? '#C2412D' : '#D5DDD7',
+statusBg: k === 'ok' ? 'radial-gradient(60% 100% at 0% 0%, rgba(61,220,132,0.20), transparent 70%), #FFFFFF' : k === 'bad' ? '#FDF1EE' : '#F5F8F5',
+statusBd: k === 'ok' ? 'rgba(34,197,94,0.30)' : k === 'bad' ? '#F5C9BE' : '#D5DDD7',
+statusGlow: k === 'ok' ? '0 0 60px rgba(34,197,94,0.18)' : 'none',
+dhColor: status === 'tidak_cocok' ? '#C2412D' : 'inherit',
+fileNone: hasil === 'belum', fileDone: hasil !== 'belum',
+fTitle: F[0], fText: F[1], fColor: F[2], fBg: F[3], fBd: F[4], fHash: F[5],
+pickFile: () => this.setState({ file: 'cocok' }), resetFile: () => this.setState({ file: 'belum' })
+};
+}
+}
+</script>
+</body>
+</html>

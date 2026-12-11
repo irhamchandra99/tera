@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tera — Dasbor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F5F1;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+input,select,textarea{color:#0B1F14;color-scheme:light}
+a{color:#15803D}a:hover{color:#0B1F14}
+h1,h2,h3{font-weight:600;letter-spacing:-0.01em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #15803D;outline-offset:2px}
+td,th{padding:11px 10px;text-align:left;white-space:nowrap}th{font-size:12px;font-weight:600;color:#55635B;background:#F5F8F5}tbody tr{border-top:1px solid #E2E8E3}.r{text-align:right}
+.pat{background-color:#F3F5F1;background-image:radial-gradient(38% 28% at 92% 4%,rgba(34,197,94,0.22),transparent 70%),radial-gradient(30% 22% at 4% 38%,rgba(34,197,94,0.18),transparent 70%),radial-gradient(34% 24% at 96% 72%,rgba(61,220,132,0.18),transparent 70%),radial-gradient(28% 20% at 18% 96%,rgba(34,197,94,0.16),transparent 70%),linear-gradient(115deg,transparent 30%,rgba(255,255,255,0.65) 42%,transparent 54%),radial-gradient(rgba(21,128,61,0.14) 1px,transparent 1.3px);background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,22px 22px}
+</style>
+</helmet>
+<div class="pat" style="font-family: Montserrat, system-ui, sans-serif; color: #0B1F14; min-height: 100vh; display: flex; flex-wrap: wrap">
+<aside style="flex: 1 1 220px; max-width: 100%; background: #0A2A1A; border-right: 0; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<a href="Main.dc.html" style="padding: 0 8px; text-decoration: none"><img src="/_blob/f49c426f5ef4f33a0174ff5c800fd142" alt="Tera" style="height: 30px; width: auto; display: block"></a>
+<nav style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<a href="Dashboard.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; background: rgba(34,197,94,0.08); color: #3DDC84; font-weight: 600">Dasbor</a>
+<a href="Catat.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Transaksi</a>
+<a href="Laporan.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Laporan</a>
+<a href="Profil.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Profil usaha</a>
+</nav>
+<div style="margin-top: auto; padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06)">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #FFFFFF">Kedai &amp; Kriya Senja</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #B9CCC0; overflow: hidden; text-overflow: ellipsis">demo@example.com</p>
+<a href="Masuk.dc.html" style="margin-top: 10px; display: inline-block; font-size: 13px; color: #B9CCC0">Keluar</a>
+</div>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 48px; box-sizing: border-box">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 30px">Dasbor</h1>
+<p style="margin: 4px 0 0; color: #55635B">Kondisi usaha bulan yang dipilih.</p>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8E3; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 6px 18px rgba(16,40,28,0.06)">
+<button type="button" aria-label="Bulan sebelumnya" style="width: 40px; height: 40px; border-radius: 9px; border: 0; background: transparent; color: #0B1F14; font: inherit; font-size: 18px; cursor: pointer">‹</button>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 0 8px">Bulan <span style="font-weight: 600">Desember 2026</span></label>
+<button type="button" aria-label="Bulan berikutnya" style="width: 40px; height: 40px; border-radius: 9px; border: 0; background: transparent; color: #0B1F14; font: inherit; font-size: 18px; cursor: pointer">›</button>
+</div>
+</div>
+<section style="padding: 18px 20px; border-radius: 16px; background: #FDF1EE; border: 1px solid #F5C9BE; display: flex; gap: 14px; align-items: flex-start">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M12 3l10 18H2z" fill="none" stroke="#C2412D" stroke-width="1.5" stroke-linejoin="round"></path><path d="M12 10v4M12 17v.5" stroke="#C2412D" stroke-width="1.5" stroke-linecap="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 16px">Peringatan</h2>
+<p style="margin: 0; font-size: 14px">Kas tinggal cukup untuk sekitar <strong style="font-weight: 600">6 hari</strong> pengeluaran.</p>
+<p style="margin: 0; font-size: 14px">Pengeluaran 7 hari terakhir masih wajar.</p>
+<p style="margin: 4px 0 0; font-size: 12px; color: #55635B">Peringatan hanya informasi, bukan nasihat keuangan.</p>
+</div>
+</section>
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">Ringkasan bulan</h2>
+<span style="font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 9999px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); color: #55635B">Data contoh</span>
+</div>
+<div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+<sc-for list="{{ metrics }}" as="m" hint-placeholder-count="7">
+<div style="padding: 14px; border-radius: 12px; background: {{ m.bg }}; border: 1px solid {{ m.bd }}">
+<p style="margin: 0; font-size: 12px; color: #55635B">{{ m.label }}</p>
+<p style="margin: 6px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: {{ m.color }}">{{ m.value }}</p>
+</div>
+</sc-for>
+</div>
+<p style="margin: 14px 0 0; font-size: 13px; color: #55635B">Prive mengurangi saldo kas, tetapi tidak mengurangi laba bersih.</p>
+</section>
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 18px">Analisis biaya</h2>
+<p style="margin: 0; font-size: 12px; color: #55635B">Sampai hari ini</p>
+</div>
+<div style="margin-top: 16px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px">
+<sc-for list="{{ flow }}" as="f" hint-placeholder-count="6">
+<div style="flex: 1 1 140px; padding: 14px; border-radius: 12px; background: {{ f.bg }}; border: 1px solid {{ f.bd }}">
+<p style="margin: 0; font-size: 12px; color: #55635B">{{ f.op }} {{ f.label }}</p>
+<p style="margin: 6px 0 0; font-size: 18px; font-weight: 500; letter-spacing: -0.02em; color: {{ f.color }}">{{ f.value }}</p>
+</div>
+</sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; color: #55635B">Omzet − HPP = laba kotor. Laba kotor − biaya tetap − biaya lain = laba bersih.</p>
+<div style="margin-top: 16px; padding: 16px; border-radius: 12px; background: #F5F8F5; border: 1px dashed #CBD5CE; display: flex; gap: 14px; align-items: flex-start">
+<span style="flex-shrink: 0; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 9999px; background: #F1F4F1; border: 1px solid #D5DDD7; color: #55635B">Estimasi</span>
+<div>
+<p style="margin: 0; font-size: 15px; font-weight: 500">BEP (titik impas per bulan)</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #55635B">BEP tidak bisa dihitung karena HPP dan biaya lain sudah sama atau lebih besar dari omzet.</p>
+<p style="margin: 8px 0 0; font-size: 12px; color: #55635B">Hasil ini estimasi dan bergantung pada kategori pengeluaran yang dipilih pemilik usaha.</p>
+</div>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<h2 style="margin: 0; font-size: 18px">Komposisi pengeluaran per kategori</h2>
+<div style="margin-top: 16px; display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px">
+<div style="width: 29%; background: #22C55E"></div><div style="width: 32.3%; background: #15803D; opacity: 0.55"></div><div style="width: 38.7%; background: #CFD8D2"></div>
+</div>
+<div style="margin-top: 8px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px">
+<thead><tr><th>Kategori</th><th class="r">Nominal</th><th class="r">Persen</th></tr></thead>
+<tbody>
+<tr><td><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #22C55E; margin-right: 8px"></span>HPP</td><td class="r">Rp1.346.500</td><td class="r">29,0%</td></tr>
+<tr><td><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #15803D; opacity: 0.55; margin-right: 8px"></span>Biaya tetap</td><td class="r">Rp1.500.000</td><td class="r">32,3%</td></tr>
+<tr><td><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #CFD8D2; margin-right: 8px"></span>Biaya lain</td><td class="r">Rp1.800.000</td><td class="r">38,7%</td></tr>
+<tr style="font-weight: 600"><td>Total pengeluaran</td><td class="r">Rp4.646.500</td><td class="r">100,0%</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<h2 style="margin: 0; font-size: 18px">Saldo kas akhir tiap bulan</h2>
+<div style="margin-top: 20px; position: relative; height: 150px">
+<svg aria-hidden="true" viewBox="0 0 1200 150" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%"><polygon points="{{ saldoArea }}" fill="rgba(34,197,94,0.12)"></polygon><polyline points="{{ saldoLine }}" fill="none" stroke="#22C55E" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg>
+<sc-for list="{{ saldo }}" as="s" hint-placeholder-count="12">
+<div style="position: absolute; left: {{ s.x }}; top: {{ s.y }}; width: 7px; height: 7px; margin: -4px 0 0 -4px; border-radius: 50%; background: #FFFFFF; border: 2px solid #15803D"></div>
+</sc-for>
+</div>
+<div style="display: flex; margin-top: 8px">
+<sc-for list="{{ saldo }}" as="s" hint-placeholder-count="12">
+<p style="flex: 1; margin: 0; text-align: center; font-size: 11px; color: #55635B">{{ s.m }}</p>
+</sc-for>
+</div>
+<p style="margin: 12px 0 0; font-size: 12px; color: #55635B">Saldo kas awal usaha ditambah akumulasi pemasukan, dikurangi pengeluaran dan prive.</p>
+<details style="margin-top: 10px">
+<summary style="cursor: pointer; font-size: 14px; color: #15803D">Angka saldo per bulan</summary>
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px">
+<tbody>
+<sc-for list="{{ saldo }}" as="s" hint-placeholder-count="12">
+<tr><td>{{ s.full }}</td><td class="r">{{ s.v }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</details>
+</section>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<section style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<h2 style="margin: 0; font-size: 18px">Dibanding bulan sebelumnya</h2>
+<div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ cmp }}" as="c" hint-placeholder-count="3">
+<div style="padding: 12px 14px; border-radius: 12px; background: #F5F8F5; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div><p style="margin: 0; font-size: 13px; color: #55635B">{{ c.label }}</p><p style="margin: 2px 0 0; font-size: 16px; font-weight: 500">{{ c.value }} <span style="font-size: 12px; font-weight: 400; color: #55635B">sampai hari ini</span></p></div>
+<p style="margin: 0; font-size: 13px; text-align: right; color: {{ c.color }}">{{ c.pct }}<br><span style="color: #55635B">{{ c.diff }}</span></p>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<h2 style="margin: 0; font-size: 18px">Ringkasan per saluran</h2>
+<div style="margin-top: 8px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px">
+<thead><tr><th>Saluran</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th class="r">Prive</th><th class="r">Arus bersih</th></tr></thead>
+<tbody>
+<sc-for list="{{ sal }}" as="s" hint-placeholder-count="3">
+<tr><td>{{ s.n }}</td><td class="r">{{ s.i }}</td><td class="r">{{ s.o }}</td><td class="r">{{ s.p }}</td><td class="r" style="font-weight: 500; color: {{ s.c }}">{{ s.net }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center">
+<h2 style="margin: 0; font-size: 18px">12 bulan terakhir</h2>
+<div style="display: flex; gap: 16px; font-size: 12px; color: #55635B">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #22C55E"></span>Pemasukan</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #CFD8D2"></span>Pengeluaran</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid #FFFFFF; box-sizing: border-box"></span>Laba bersih</span>
+</div>
+</div>
+<div style="margin-top: 20px; position: relative; height: 240px">
+<div style="position: absolute; left: 0; right: 0; top: 198px; border-top: 1px dashed #CBD5CE"></div>
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 198px; display: flex">
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="12">
+<div style="flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 3px">
+<div style="width: 30%; max-width: 18px; height: {{ m.hi }}; border-radius: 4px 4px 0 0; background: #22C55E; box-shadow: {{ m.glow }}"></div>
+<div style="width: 30%; max-width: 18px; height: {{ m.ho }}; border-radius: 4px 4px 0 0; background: #CFD8D2"></div>
+</div>
+</sc-for>
+</div>
+<svg aria-hidden="true" viewBox="0 0 1200 240" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible"><polyline points="{{ line }}" fill="none" stroke="#0B1F14" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg>
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="12">
+<div style="position: absolute; left: {{ m.x }}; top: {{ m.y }}; width: 9px; height: 9px; margin: -5px 0 0 -5px; border-radius: 50%; background: #FFFFFF; border: 2px solid {{ m.dot }}"></div>
+</sc-for>
+</div>
+<div style="display: flex; margin-top: 8px">
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="12">
+<p style="flex: 1; margin: 0; text-align: center; font-size: 12px; color: #55635B">{{ m.m }}</p>
+</sc-for>
+</div>
+<details style="margin-top: 18px">
+<summary style="cursor: pointer; font-size: 14px; color: #15803D">Angka per bulan</summary>
+<div style="margin-top: 8px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px">
+<thead><tr><th>Bulan</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th class="r">Laba bersih</th></tr></thead>
+<tbody>
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="12">
+<tr><td>{{ m.full }}</td><td class="r">{{ m.ti }}</td><td class="r">{{ m.to }}</td><td class="r" style="color: {{ m.dot }}">{{ m.tl }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</details>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() {
+const metrics = [
+['Total pemasukan','Rp2.414.000','#0B1F14'],['Total pengeluaran','Rp4.646.500','#0B1F14'],['Prive','Rp0','#0B1F14'],
+['Laba bersih','−Rp2.232.500','#C2412D'],['Saldo kas awal bulan','Rp5.233.500','#0B1F14'],['Saldo kas sampai hari ini','Rp3.001.000','#15803D'],['Jumlah transaksi','53','#0B1F14']
+].map(([label,value,color]) => ({ label, value, color, bg: label === 'Saldo kas sampai hari ini' ? 'rgba(34,197,94,0.08)' : '#F5F8F5', bd: label === 'Saldo kas sampai hari ini' ? 'rgba(34,197,94,0.25)' : '#E2E8E3' }));
+const cmp = [
+{ label: 'Pemasukan', value: 'Rp2.414.000', pct: '−76,3%', diff: '−Rp7.782.000', color: '#C2412D' },
+{ label: 'Pengeluaran', value: 'Rp4.646.500', pct: '−21,7%', diff: '−Rp1.288.500', color: '#15803D' },
+{ label: 'Laba bersih', value: '−Rp2.232.500', pct: '−152,4%', diff: '−Rp6.493.500', color: '#C2412D' }
+];
+const sal = [
+{ n: 'Tunai', i: 'Rp1.106.000', o: 'Rp950.000', p: 'Rp0', net: 'Rp156.000', c: '#15803D' },
+{ n: 'QRIS', i: 'Rp1.188.000', o: 'Rp0', p: 'Rp0', net: 'Rp1.188.000', c: '#15803D' },
+{ n: 'Transfer', i: 'Rp120.000', o: 'Rp3.696.500', p: 'Rp0', net: '−Rp3.576.500', c: '#C2412D' }
+];
+const short = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const full = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const inc = [9588000,6927000,7765000,8700000,9969000,9174000,13567000,9598000,9030000,9970000,10196000,2414000];
+const out = [5586500,5604000,6002000,5248500,5592000,6015500,5584500,9672500,5532000,5647500,5935000,4646500];
+const rp = (v) => (v < 0 ? '−' : '') + 'Rp' + Math.abs(v).toLocaleString('id-ID');
+const px = 198 / 14000000;
+const months = inc.map((v, i) => {
+const l = v - out[i];
+return { m: short[i], full: full[i] + ' 2026', hi: Math.round(v * px) + 'px', ho: Math.round(out[i] * px) + 'px',
+glow: i === 11 ? '0 6px 16px rgba(22,163,74,0.35)' : 'none',
+x: ((i + 0.5) / 12 * 100).toFixed(2) + '%', y: Math.round(198 - l * px) + 'px',
+dot: l < 0 ? '#C2412D' : '#0B1F14', ti: rp(v), to: rp(out[i]), tl: rp(l) };
+});
+const line = inc.map((v, i) => ((i + 0.5) * 100) + ',' + Math.round(198 - (v - out[i]) * px)).join(' ');
+const flow = [
+['','Omzet','Rp2.414.000','#0B1F14'],['−','HPP','Rp1.346.500','#0B1F14'],['=','Laba kotor','Rp1.067.500','#15803D'],
+['−','Biaya tetap','Rp1.500.000','#0B1F14'],['−','Biaya lain','Rp1.800.000','#0B1F14'],['=','Laba bersih','−Rp2.232.500','#C2412D']
+].map(([op,label,value,color]) => ({ op, label, value, color, bg: op === '=' ? 'rgba(34,197,94,0.06)' : '#F5F8F5', bd: op === '=' ? 'rgba(34,197,94,0.20)' : '#E2E8E3' }));
+const sv = [3364000,3099000,3349500,5348000,8302000,9719500,11267000,9711500,11747500,6903000,5233500,3001000];
+const sy = (v) => Math.round(140 - v / 12500000 * 130);
+const saldo = sv.map((v, i) => ({ m: short[i], full: full[i] + ' 2026' + (i === 11 ? ' (sampai hari ini)' : ''), v: rp(v), x: ((i + 0.5) / 12 * 100).toFixed(2) + '%', y: sy(v) + 'px' }));
+const pts = sv.map((v, i) => ((i + 0.5) * 100) + ',' + sy(v));
+return { metrics, cmp, sal, months, line, flow, saldo, saldoLine: pts.join(' '), saldoArea: '50,150 ' + pts.join(' ') + ' 1150,150' };
+}
+}
+</script>
+</body>
+</html>

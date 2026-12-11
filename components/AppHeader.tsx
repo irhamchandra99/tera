@@ -18,7 +18,7 @@ export interface AppHeaderProps {
 
 type NavKey = NonNullable<AppHeaderProps["current"]>;
 
-/* Ikon garis buatan sendiri (stroke 1.8, ujung bulat), 20px. */
+/* Ikon garis buatan sendiri (stroke 1.8, ujung bulat), 20px. Hanya tampil di tab bar ponsel. */
 function Icon({ children }: { children: ReactNode }) {
   return (
     <svg
@@ -71,13 +71,6 @@ const ICONS: Record<NavKey, ReactNode> = {
   ),
 };
 
-const LOGOUT_ICON = (
-  <Icon>
-    <path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4" />
-    <path d="M10 8l-4 4 4 4M6 12h9" />
-  </Icon>
-);
-
 const ITEMS: Array<{ key: NavKey; href: string; label: string }> = [
   { key: "dashboard", href: "/dashboard", label: T.nav.dashboard },
   { key: "transactions", href: "/transactions", label: T.nav.transactions },
@@ -111,11 +104,11 @@ export function AppHeader({ businessName, email, current, onLogout }: AppHeaderP
           {businessName}
         </span>
         <span className="user-email">
-          {T.nav.signedInAs} {email ?? "-"}
+          <span className="sr-only">{T.nav.signedInAs} </span>
+          {email ?? "-"}
         </span>
-        <button type="button" onClick={onLogout} data-testid="logout-button">
-          {LOGOUT_ICON}
-          <span>{T.nav.logout}</span>
+        <button type="button" className="logout-link" onClick={onLogout} data-testid="logout-button">
+          {T.nav.logout}
         </button>
       </div>
     </header>

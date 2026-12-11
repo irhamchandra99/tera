@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tera — Daftar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F5F1;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+input,select,textarea{color:#0B1F14;color-scheme:light}
+a{color:#15803D}a:hover{color:#0B1F14}
+h1,h2,h3{font-weight:600;letter-spacing:-0.01em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #15803D;outline-offset:2px}
+td,th{padding:11px 10px;text-align:left;white-space:nowrap}th{font-size:12px;font-weight:600;color:#55635B;background:#F5F8F5}tbody tr{border-top:1px solid #E2E8E3}.r{text-align:right}
+.pat{background-color:#F3F5F1;background-image:radial-gradient(40% 35% at 85% -5%,rgba(34,197,94,0.14),transparent 70%),radial-gradient(35% 30% at 0% 100%,rgba(34,197,94,0.06),transparent 70%),linear-gradient(rgba(11,31,20,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(11,31,20,0.035) 1px,transparent 1px);background-size:100% 100%,100% 100%,32px 32px,32px 32px}
+.hero2{background:linear-gradient(180deg,#020C07 0%,#04160D 45%,#062A17 100%)}
+.cols{position:absolute;inset:0;display:flex;pointer-events:none}
+.col{flex:1;position:relative;border-right:1px solid rgba(255,255,255,0.05);box-shadow:inset 1px 0 0 rgba(255,255,255,0.06);animation:shimmer 7s ease-in-out infinite alternate}
+.col::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.08))}
+@keyframes shimmer{0%{filter:brightness(.75)}100%{filter:brightness(1.35)}}
+.sweep{position:absolute;top:0;bottom:0;left:-35%;width:35%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(180,255,210,0.10),transparent);animation:sweep 11s linear infinite}
+@keyframes sweep{to{transform:translateX(400%)}}
+.glow{position:absolute;left:15%;right:15%;bottom:-25%;height:75%;pointer-events:none;background:radial-gradient(50% 50% at 50% 100%,rgba(61,220,132,0.55),transparent 70%);filter:blur(30px);animation:napas 6s ease-in-out infinite alternate}
+@keyframes napas{from{opacity:.65;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.col,.sweep,.glow{animation:none}}
+.split{display:flex;min-height:100vh}
+.brand{flex:1 1 50%}
+@media (max-width:900px){.split{flex-direction:column}.brand{min-height:360px}.hide-sm{display:none!important}}
+</style>
+</helmet>
+<div class="split" style="font-family: Montserrat, system-ui, sans-serif; color: #0B1F14">
+<section class="hero2 brand" style="position: relative; overflow: hidden; color: #FFFFFF; padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column">
+<div aria-hidden="true" class="cols"><sc-for list="{{ cols }}" as="c" hint-placeholder-count="28"><div class="col" style="{{ c.style }}"></div></sc-for></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #020C07 0%, rgba(2,12,7,0.80) 22%, rgba(2,12,7,0.2) 60%, transparent 80%), linear-gradient(90deg, rgba(2,12,7,0.85) 0%, transparent 30%, transparent 75%, rgba(2,12,7,0.7) 100%)"></div>
+<div aria-hidden="true" class="sweep"></div>
+<div aria-hidden="true" class="glow"></div>
+<a href="Main.dc.html" style="position: relative; text-decoration: none; width: fit-content"><img src="/_blob/f49c426f5ef4f33a0174ff5c800fd142" alt="Tera" style="height: 32px; width: auto; display: block"></a>
+<div style="position: relative; margin-top: auto; max-width: 460px">
+<p style="margin: 0; display: inline-block; font-size: 12px; padding: 7px 14px; border-radius: 9999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); color: #E7F5EC">Pembukuan UMKM yang bisa dibuktikan</p>
+<h2 style="margin: 18px 0 0; font-size: 38px; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em">Catat hari ini, segel di akhir bulan.</h2>
+<p style="margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: #CFE6D8">Laporan keuanganmu bisa diperiksa sendiri oleh mitra, pemberi modal, dan bank lewat QR.</p>
+</div>
+<p class="hide-sm" style="position: relative; margin: 28px 0 0; font-size: 12px; color: #9FC4AF">Techcomfest 2027 · Mendukung SDG 8</p>
+</section>
+<section class="pat" style="flex: 1 1 50%; display: flex; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box; position: relative">
+<div aria-hidden="true" style="position: absolute; top: 12%; right: 10%; width: 280px; height: 280px; border-radius: 50%; background: rgba(34,197,94,0.14); filter: blur(70px); pointer-events: none"></div>
+<div style="position: relative; width: 100%; max-width: 420px">
+<form style="width: 100%; box-sizing: border-box; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; border-color: rgba(34,197,94,0.25); box-shadow: 0 0 80px rgba(34,197,94,0.15), inset 0 1px 0 #E2E8E3; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+<h1 style="margin: 0; font-size: 24px">Masuk ke Tera</h1>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="em" style="font-size: 13px; color: #55635B">Email</label><input id="em" type="email" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pw" style="font-size: 13px; color: #55635B">Kata sandi</label><input id="pw" type="password" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div>
+<sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #FDF1EE; border: 1px solid #F5C9BE; font-size: 13px; line-height: 1.5; color: #C2412D">Email atau kata sandi salah, atau akun belum bisa dipakai.</p></sc-if>
+<a href="Dashboard.dc.html" style="display: block; text-align: center; padding: 13px; border-radius: 10px; border-top: 1px solid #22C55E; background: #15803D; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgba(22,163,74,0.28)">Masuk</a>
+<p style="margin: 0; text-align: center; font-size: 14px; color: #55635B">Belum punya akun? <button type="button" onClick="{{ toSignup }}" style="border: 0; background: transparent; padding: 0; font: inherit; color: #15803D; font-weight: 600; text-decoration: underline; cursor: pointer">Daftar</button></p>
+</sc-if>
+<sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 24px">Daftar akun Tera</h1>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="em2" style="font-size: 13px; color: #55635B">Email</label><input id="em2" type="email" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pw2" style="font-size: 13px; color: #55635B">Kata sandi (minimal 8 karakter)</label><input id="pw2" type="password" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pw3" style="font-size: 13px; color: #55635B">Ulangi kata sandi</label><input id="pw3" type="password" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div>
+<sc-if value="{{ checkEmail }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 10px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); font-size: 13px; line-height: 1.55; color: #14532D">Jika email ini bisa didaftarkan, kami sudah mengirim tautan konfirmasi. Buka tautannya, lalu masuk. Bila tidak ada email masuk, mungkin email ini sudah terdaftar: coba masuk.</p></sc-if>
+<a href="Dashboard.dc.html" style="display: block; text-align: center; padding: 13px; border-radius: 10px; border-top: 1px solid #22C55E; background: #15803D; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgba(22,163,74,0.28)">Daftar</a>
+<p style="margin: 0; text-align: center; font-size: 14px; color: #55635B">Sudah punya akun? <button type="button" onClick="{{ toLogin }}" style="border: 0; background: transparent; padding: 0; font: inherit; color: #15803D; font-weight: 600; text-decoration: underline; cursor: pointer">Masuk</button></p>
+</sc-if>
+</form>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"keadaan":{"editor":"enum","options":["normal","cek_email"],"default":"normal"},"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+const n = 28, mid = (n - 1) / 2;
+const jit = [0.9,1.15,0.8,1.05,1.25,0.85,1.1,0.95,1.2,0.8,1.0,1.3,0.9,1.15,1.1,0.85,1.25,0.95,1.05,0.8,1.2,0.9,1.0,1.15,0.85,1.1,0.95,1.2];
+const cols = Array.from({ length: n }, (_, i) => {
+const t = 1 - Math.abs(i - mid) / mid;
+const a = (0.05 + 0.32 * Math.pow(t, 1.4)) * jit[i];
+const b = Math.min(0.75, a * 1.9);
+return { style: 'background: linear-gradient(180deg, rgba(34,197,94,0) 0%, rgba(34,197,94,' + a.toFixed(3) + ') 55%, rgba(61,220,132,' + b.toFixed(3) + ') 100%); animation-delay: -' + ((i * 0.73) % 7).toFixed(2) + 's' };
+});
+const k = this.props.keadaan ?? 'normal';
+const mode = (this.state && this.state.mode) || 'signup';
+return { cols, loginError: k === 'gagal_masuk', checkEmail: k === 'cek_email', isLogin: mode === 'login', isSignup: mode === 'signup', toSignup: () => this.setState({ mode: 'signup' }), toLogin: () => this.setState({ mode: 'login' }) };
+}
+}
+</script>
+</body>
+</html>

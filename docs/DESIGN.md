@@ -1,8 +1,6 @@
 # DESIGN.md — Tera (tema terang "Hijau Segel")
 
-Panduan tampilan untuk frontend Tera. Sumber visualnya adalah mockup **"Tera — Mockup Website"**
-(https://claude.ai/artifact/BXrmBjxNPz4wYwrtkxiRNj). Kalau dokumen ini dan mockup berbeda,
-**dokumen ini yang dipakai** untuk warna, ukuran, dan gerak; mockup dipakai untuk tata letak.
+Panduan tampilan untuk frontend Tera. **Acuan utama adalah file mockup di `docs/mockup/`** (salinan artboard "Tera — Mockup Website"; cara membacanya di `docs/mockup/README.md`). Untuk ukuran, warna, padding, radius, bobot huruf, dan susunan tiap halaman, **samakan persis dengan file mockup halaman itu**. Dokumen ini berisi token bersama, aturan gerak, dan aturan yang tidak terlihat di mockup (responsif, aksesibilitas). Kalau ada beda, mockup yang menang, kecuali soal gerak (bagian 8) dan aksesibilitas.
 
 Aturan teknis (file mana yang boleh disentuh, `data-testid`, props) ada di `docs/SERAH-TERIMA-FE.md`
 dan `CLAUDE.md`. Dokumen ini hanya mengatur tampilan.
@@ -86,7 +84,7 @@ Kontras: teks putih di atas `--primary` lolos AA. **Jangan** menaruh teks putih 
 | Judul section landing | 36px (ponsel 28px) | 700 | |
 | Judul halaman aplikasi | 30px (ponsel 24px) | 700 | |
 | Judul kartu | 16–18px | 600 | |
-| Angka besar (metrik) | 24–28px | 700 | warna `--text`, negatif `--danger` |
+| Angka di kotak metrik | 20px | **500** | letter-spacing -0.02em; warna `--text`, negatif `--danger`, saldo akhir `--primary`. Kotak: padding 14px, radius 12px, latar `--surface-muted`, garis `--border` |
 | Isi | 15px | 400 | line-height 1.6 |
 | Label form | 13px | 500 | `--text-label` |
 | Keterangan / bantuan | 12–13px | 400 | `--text-muted` |
@@ -130,8 +128,8 @@ hijau lembut di pojok + titik-titik halus. Dipasang di pembungkus konten, bukan 
 | `.field-error` | 12px `--danger`, input-nya diberi garis `--danger` |
 | `.badge` | pill 12px/600, padding 4px 10px; varian `-green`, `-warn`, `-danger`, `-muted` |
 | `.notice-*` | kotak radius 12px dengan ikon; info hijau muda, error `--danger-bg`, sukses `--success-bg` |
-| segmented (jenis transaksi) | wadah `#EEF2EE` radius 12px; pilihan aktif latar putih + bayangan kecil + teks `--primary` |
-| tabel | kepala 12px/600 `--text-muted`, baris 14px, garis `--border`, nominal rata kanan |
+| segmented (jenis transaksi) | wadah `#EEF2EE` + garis `--border`, padding 4px, radius 12px; tombol radius 9px, 14px, tinggi min 44px; **aktif: latar penuh** (Pemasukan `--primary`, Pengeluaran `--danger`, Prive `--warn`) dengan teks putih 600; tidak aktif: transparan, teks `--text-muted` |
+| tabel | label jenis berupa pil: Pemasukan hijau (`--success-bg`/`--primary`), Pengeluaran (`--danger-bg`/`--danger`), Prive (`--warn-bg`/`--warn`); kepala 12px/600 `--text-muted`, baris 14px, garis `--border`, nominal rata kanan |
 
 Fokus keyboard: `outline: 2px solid var(--primary); outline-offset: 3px` di latar terang,
 `var(--accent-bright)` di latar gelap. Jangan pernah `outline: none` tanpa pengganti.
@@ -141,8 +139,7 @@ berlatar `--accent-soft`. Jangan pakai pustaka ikon.
 
 ## 6. Tata letak aplikasi
 
-- **Desktop (≥ 900px):** sidebar kiri 240px `--side-bg` (logo, Dasbor, Transaksi, Laporan, Profil usaha, lalu
-  kotak nama usaha + email + tombol Keluar di bawah). Item nav: padding 11px 12px, radius 10px, teks
+- **Desktop (≥ 900px):** sidebar kiri 220px, padding 24px 16px, logo tinggi 30px, menu 15px **tanpa ikon** (ikon hanya di tab bar ponsel), kotak usaha di bawah: padding 14px, radius 12px, latar rgba(255,255,255,0.03), nama 13px/600 putih, email 12px, "Keluar" berupa tautan teks 13px `--side-text` (bukan tombol besar). Latar `--side-bg`. Item nav: padding 11px 12px, radius 10px, teks
   `--side-text`; aktif: latar `--side-active-bg`, teks `--side-active-text`, 600. Konten kanan berlatar `.pat`,
   padding 28px 32px, lebar isi maksimum 1120px.
 - **Ponsel (< 900px):** sidebar hilang. Di atas: bar tipis (logo + nama usaha + tombol Keluar). Di bawah:

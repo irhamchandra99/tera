@@ -19,15 +19,17 @@ export function MonthSummary({ summary }: MonthSummaryProps) {
   ];
   return (
     <section className="month-summary" data-testid="month-summary">
-      <h2>{T.summary.title}</h2>
-      {sample && (
-        <p className="sample-badge" data-testid="sample-badge">
-          {T.common.sampleData}
-        </p>
-      )}
+      <div className="section-head">
+        <h2>{T.summary.title}</h2>
+        {sample && (
+          <span className="sample-badge" data-testid="sample-badge">
+            {T.common.sampleData}
+          </span>
+        )}
+      </div>
       <dl>
         {items.map(([id, label, value]) => (
-          <div key={id}>
+          <div key={id} className={id === "summary-cash-close" ? "summary-highlight" : undefined}>
             <dt>{label}</dt>
             <dd data-testid={id} className={value < 0 ? "negative" : undefined}>
               {formatRupiah(value)}

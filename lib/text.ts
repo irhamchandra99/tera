@@ -187,6 +187,12 @@ export const T = {
     next: "Bulan berikutnya",
   },
 
+  // Judul halaman /transactions (artboard "Catat").
+  transactionsPage: {
+    title: "Transaksi",
+    subtitle: "Catat dan kelola transaksi usaha.",
+  },
+
   form: {
     titleNew: "Catat transaksi",
     titleEdit: "Ubah transaksi",
@@ -195,6 +201,12 @@ export const T = {
     channel: "Saluran",
     category: "Kategori pengeluaran",
     categoryPlaceholder: "Pilih kategori",
+    categoryHelp: "Kategori dipakai untuk menghitung laba kotor dan titik impas (BEP) di Dasbor.",
+    typeHints: {
+      in: "Uang masuk dari penjualan atau pesanan.",
+      out: "Biaya usaha. Pilih kategorinya di bawah.",
+      prive: "Uang usaha yang dipakai untuk keperluan pribadi. Mengurangi saldo kas, tidak mengurangi laba bersih.",
+    } as Record<string, string>,
     item: "Nama barang atau keterangan",
     quantity: "Jumlah (opsional)",
     amount: "Nominal (rupiah)",
@@ -234,6 +246,14 @@ export const T = {
   list: {
     title: "Daftar transaksi",
     empty: "Belum ada transaksi pada bulan ini.",
+    emptyHint: "Catat transaksi pertama lewat form di samping.",
+    scrollLabel: "Daftar transaksi, bisa digulir",
+    scrollHint: "Gulir di dalam daftar untuk melihat transaksi lainnya.",
+    editAria: "Ubah transaksi",
+    deleteAria: "Hapus transaksi",
+    // Nama hari untuk judul grup tanggal, urut seperti Date.getUTCDay() (0 = Minggu).
+    dayNames: ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as readonly string[],
+    quantityLabel: (n: number) => `${n} pcs`,
     date: "Tanggal",
     type: "Jenis",
     channel: "Saluran",

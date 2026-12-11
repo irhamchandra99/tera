@@ -34,14 +34,18 @@ export function TransactionForm(p: TransactionFormProps) {
         <FieldError message={p.errors.trx_date} field="date" />
       </label>
 
-      <fieldset>
+      <fieldset className="type-field">
         <legend>{T.form.type}</legend>
-        {(["in", "out", "prive"] as const).map((t) => (
-          <label key={t} className="inline">
-            <input type="radio" name="type" value={t} checked={v.type === t} onChange={() => p.onChange("type", t)} data-testid={`input-type-${t}`} />
-            {T.types[t]}
-          </label>
-        ))}
+        {/* Segmented control: tetap radio asli (bisa dipakai keyboard dan pembaca layar). */}
+        <div className="segmented">
+          {(["in", "out", "prive"] as const).map((t) => (
+            <label key={t} className={`segment segment-${t}`}>
+              <input type="radio" name="type" value={t} checked={v.type === t} onChange={() => p.onChange("type", t)} data-testid={`input-type-${t}`} />
+              <span>{T.types[t]}</span>
+            </label>
+          ))}
+        </div>
+        {T.form.typeHints[v.type] && <small className="hint">{T.form.typeHints[v.type]}</small>}
         <FieldError message={p.errors.type} field="type" />
       </fieldset>
 
@@ -56,6 +60,7 @@ export function TransactionForm(p: TransactionFormProps) {
               </option>
             ))}
           </select>
+          <small className="hint">{T.form.categoryHelp}</small>
           <FieldError message={p.errors.category} field="category" />
         </label>
       )}
@@ -78,17 +83,19 @@ export function TransactionForm(p: TransactionFormProps) {
         <FieldError message={p.errors.item} field="item" />
       </label>
 
-      <label>
-        {T.form.quantity}
-        <input type="text" inputMode="numeric" value={v.quantity} onChange={(e) => p.onChange("quantity", e.target.value)} data-testid="input-quantity" />
-        <FieldError message={p.errors.quantity} field="quantity" />
-      </label>
+      <div className="form-row">
+        <label className="field-quantity">
+          {T.form.quantity}
+          <input type="text" inputMode="numeric" value={v.quantity} onChange={(e) => p.onChange("quantity", e.target.value)} data-testid="input-quantity" />
+          <FieldError message={p.errors.quantity} field="quantity" />
+        </label>
 
-      <label>
-        {T.form.amount}
-        <input type="text" inputMode="numeric" value={v.amount} onChange={(e) => p.onChange("amount", e.target.value)} data-testid="input-amount" />
-        <FieldError message={p.errors.amount} field="amount" />
-      </label>
+        <label className="field-amount">
+          {T.form.amount}
+          <input type="text" inputMode="numeric" value={v.amount} onChange={(e) => p.onChange("amount", e.target.value)} data-testid="input-amount" />
+          <FieldError message={p.errors.amount} field="amount" />
+        </label>
+      </div>
 
       <label>
         {T.form.note}
@@ -97,14 +104,14 @@ export function TransactionForm(p: TransactionFormProps) {
       </label>
 
       <div className="form-actions">
-        <button type="submit" disabled={p.saving} data-testid="transaction-submit">
-          {p.saving ? T.form.saving : p.mode === "edit" ? T.form.submitEdit : T.form.submitNew}
-        </button>
         {p.mode === "edit" && (
           <button type="button" onClick={p.onCancel} data-testid="transaction-cancel">
             {T.form.cancelEdit}
           </button>
         )}
+        <button type="submit" disabled={p.saving} data-testid="transaction-submit">
+          {p.saving ? T.form.saving : p.mode === "edit" ? T.form.submitEdit : T.form.submitNew}
+        </button>
       </div>
     </form>
   );

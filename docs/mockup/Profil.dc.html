@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tera — Profil usaha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F5F1;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+input,select,textarea{color:#0B1F14;color-scheme:light}
+a{color:#15803D}a:hover{color:#0B1F14}
+h1,h2,h3{font-weight:600;letter-spacing:-0.01em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #15803D;outline-offset:2px}
+td,th{padding:11px 10px;text-align:left;white-space:nowrap}th{font-size:12px;font-weight:600;color:#55635B;background:#F5F8F5}tbody tr{border-top:1px solid #E2E8E3}.r{text-align:right}
+.pat{background-color:#F3F5F1;background-image:radial-gradient(38% 28% at 92% 4%,rgba(34,197,94,0.22),transparent 70%),radial-gradient(30% 22% at 4% 38%,rgba(34,197,94,0.18),transparent 70%),radial-gradient(34% 24% at 96% 72%,rgba(61,220,132,0.18),transparent 70%),radial-gradient(28% 20% at 18% 96%,rgba(34,197,94,0.16),transparent 70%),linear-gradient(115deg,transparent 30%,rgba(255,255,255,0.65) 42%,transparent 54%),radial-gradient(rgba(21,128,61,0.14) 1px,transparent 1.3px);background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,22px 22px}
+</style>
+</helmet>
+<div class="pat" style="font-family: Montserrat, system-ui, sans-serif; color: #0B1F14; min-height: 100vh; display: flex; flex-wrap: wrap">
+<aside style="flex: 1 1 220px; max-width: 100%; background: #0A2A1A; border-right: 0; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<a href="Main.dc.html" style="padding: 0 8px; text-decoration: none"><img src="/_blob/f49c426f5ef4f33a0174ff5c800fd142" alt="Tera" style="height: 30px; width: auto; display: block"></a>
+<nav style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<a href="Dashboard.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Dasbor</a>
+<a href="Catat.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Transaksi</a>
+<a href="Laporan.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; color: #B9CCC0">Laporan</a>
+<a href="Profil.dc.html" style="padding: 11px 12px; border-radius: 10px; text-decoration: none; background: rgba(34,197,94,0.08); color: #3DDC84; font-weight: 600">Profil usaha</a>
+</nav>
+<div style="margin-top: auto; padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06)">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #FFFFFF">Kedai &amp; Kriya Senja</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #B9CCC0; overflow: hidden; text-overflow: ellipsis">demo@example.com</p>
+<a href="Masuk.dc.html" style="margin-top: 10px; display: inline-block; font-size: 13px; color: #B9CCC0">Keluar</a>
+</div>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 48px; box-sizing: border-box">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 1 1 100%">
+<h1 style="margin: 0; font-size: 30px">Profil usaha</h1>
+<p style="margin: 4px 0 0; color: #55635B; max-width: 720px">Data ini tidak ikut di-hash. Jenis, alamat, kota, dan kontak dicetak di PDF laporan bulanan yang disegel berikutnya.</p>
+</div>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 24px">
+<div style="display: flex; align-items: center; gap: 12px"><div style="width: 38px; height: 38px; border-radius: 11px; background: #EAF5EE; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15803D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg></div><div><h2 style="margin: 0; font-size: 17px">Data usaha</h2></div></div>
+<div style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px; grid-column: 1 / -1"><label for="nm" style="font-size: 13px; font-weight: 500; color: #2B3A31">Nama usaha</label><input id="nm" type="text" value="{{ nama }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="jn" style="font-size: 13px; font-weight: 500; color: #2B3A31">Jenis usaha</label><select id="jn" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"><option>{{ jenisLabel }}</option><option>Kuliner</option><option>Kriya</option><option>Fesyen</option><option>Jasa</option><option>Perdagangan</option><option>Lainnya</option></select></div><div style="display: flex; flex-direction: column; gap: 6px; "><label for="th" style="font-size: 13px; font-weight: 500; color: #2B3A31">Tahun berdiri</label><input id="th" type="text" value="{{ tahun }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div><div style="display: flex; flex-direction: column; gap: 6px; grid-column: 1 / -1"><label for="ds" style="font-size: 13px; font-weight: 500; color: #2B3A31">Deskripsi singkat</label><textarea id="ds" rows="3" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box; resize: vertical">{{ deskripsi }}</textarea><p style="margin: 0; font-size: 12px; line-height: 1.5; color: #55635B; text-align: right">{{ descCount }}/500 karakter</p></div><div style="display: flex; flex-direction: column; gap: 6px; "><label for="kr" style="font-size: 13px; font-weight: 500; color: #2B3A31">Jumlah karyawan</label><input id="kr" type="text" value="{{ karyawan }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div><div style="display: flex; flex-direction: column; gap: 6px; "><label for="nib" style="font-size: 13px; font-weight: 500; color: #2B3A31">NIB (Nomor Induk Berusaha, opsional)</label><input id="nib" type="text" value="{{ nib }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"><p style="margin: 0; font-size: 12px; line-height: 1.5; color: #55635B">13 digit dari OSS. Tidak dicetak di PDF dan tidak pernah tampil di halaman publik.</p></div></div>
+</section>
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 24px">
+<div style="display: flex; align-items: center; gap: 12px"><div style="width: 38px; height: 38px; border-radius: 11px; background: #EAF5EE; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15803D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></div><div><h2 style="margin: 0; font-size: 17px">Lokasi</h2><p style="margin: 2px 0 0; font-size: 13px; color: #55635B">Alamat dicetak di PDF. Titik lokasi hanya untukmu.</p></div></div>
+<div style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px; grid-column: 1 / -1"><label for="al" style="font-size: 13px; font-weight: 500; color: #2B3A31">Alamat lengkap</label><input id="al" type="text" value="{{ alamat }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"><p style="margin: 0; font-size: 12px; line-height: 1.5; color: #55635B">Dicetak di PDF. Tidak pernah tampil di halaman publik.</p></div><div style="display: flex; flex-direction: column; gap: 6px; "><label for="kt" style="font-size: 13px; font-weight: 500; color: #2B3A31">Kota/kabupaten</label><input id="kt" type="text" value="{{ kota }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div><div style="display: flex; flex-direction: column; gap: 6px; "><label for="pv" style="font-size: 13px; font-weight: 500; color: #2B3A31">Provinsi</label><input id="pv" type="text" value="{{ provinsi }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div><div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 13px; font-weight: 500; color: #2B3A31">Titik lokasi</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #55635B">Klik peta untuk memasang penanda. Koordinat tidak dicetak di PDF dan tidak tampil di halaman publik.</p>
+<div role="img" aria-label="Peta lokasi usaha" style="position: relative; height: 220px; border-radius: 14px; overflow: hidden; border: 1px solid #D5DDD7; background-color: #EEF3EC; background-image: linear-gradient(28deg, transparent 47%, #FFFFFF 47%, #FFFFFF 53%, transparent 53%), linear-gradient(-62deg, transparent 48%, #FFFFFF 48%, #FFFFFF 51.5%, transparent 51.5%), linear-gradient(90deg, transparent 66%, #F7E9C6 66%, #F7E9C6 68%, transparent 68%), radial-gradient(30% 40% at 18% 78%, #D7EBD9 0 98%, transparent 100%), linear-gradient(rgba(0,0,0,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.035) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px, 26px 26px">
+<sc-if value="{{ hasPin }}" hint-placeholder-val="{{ false }}"><svg width="34" height="44" viewBox="0 0 24 32" aria-hidden="true" style="position: absolute; left: 52%; top: 32%; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25))"><path d="M12 31s10-11.5 10-19A10 10 0 002 12c0 7.5 10 19 10 19z" fill="#15803D"></path><circle cx="12" cy="12" r="4" fill="#FFFFFF"></circle></svg></sc-if>
+<div style="position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; border: 1px solid #D5DDD7; background: #FFFFFF"><button type="button" aria-label="Perbesar" style="width: 32px; height: 32px; border: 0; background: #FFFFFF; font: inherit; font-size: 18px; color: #0B1F14; cursor: pointer">+</button><button type="button" aria-label="Perkecil" style="width: 32px; height: 32px; border: 0; border-top: 1px solid #E2E8E3; background: #FFFFFF; font: inherit; font-size: 18px; color: #0B1F14; cursor: pointer">−</button></div>
+<p style="position: absolute; right: 6px; bottom: 4px; margin: 0; font-size: 10px; color: #55635B; background: rgba(255,255,255,0.8); padding: 1px 5px; border-radius: 4px">© OpenStreetMap</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px"><p style="margin: 0; font-size: 12px; line-height: 1.5; color: #55635B">{{ pinText }}</p><button type="button" onClick="{{ pin }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #F1F4F1; font: inherit; font-size: 13px; color: #0B1F14; cursor: pointer; min-height: 40px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Gunakan lokasi saya</button></div>
+</div></div>
+</section>
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 24px">
+<div style="display: flex; align-items: center; gap: 12px"><div style="width: 38px; height: 38px; border-radius: 11px; background: #EAF5EE; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15803D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 7l8 6 8-6"/></svg></div><div><h2 style="margin: 0; font-size: 17px">Kontak</h2></div></div>
+<div style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px; "><label for="tl" style="font-size: 13px; font-weight: 500; color: #2B3A31">Nomor telepon/WhatsApp</label><input id="tl" type="tel" value="{{ telp }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"><p style="margin: 0; font-size: 12px; line-height: 1.5; color: #55635B">Contoh 081234567890 atau +6281234567890.</p></div><div style="display: flex; flex-direction: column; gap: 6px; "><label for="em" style="font-size: 13px; font-weight: 500; color: #2B3A31">Email usaha</label><input id="em" type="email" value="{{ email }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"></div><div style="display: flex; flex-direction: column; gap: 6px; "><label for="ig" style="font-size: 13px; font-weight: 500; color: #2B3A31">Instagram</label><div style="position: relative"><span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #55635B">@</span><input id="ig" type="text" value="{{ ig }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box; padding-left: 34px"></div><p style="margin: 0; font-size: 12px; line-height: 1.5; color: #55635B">Nama akun tanpa @, misalnya kedaisenja.</p></div><div style="display: flex; flex-direction: column; gap: 6px; "><label for="ws" style="font-size: 13px; font-weight: 500; color: #2B3A31">Situs web</label><input id="ws" type="url" value="{{ web }}" style="padding: 12px 14px; border-radius: 10px; border: 1px solid #D5DDD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #0B1F14; width: 100%; box-sizing: border-box"><p style="margin: 0; font-size: 12px; line-height: 1.5; color: #55635B">Harus diawali https://</p></div></div>
+</section>
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 24px; display: flex; gap: 18px; align-items: flex-start; border-color: {{ pubBd }}">
+<button type="button" role="switch" aria-checked="{{ pubAria }}" aria-label="Tampilkan profil di halaman verifikasi publik" onClick="{{ togglePub }}" style="flex-shrink: 0; width: 52px; height: 30px; border-radius: 9999px; border: 0; padding: 3px; background: {{ swBg }}; cursor: pointer; display: flex; justify-content: {{ swJust }}"><span style="width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+<div><h2 style="margin: 0; font-size: 17px">Tampilkan profil di halaman verifikasi publik</h2>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: #55635B">Jika aktif, siapa pun yang membuka tautan verifikasi laporanmu melihat nama usaha, jenis, kota dan provinsi, deskripsi, serta kontak yang diisi; alamat lengkap, titik lokasi, dan NIB tidak pernah ditampilkan.</p>
+<a href="Verifikasi.dc.html" style="margin-top: 10px; display: inline-block; font-size: 14px; font-weight: 600">Lihat contoh halaman verifikasi →</a></div>
+</section>
+<sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); font-size: 14px; color: #15803D">Profil tersimpan.</p></sc-if>
+</div>
+<aside style="flex: 1 1 280px; min-width: 0; position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px">Kelengkapan profil</h2><p style="margin: 0; font-size: 26px; font-weight: 700; color: #15803D">{{ pct }}%</p></div>
+<div role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Kelengkapan profil" style="margin-top: 12px; height: 10px; border-radius: 9999px; background: #E2E8E3; overflow: hidden"><div style="height: 100%; width: {{ pctW }}; border-radius: 9999px; background: linear-gradient(90deg, #22C55E, #15803D)"></div></div>
+<sc-if value="{{ incomplete }}" hint-placeholder-val="{{ true }}"><p style="margin: 14px 0 0; font-size: 13px; font-weight: 600; color: #2B3A31">Belum diisi:</p>
+<div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ missing }}" as="m" hint-placeholder-count="6"><span style="font-size: 12px; padding: 4px 10px; border-radius: 9999px; background: #F1F4F1; border: 1px solid #E2E8E3; color: #2B3A31">{{ m.t }}</span></sc-for></div></sc-if>
+<sc-if value="{{ complete }}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 0; font-size: 13px; color: #15803D">Profil sudah lengkap.</p></sc-if>
+</section>
+<section style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,40,28,0.04), 0 10px 30px rgba(16,40,28,0.06); border-radius: 18px; border: 1px solid #E2E8E3; padding: 22px">
+<h2 style="margin: 0; font-size: 16px">Dipakai di mana?</h2>
+<div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.5">
+<p style="margin: 0; display: flex; gap: 10px"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; background: #EAF5EE; color: #15803D; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 12px">P</span><span><strong>PDF laporan</strong>: jenis, alamat, kota, dan kontak.</span></p>
+<p style="margin: 0; display: flex; gap: 10px"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; background: #EAF5EE; color: #15803D; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 12px">V</span><span><strong>Halaman verifikasi</strong>: hanya jika diaktifkan, tanpa alamat lengkap, titik lokasi, dan NIB.</span></p>
+<p style="margin: 0; display: flex; gap: 10px"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; background: #F1F4F1; color: #55635B; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 12px">#</span><span>Tidak ikut di-hash, jadi mengubah profil tidak memengaruhi laporan yang sudah disegel.</span></p>
+</div>
+</section>
+<button type="button" onClick="{{ save }}" style="padding: 14px; border-radius: 12px; border: 0; border-top: 1px solid #22C55E; background: #15803D; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; min-height: 50px; box-shadow: 0 8px 24px rgba(22,163,74,0.28)">Simpan profil</button>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"keadaan":{"editor":"enum","options":["sebagian","kosong","lengkap"],"default":"sebagian"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const K = this.props.keadaan ?? 'sebagian';
+const full = K === 'lengkap', some = K === 'sebagian';
+const v = (x, s, f) => full ? f : (some ? s : x);
+const deskripsi = v('', 'Kedai kopi dan kerajinan kanvas lukis tangan di Yogyakarta.', 'Kedai kopi dan kerajinan kanvas lukis tangan di Yogyakarta.');
+const fields = [['jenis usaha', v(0,1,1)], ['deskripsi', v(0,1,1)], ['tahun berdiri', v(0,1,1)], ['jumlah karyawan', v(0,0,1)], ['alamat', v(0,1,1)], ['kota', v(0,1,1)], ['provinsi', v(0,1,1)], ['titik lokasi', (st.pin || full) ? 1 : 0], ['telepon', v(0,1,1)], ['email', v(0,0,1)], ['Instagram', v(0,1,1)], ['situs web', v(0,0,1)]];
+const filled = 1 + fields.filter(f => f[1]).length;
+const pct = Math.round(filled / 13 * 100);
+const missing = fields.filter(f => !f[1]).map(f => ({ t: f[0] }));
+const pub = st.pub ?? (K !== 'kosong');
+return {
+nama: 'Kedai & Kriya Senja (data contoh)', jenisLabel: v('Pilih jenis usaha', 'Kuliner', 'Kuliner'), tahun: v('', '2021', '2021'), karyawan: v('', '', '4'), nib: v('', '', '9120001234567'),
+deskripsi, descCount: deskripsi.length,
+alamat: v('', 'Jl. Kaliurang Km 5 No. 12', 'Jl. Kaliurang Km 5 No. 12'), kota: v('', 'Kab. Sleman', 'Kab. Sleman'), provinsi: v('', 'DI Yogyakarta', 'DI Yogyakarta'),
+telp: v('', '081234567890', '081234567890'), email: v('', '', 'halo@kedaisenja.id'), ig: v('', 'kedaisenja', 'kedaisenja'), web: v('', '', 'https://kedaisenja.id'),
+hasPin: !!st.pin || full, pinText: (st.pin || full) ? 'Titik lokasi terpasang.' : 'Belum ada titik lokasi.',
+pin: () => this.setState({ pin: true }),
+pct, pctW: pct + '%', missing, incomplete: missing.length > 0, complete: missing.length === 0,
+pubAria: pub ? 'true' : 'false', swBg: pub ? '#15803D' : '#CBD5CE', swJust: pub ? 'flex-end' : 'flex-start', pubBd: pub ? 'rgba(34,197,94,0.35)' : '#E2E8E3',
+togglePub: () => this.setState({ pub: !pub }),
+saved: !!st.saved, save: () => this.setState({ saved: true })
+};
+}
+}
+</script>
+</body>
+</html>

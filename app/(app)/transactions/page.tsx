@@ -19,36 +19,50 @@ export default function TransactionsPage() {
   const editor = useTransactionEditor(business.id, month.reload);
 
   return (
-    <>
-      <TransactionForm
-        mode={editor.editingId ? "edit" : "new"}
-        values={editor.values}
-        errors={editor.errors}
-        saving={editor.saving}
-        maxDate={todayJakarta()}
-        onChange={editor.change}
-        onSubmit={editor.submit}
-        onCancel={editor.cancelEdit}
-      />
-      {editor.feedback && <Notice kind={editor.feedback.kind} message={editor.feedback.message} testId="transaction-feedback" />}
+    <div className="trx-page">
+      <div className="page-head">
+        <div>
+          <h1>{T.transactionsPage.title}</h1>
+          <p className="page-subtitle">{T.transactionsPage.subtitle}</p>
+        </div>
+        <MonthPicker
+          period={period}
+          label={monthLabel(period)}
+          onChange={setPeriod}
+          onPrevious={() => setPeriod((p) => shiftPeriod(p, -1))}
+          onNext={() => setPeriod((p) => shiftPeriod(p, 1))}
+        />
+      </div>
 
-      <MonthPicker
-        period={period}
-        label={monthLabel(period)}
-        onChange={setPeriod}
-        onPrevious={() => setPeriod((p) => shiftPeriod(p, -1))}
-        onNext={() => setPeriod((p) => shiftPeriod(p, 1))}
-      />
+      <div className="trx-layout">
+        <div className="trx-form-col">
+          <TransactionForm
+            mode={editor.editingId ? "edit" : "new"}
+            values={editor.values}
+            errors={editor.errors}
+            saving={editor.saving}
+            maxDate={todayJakarta()}
+            onChange={editor.change}
+            onSubmit={editor.submit}
+            onCancel={editor.cancelEdit}
+          />
+          {editor.feedback && <Notice kind={editor.feedback.kind} message={editor.feedback.message} testId="transaction-feedback" />}
+        </div>
 
-      {month.error && <Notice kind="error" message={month.error} testId="month-error" />}
-      {month.loading ? (
-        <p data-testid="month-loading">{T.common.loading}</p>
-      ) : (
-        <>
-          {month.summary && <MonthSummary summary={month.summary} />}
-          <TransactionTable rows={month.transactions} lock={month.lock} onEdit={editor.startEdit} onDelete={editor.remove} />
-        </>
-      )}
-    </>
+        <div className="trx-main-col">
+          {month.error && <Notice kind="error" message={month.error} testId="month-error" />}
+          {month.loading ? (
+            <p className="loading-card" data-testid="month-loading">
+              {T.common.loading}
+            </p>
+          ) : (
+            <>
+              {month.summary && <MonthSummary summary={month.summary} />}
+              <TransactionTable rows={month.transactions} lock={month.lock} onEdit={editor.startEdit} onDelete={editor.remove} />
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
