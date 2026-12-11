@@ -1,6 +1,7 @@
 /**
  * Integration tests against the project database (npm run test:db).
- * Covers SPEC 4.1, 4.2, BR-01, BR-04, BR-12, CLAUDE.md rules 5 and 9, and vector V10 (SPEC 11.1).
+ * Covers SPEC 4.1, 4.2, BR-01, BR-04, BR-12, CLAUDE.md rules 5 and 9, vector V10 (SPEC 11.1), and
+ * the business profile of migration 0010 (TASKS langkah B3).
  * Each run creates two throwaway users and deletes them at the end; deleting a user
  * cascades to its business and every child row, including audit_logs.
  */
@@ -12,8 +13,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { canonicalTransactionJson, sha256Hex, type TransactionInput } from "@/lib/hash";
 import { V1_TX } from "@/lib/hash/vectors";
 import expected from "@/lib/hash/vectors.json";
+import { loadProfile, saveProfile } from "@/lib/client/data";
+import { EMPTY_PROFILE, validateProfile, type ProfileData } from "@/lib/client/profile-form";
+import { PgSealStore } from "@/lib/seal/store-pg";
 import type { Database, TransactionRow } from "./database.types";
-import { sslFor } from "./pg";
+import { closePool, sslFor } from "./pg";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -585,6 +589,152 @@ describe.skipIf(!ready)("database integration (SPEC 4)", () => {
         .from("transactions")
         .insert(newTransaction(a.businessId, "2026-10-12", { type: "out", category: "hpp" }));
       expect(ok.error?.message).toMatch(/TERA_PERIOD_SEALED/);
+    });
+  });
+
+  describe("(j) business profile (migration 0010, TASKS langkah B3)", () => {
+    const valid = (): ProfileData => {
+      const r = validateProfile(
+        {
+          ...EMPTY_PROFILE,
+          name: "Usaha uji a",
+          businessType: "kriya",
+          description: "Anyaman bambu.\nPesanan khusus.",
+          foundedYear: "2019",
+          employeeCount: "3",
+          nib: "0000000000123",
+          address: "Jl. Uji No. 1",
+          city: "Bantul",
+          province: "DI Yogyakarta",
+          latitude: "-7.888123",
+          longitude: "110.333456",
+          phone: "+620000000000",
+          publicEmail: "uji@example.com",
+          instagram: "usaha.uji",
+          website: "https://example.com/uji",
+          publicProfile: true,
+        },
+        new Date().getFullYear(),
+      );
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      return r.data;
+    };
+
+    it("a new business starts private with an empty profile", async () => {
+      const res = await loadProfile(b.client, b.businessId);
+      expect(res).toMatchObject({ ok: true, data: { public_profile: false, nib: null, latitude: null, city: null } });
+    });
+
+    it("the owner saves and reads back the profile (same code as the page)", async () => {
+      const saved = await saveProfile(a.client, a.businessId, valid());
+      expect(saved).toEqual({ ok: true, data: null });
+      const back = await loadProfile(a.client, a.businessId);
+      expect(back).toEqual({ ok: true, data: valid() });
+    });
+
+    it("the seal flow reads the profile for the PDF without NIB or coordinates", async () => {
+      try {
+        const business = await new PgSealStore().findBusinessByOwner(a.id);
+        expect(business?.profile).toEqual({
+          businessType: "kriya",
+          address: "Jl. Uji No. 1",
+          city: "Bantul",
+          province: "DI Yogyakarta",
+          phone: "+620000000000",
+          publicEmail: "uji@example.com",
+          instagram: "usaha.uji",
+          website: "https://example.com/uji",
+        });
+        const text = JSON.stringify(business);
+        for (const s of ["0000000000123", "-7.888", "110.333", "Anyaman"]) expect(text).not.toContain(s);
+        // A business with an empty profile has none (no profile block in the PDF).
+        expect((await new PgSealStore().findBusinessByOwner(b.id))?.profile).toBeUndefined();
+      } finally {
+        await closePool();
+      }
+    });
+
+    it("another user can neither read nor change it (RLS)", async () => {
+      expect((await loadProfile(b.client, a.businessId)).ok).toBe(false);
+      const res = await saveProfile(b.client, a.businessId, { ...valid(), name: "Diambil alih", public_profile: false });
+      expect(res.ok).toBe(false);
+      const raw = await b.client.from("businesses").update({ city: "Palsu" }).eq("id", a.businessId).select("id");
+      expect(raw.data ?? []).toEqual([]);
+      const still = await admin.from("businesses").select("name, city, public_profile").eq("id", a.businessId).single();
+      expect(still.data).toEqual({ name: "Usaha uji a", city: "Bantul", public_profile: true });
+    });
+
+    it("the owner cannot hand the business to another user (WITH CHECK owner_id)", async () => {
+      const res = await a.client.from("businesses").update({ owner_id: b.id }).eq("id", a.businessId).select("id");
+      expect(res.error?.message ?? "").toMatch(/row-level security/i);
+    });
+
+    it("anonymous visitors read no profile", async () => {
+      const anon = createClient<Database>(URL_, ANON, noSession);
+      const res = await anon.from("businesses").select("name, nib, latitude").eq("id", a.businessId);
+      expect(res.data ?? []).toEqual([]);
+    });
+
+    it("businesses keeps owner-only policies for select, insert, and update, and none for delete", async () => {
+      const rows = await withDb(async (db) =>
+        (
+          await db.query<{ policyname: string; cmd: string; qual: string | null; with_check: string | null }>(
+            `select policyname, cmd, qual, with_check from pg_policies
+              where schemaname = 'public' and tablename = 'businesses' order by policyname`,
+          )
+        ).rows,
+      );
+      expect(rows.map((r) => [r.policyname, r.cmd])).toEqual([
+        ["businesses_insert", "INSERT"],
+        ["businesses_select", "SELECT"],
+        ["businesses_update", "UPDATE"],
+      ]);
+      const update = rows.find((r) => r.cmd === "UPDATE");
+      expect(update?.qual).toMatch(/owner_id = \(?\s*select auth\.uid\(\)/i);
+      expect(update?.with_check).toMatch(/owner_id = \(?\s*select auth\.uid\(\)/i);
+    });
+
+    it("the database rejects every invalid value, also from the service role", async () => {
+      const nextYear = new Date().getFullYear() + 2;
+      const bad: Partial<Record<keyof ProfileData, unknown>>[] = [
+        { business_type: "makanan" },
+        { description: "a".repeat(501) },
+        { description: "" },
+        { founded_year: 1899 },
+        { founded_year: nextYear },
+        { address: "a".repeat(301) },
+        { city: "a".repeat(101) },
+        { province: "a".repeat(101) },
+        { latitude: 91, longitude: 0 },
+        { latitude: 0, longitude: 181 },
+        { latitude: -7.8, longitude: null },
+        { latitude: null, longitude: 110.3 },
+        { phone: "0812abc456" },
+        { phone: "1234567" },
+        { phone: "081234+5678" },
+        { phone: "０８１２３４５６７８" }, // full-width digits
+        { public_email: "bukan-email" },
+        { instagram: "nama akun" },
+        { website: "http://example.com" },
+        { website: "javascript:alert(1)" },
+        { website: "https://example.com/a b" },
+        { employee_count: -1 },
+        { nib: "123456789012" },
+        { nib: "١٢٣٤٥٦٧٨٩٠١٢٣" }, // Arabic-Indic digits
+      ];
+      for (const patch of bad) {
+        const owner = await a.client.from("businesses").update(patch as never).eq("id", a.businessId).select("id");
+        expect(owner.error?.code, JSON.stringify(patch)).toBe("23514");
+        const service = await admin.from("businesses").update(patch as never).eq("id", a.businessId).select("id");
+        expect(service.error?.code, JSON.stringify(patch)).toBe("23514");
+      }
+      const ok = await a.client
+        .from("businesses")
+        .update({ founded_year: new Date().getFullYear(), latitude: -90, longitude: 180, employee_count: 0, website: "https://example.com:8443/a?b=c#d" })
+        .eq("id", a.businessId)
+        .select("id");
+      expect(ok.error).toBeNull();
+      expect(ok.data).toHaveLength(1);
     });
   });
 });

@@ -25,6 +25,8 @@ vi.mock("./store-supabase", () => ({
         txHash: r.txHash,
         sealMode: r.sealMode,
         sealedAt: r.sealedAt,
+        // Passed through as the store would; the verifier must still strip unknown keys.
+        ...(r.publicProfile !== undefined ? { publicProfile: r.publicProfile } : {}),
       };
     }
   },
@@ -34,7 +36,7 @@ vi.mock("./read-chain", () => ({
     config: { contractAddress: "0xc29B65A9d5a1a75b5Fe8bB01e23Eb85242b2B92C" },
     async readContractSeal(docId: string) {
       if (chainFails) throw new Error("rpc https://secret-rpc.example/key-123 down");
-      return docId === "TERA-AAAAAAA1"
+      return docId === "TERA-AAAAAAA1" || docId === "TERA-PROFILE1"
         ? { dataHash: "a".repeat(64), fileHash: "b".repeat(64), sealedAt: 1_767_225_600n }
         : { dataHash: "0".repeat(64), fileHash: "0".repeat(64), sealedAt: 0n };
     },
@@ -42,7 +44,7 @@ vi.mock("./read-chain", () => ({
 }));
 
 const { handleVerifyApi } = await import("./server");
-const { PUBLIC_KEYS } = await import("./service");
+const { PUBLIC_KEYS, PUBLIC_PROFILE_KEYS } = await import("./service");
 
 const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 afterAll(() => vi.restoreAllMocks());
@@ -65,6 +67,27 @@ rows.set("TERA-AAAAAAA1", {
   business_id: "11111111-1111-4111-8111-111111111111",
   business_name: "Warung Rahasia",
 });
+// Public profile on. Extra keys (nib, address, coordinates) simulate a store bug: they must be dropped.
+rows.set("TERA-PROFILE1", {
+  ...(rows.get("TERA-AAAAAAA1") as VerifyRow),
+  docId: "TERA-PROFILE1",
+  publicProfile: {
+    businessName: "Kedai Publik Uji",
+    businessType: "kuliner",
+    city: "Yogyakarta",
+    province: "DI Yogyakarta",
+    description: "<script>alert(1)</script> kopi",
+    phone: "+620000000000",
+    publicEmail: "kedai@example.com",
+    instagram: "kedai.uji",
+    website: "javascript:alert(1)",
+    hasLocation: true,
+    nib: "0000000000123",
+    address: "Jl. Rahasia No. 9",
+    latitude: -7.7956,
+    longitude: 110.3695,
+  } as VerifyRow["publicProfile"],
+});
 rows.set("TERA-PENDING2", { ...(rows.get("TERA-AAAAAAA1") as VerifyRow), docId: "TERA-PENDING2", status: "pending", dataHash: null, fileHash: null, txHash: null, sealedAt: null });
 
 describe("GET /api/verify/[docId]", () => {
@@ -79,6 +102,30 @@ describe("GET /api/verify/[docId]", () => {
     expect(text).not.toContain("Warung Rahasia");
     expect(text).not.toContain("11111111-1111-4111-8111-111111111111");
     for (const banned of ["amount", "item", "transactions", "business"]) expect(text).not.toContain(banned);
+  });
+
+  it("profil publik mati (bawaan): tidak ada kunci publicProfile, nama usaha, atau kontak", async () => {
+    const body = (await (await handleVerifyApi(req(), "TERA-AAAAAAA1")).json()) as Record<string, unknown>;
+    expect(body).not.toHaveProperty("publicProfile");
+    const text = JSON.stringify(body).toLowerCase();
+    for (const banned of ["business", "name", "email", "phone", "city", "kota", "\"address\"", "alamat", "nib", "latitude", "longitude", "publicprofile"]) {
+      expect(text).not.toContain(banned);
+    }
+  });
+
+  it("profil publik hidup: hanya kunci profil yang diizinkan; NIB, alamat, dan koordinat tidak pernah ada; situs non-https dibuang", async () => {
+    const res = await handleVerifyApi(req(), "TERA-PROFILE1");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown> & { publicProfile: Record<string, unknown> };
+    expect(body.status).toBe("match");
+    for (const key of Object.keys(body)) expect(PUBLIC_KEYS).toContain(key);
+    for (const key of Object.keys(body.publicProfile)) expect(PUBLIC_PROFILE_KEYS).toContain(key);
+    expect(body.publicProfile).toMatchObject({ businessName: "Kedai Publik Uji", city: "Yogyakarta", province: "DI Yogyakarta", hasLocation: true, website: null });
+    const text = JSON.stringify(body);
+    for (const banned of ["0000000000123", "Jl. Rahasia", "-7.7956", "110.3695", "nib", "\"address\"", "latitude", "longitude", "javascript:"]) {
+      expect(text).not.toContain(banned);
+    }
+    expect(text).not.toContain("11111111-1111-4111-8111-111111111111");
   });
 
   it("pending: 200 tanpa hash", async () => {

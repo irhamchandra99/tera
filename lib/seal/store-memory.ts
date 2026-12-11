@@ -43,7 +43,8 @@ export class MemorySealStore implements SealStore {
   private locks = new Map<string, SendLock>();
 
   async findBusinessByOwner(ownerId: string): Promise<Business | null> {
-    return this.businesses.find((b) => b.ownerId === ownerId) ?? null;
+    const b = this.businesses.find((x) => x.ownerId === ownerId);
+    return b ? { ...b, profile: b.profile ? { ...b.profile } : undefined } : null;
   }
 
   withPeriodLock<T>(businessId: string, period: string, fn: () => Promise<T>): Promise<T> {

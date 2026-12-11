@@ -4,6 +4,7 @@
  */
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { PublicProfileCard } from "@/components/PublicProfileCard";
 import { VerifyResult } from "@/components/VerifyResult";
 import { T } from "@/lib/text";
 import { getPublicVerification } from "@/lib/verify/server";
@@ -18,11 +19,14 @@ export default async function VerifyPage({ params }: { params: Promise<{ docId: 
   // The PDF is compared with what the blockchain holds, not with the database copy.
   const expected = answer.status === "match" || answer.status === "mismatch" ? (answer.onChain?.fileHash ?? null) : null;
   const showPdf = answer.status === "match" || answer.status === "mismatch";
+  // Present only when the owner made the profile public (TASKS langkah B3).
+  const profile = answer.status !== "rate-limited" ? answer.publicProfile : undefined;
 
   return (
     <main className="verify-page" data-testid="verify-page">
       <p className="app-name">{T.verify.title}</p>
       <VerifyResult answer={answer} />
+      {profile && <PublicProfileCard profile={profile} />}
       {showPdf && <PdfCheckSection expectedFileHash={expected} />}
       <p className="hint honesty" data-testid="verify-honesty">
         {T.verify.honesty}

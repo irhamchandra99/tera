@@ -12,6 +12,8 @@ export interface AppContextValue {
   email: string | null;
   business: BusinessInfo;
   logout: () => Promise<void>;
+  /** Reads the business again (for example after the profile page renamed it). */
+  reloadBusiness: () => void;
 }
 
 const Ctx = createContext<AppContextValue | null>(null);

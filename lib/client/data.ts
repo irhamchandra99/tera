@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { mapDbError, mapLoginError, mapSignUpError } from "./errors";
 import { periodOf } from "./format";
+import type { ProfileData } from "./profile-form";
 import type { TransactionDraft } from "./transaction-form";
 
 export type Client = SupabaseClient<Database>;
@@ -146,6 +147,38 @@ export async function ensurePeriod(client: Client, businessId: string, period: s
     .from("periods")
     .upsert({ business_id: businessId, period }, { onConflict: "business_id,period", ignoreDuplicates: true });
   if (error) return { ok: false, message: mapDbError(error) };
+  return { ok: true, data: null };
+}
+
+// ---------------------------------------------------------------- business profile
+
+const PROFILE_COLUMNS =
+  "name, business_type, description, founded_year, employee_count, nib, address, city, province, latitude, longitude, phone, public_email, instagram, website, public_profile";
+
+/** The profile of the user's own business (RLS: owner only). */
+export async function loadProfile(client: Client, businessId: string): Promise<Result<ProfileData>> {
+  const { data, error } = await client.from("businesses").select(PROFILE_COLUMNS).eq("id", businessId).maybeSingle();
+  if (error) return { ok: false, message: mapDbError(error) };
+  if (!data) return { ok: false, message: mapDbError({ code: "42501" }) };
+  return {
+    ok: true,
+    data: {
+      ...data,
+      // numeric(9,6) may arrive as text; keep numbers.
+      latitude: data.latitude === null ? null : Number(data.latitude),
+      longitude: data.longitude === null ? null : Number(data.longitude),
+    },
+  };
+}
+
+/**
+ * Saves the profile of the user's own business. RLS (businesses_update) only matches the
+ * owner's row; zero rows updated means the row is not the user's.
+ */
+export async function saveProfile(client: Client, businessId: string, profile: ProfileData): Promise<Result<null>> {
+  const { data, error } = await client.from("businesses").update(profile).eq("id", businessId).select("id");
+  if (error) return { ok: false, message: mapDbError(error) };
+  if (!data || data.length === 0) return { ok: false, message: mapDbError({ code: "42501" }) };
   return { ok: true, data: null };
 }
 

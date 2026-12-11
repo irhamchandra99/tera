@@ -7,6 +7,9 @@
 //                                      the new DEMO_EMAIL / DEMO_PASSWORD to .env.local. The previous
 //                                      demo account is not read, changed, or deleted.
 //
+// The demo business also gets a full profile (scripts/demo-profile.mjs, TASKS langkah B3), filled
+// on every run, also when its transactions already exist.
+//
 // Runs with the service role. Every transaction uses source = 'sample'. Demo credentials are
 // random and written only to .env.local (DEMO_EMAIL, DEMO_PASSWORD); the password is never printed
 // (only the email is shown, to confirm which account was created).
@@ -14,6 +17,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { loadEnv, requireEnv } from "./db-env.mjs";
+import { DEMO_PROFILE } from "./demo-profile.mjs";
 
 const YEAR = 2026;
 const TZ_OFFSET = "+07:00"; // Asia/Jakarta has no daylight saving time
@@ -327,11 +331,18 @@ async function main() {
   if (!business) {
     const { data, error } = await admin
       .from("businesses")
-      .insert({ owner_id: user.id, name: BUSINESS_NAME, type: BUSINESS_TYPE, opening_cash: summary.openingCash })
+      .insert({ owner_id: user.id, name: BUSINESS_NAME, type: BUSINESS_TYPE, opening_cash: summary.openingCash, ...DEMO_PROFILE })
       .select("id")
       .single();
     if (error) throw new Error(`Gagal membuat usaha: ${error.message}`);
     business = data;
+  }
+
+  // 2b. Profile (migration 0010): always written, so an existing demo business gets it too.
+  {
+    const { error } = await admin.from("businesses").update({ ...DEMO_PROFILE }).eq("id", business.id);
+    if (error) throw new Error(`Gagal mengisi profil usaha demo: ${error.message}`);
+    console.log("Profil usaha demo diisi (data contoh, tampil di halaman verifikasi publik).");
   }
 
   // 3. Existing data: skip, or reset when asked.

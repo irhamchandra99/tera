@@ -13,6 +13,22 @@ export interface Business {
   name: string;
   /** businesses.opening_cash (SPEC 16.2); display only, never hashed. Missing means 0. */
   openingCash?: number;
+  /**
+   * Profile fields printed in the monthly PDF (migration 0010, TASKS langkah B3), read at seal
+   * time. Display only, never hashed. NIB and coordinates are deliberately not part of this type.
+   */
+  profile?: BusinessPdfProfile;
+}
+
+export interface BusinessPdfProfile {
+  businessType: string | null;
+  address: string | null;
+  city: string | null;
+  province: string | null;
+  phone: string | null;
+  publicEmail: string | null;
+  instagram: string | null;
+  website: string | null;
 }
 
 /**

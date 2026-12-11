@@ -45,7 +45,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return <main data-testid="page-loading">{T.common.loading}</main>;
   }
 
-  const current = pathname.startsWith("/reports")
+  const current = pathname.startsWith("/profile")
+    ? "profile"
+    : pathname.startsWith("/reports")
     ? "reports"
     : pathname.startsWith("/transactions")
       ? "transactions"
@@ -53,7 +55,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         ? "dashboard"
         : null;
   return (
-    <AppContextProvider value={{ userId: session.userId, email: session.email, business: business.business, logout: onLogout }}>
+    <AppContextProvider value={{ userId: session.userId, email: session.email, business: business.business, logout: onLogout, reloadBusiness: business.reload }}>
       <AppHeader businessName={business.business.name} email={session.email} current={current} onLogout={onLogout} />
       <main>{children}</main>
     </AppContextProvider>

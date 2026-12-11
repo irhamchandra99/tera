@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildBasicReportPdf } from "./basic";
 import { costBreakdown } from "@/lib/metrics/costs";
 import { T } from "@/lib/text";
-import { buildMonthlyReportPdf, rupiah, type MonthlyReportInput, type ReportTransaction } from "./monthly";
+import { buildMonthlyReportPdf, profileLines, rupiah, type MonthlyReportInput, type ReportBusinessProfile, type ReportTransaction } from "./monthly";
 import { extractPages } from "./testing/extract-text";
 
 const DATA_HASH = "ab".repeat(32);
@@ -206,5 +206,72 @@ describe("PDF laporan bulanan lengkap", () => {
       const changed = await buildMonthlyReportPdf(input(rows.map((r) => (r.category === "biaya_lain" ? { ...r, category: "hpp" } : r))));
       expect(Buffer.from(changed).equals(Buffer.from(a))).toBe(false);
     });
+  });
+});
+
+describe("blok Profil usaha (langkah B3)", () => {
+  const rows = [tx(2, 1, { type: "in", amount: 500_000 }), tx(3, 3, { type: "out", amount: 100_000 })];
+  const profile: ReportBusinessProfile = {
+    businessType: "kuliner",
+    address: "Jl. Contoh Senja No. 12, Gondokusuman",
+    city: "Yogyakarta",
+    province: "DI Yogyakarta",
+    phone: "+620000000000",
+    publicEmail: "kedai-senja@example.com",
+    instagram: "kedaisenja.contoh",
+    website: "https://example.com/kedai-senja",
+  };
+  // Extra keys a caller might pass by mistake: they must never be printed.
+  const withSecrets = { ...profile, nib: "0000000000123", latitude: -7.7956, longitude: 110.3695, description: "Deskripsi rahasia" } as ReportBusinessProfile;
+
+  it("memuat nama, jenis, alamat, kota, dan kontak; tanpa NIB, koordinat, dan deskripsi", async () => {
+    const text = flat(await extractPages(await buildMonthlyReportPdf(input(rows, { profile: withSecrets }))));
+    expect(text).toContain("Profil usaha");
+    for (const s of ["Kuliner", "Jl. Contoh Senja No. 12, Gondokusuman", "Yogyakarta, DI Yogyakarta", "+620000000000", "kedai-senja@example.com", "@kedaisenja.contoh", "https://example.com/kedai-senja"]) {
+      expect(text).toContain(s);
+    }
+    for (const s of ["0000000000123", "NIB", "-7.7956", "110.3695", "Deskripsi rahasia"]) expect(text).not.toContain(s);
+  });
+
+  it("hanya isian yang terisi; profil kosong atau tidak ada = tanpa blok", async () => {
+    expect(profileLines("Warung", { ...profile, address: null, phone: "  ", publicEmail: null, instagram: null, website: null }).map(([k]) => k)).toEqual([
+      T.verify.profileName,
+      T.profile.businessType,
+      T.verify.profileArea,
+    ]);
+    const empty: ReportBusinessProfile = { businessType: null, address: null, city: null, province: null, phone: null, publicEmail: null, instagram: null, website: null };
+    expect(profileLines("Warung", empty)).toEqual([]);
+    expect(profileLines("Warung", null)).toEqual([]);
+    for (const p of [empty, null, undefined]) {
+      const text = flat(await extractPages(await buildMonthlyReportPdf(input(rows, { profile: p }))));
+      expect(text).not.toContain("Profil usaha");
+    }
+  });
+
+  it("lewat buildBasicReportPdf (jalur segel): details.profile ikut tercetak", async () => {
+    const i = input(rows);
+    const bytes = await buildBasicReportPdf({
+      kind: "monthly",
+      docId: i.docId,
+      businessName: i.businessName,
+      period: i.period,
+      coveredUntil: null,
+      dataHash: DATA_HASH,
+      sealDate: i.sealDate,
+      verifyUrl: i.verifyUrl,
+      sample: false,
+      totals: i.totals,
+      details: { profile: withSecrets, network: i.network, contractAddress: i.contractAddress, openingCash: i.openingCash, closingCash: i.closingCash, channels: i.channels, transactions: rows },
+    });
+    const text = flat(await extractPages(bytes));
+    expect(text).toContain("Profil usaha");
+    expect(text).not.toContain("0000000000123");
+  });
+
+  it("profil mengubah byte PDF (fileHash), bukan dataHash yang tercetak", async () => {
+    const a = await buildMonthlyReportPdf(input(rows));
+    const b = await buildMonthlyReportPdf(input(rows, { profile }));
+    expect(Buffer.from(a).equals(Buffer.from(b))).toBe(false);
+    expect(flat(await extractPages(b))).toContain(DATA_HASH);
   });
 });

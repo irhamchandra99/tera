@@ -67,12 +67,42 @@ export class PgSealStore implements SealStore {
   constructor(private readonly pool: pg.Pool = getPool()) {}
 
   async findBusinessByOwner(ownerId: string): Promise<Business | null> {
-    const { rows } = await this.pool.query<{ id: string; owner_id: string; name: string; opening_cash: string }>(
-      "select id, owner_id, name, opening_cash::text as opening_cash from public.businesses where owner_id = $1 order by created_at, id limit 1",
+    // Profile columns for the PDF only (migration 0010); nib, latitude, and longitude are not read.
+    const { rows } = await this.pool.query<{
+      id: string;
+      owner_id: string;
+      name: string;
+      opening_cash: string;
+      business_type: string | null;
+      address: string | null;
+      city: string | null;
+      province: string | null;
+      phone: string | null;
+      public_email: string | null;
+      instagram: string | null;
+      website: string | null;
+    }>(
+      `select id, owner_id, name, opening_cash::text as opening_cash,
+              business_type, address, city, province, phone, public_email, instagram, website
+         from public.businesses where owner_id = $1 order by created_at, id limit 1`,
       [ownerId],
     );
     const b = rows[0];
-    return b ? { id: b.id, ownerId: b.owner_id, name: b.name, openingCash: toAmount(b.opening_cash) } : null;
+    if (!b) return null;
+    const profile = {
+      businessType: b.business_type,
+      address: b.address,
+      city: b.city,
+      province: b.province,
+      phone: b.phone,
+      publicEmail: b.public_email,
+      instagram: b.instagram,
+      website: b.website,
+    };
+    const business: Business = { id: b.id, ownerId: b.owner_id, name: b.name, openingCash: toAmount(b.opening_cash) };
+    // An empty profile is left out: the PDF then has no profile block, same as before migration 0010.
+    if (Object.values(profile).some((v) => v !== null)) business.profile = profile;
+    return business;
   }
 
   withPeriodLock<T>(businessId: string, period: string, fn: () => Promise<T>): Promise<T> {

@@ -5,11 +5,13 @@ import { validateBusiness, type BusinessErrors, type BusinessValues } from "./ac
 import { createBusiness } from "./data";
 import { currentPeriod } from "./format";
 
+/** onDone runs after the business is saved (the page then shows the profile invitation). */
 export function useOnboarding(userId: string | null, onDone: () => void) {
   const [values, setValues] = useState<BusinessValues>({ name: "", openingCash: "" });
   const [errors, setErrors] = useState<BusinessErrors>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
 
   function change(field: keyof BusinessValues, value: string) {
     setValues((v) => ({ ...v, [field]: value }));
@@ -29,8 +31,11 @@ export function useOnboarding(userId: string | null, onDone: () => void) {
     const res = await createBusiness(browserClient(), userId, checked.data, currentPeriod());
     setSaving(false);
     if (!res.ok) setError(res.message);
-    else onDone();
+    else {
+      setDone(true);
+      onDone();
+    }
   }
 
-  return { values, errors, saving, error, change, submit };
+  return { values, errors, saving, error, done, change, submit };
 }

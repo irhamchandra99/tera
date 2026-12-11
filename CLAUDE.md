@@ -21,7 +21,7 @@ Proyek lomba Techcomfest 2027, Web Application, Sub-tema 2 (UMKM). Tenggat pengu
 - Next.js (App Router) + TypeScript + Tailwind CSS. Satu repo (monorepo), backend lewat route handler `app/api/**`.
 - Supabase: Postgres, Auth, Storage, Row Level Security.
 - viem untuk blockchain (Sepolia). Smart contract `TeraRegistry` (Solidity + Foundry) di folder `contracts/`; mode cadangan `tx-data` tersedia jika kontrak terhambat (lihat `docs/SPEC.md` bagian 3.5 dan 14).
-- `pdf-lib` untuk PDF, `qrcode` untuk QR, `recharts` untuk grafik, `zod` untuk validasi input, `vitest` untuk tes.
+- `pdf-lib` untuk PDF, `qrcode` untuk QR, `recharts` untuk grafik, `zod` untuk validasi input, `vitest` untuk tes, `leaflet` untuk peta profil usaha (ubin OpenStreetMap).
 - Hash: SHA-256 di mana pun (server dan browser). Jangan mencampur algoritma.
 - Deploy: Vercel.
 
@@ -71,13 +71,13 @@ app/
   (auth)/login/ signup/       # halaman masuk dan daftar
   onboarding/                 # buat usaha (nama, saldo kas awal) untuk pengguna yang belum punya
   (app)/layout.tsx            # penjaga login + header; memuat usaha milik pengguna
-  (app)/dashboard/ transactions/ reports/  # halaman (share/ menyusul); dashboard/page.tsx server component hanya untuk membaca ALERT_*
+  (app)/dashboard/ transactions/ reports/ profile/  # halaman (share/ menyusul); dashboard/page.tsx server component hanya untuk membaca ALERT_*; profile/ memuat CSS Leaflet
   v/[docId]/                  # halaman verifikasi publik (server component + PdfCheckSection klien)
   api/                        # route handler
 components/                   # komponen tampilan "bodoh": hanya props -> tampilan, tanpa panggilan data
 lib/
   text.ts                     # semua teks tampilan Bahasa Indonesia
-  client/                     # logika frontend: data.ts (Supabase client), hook use-*.ts, format, validasi form, seal-api, pdf-check, data-check-api
+  client/                     # logika frontend: data.ts (Supabase client), hook use-*.ts, format, validasi form (profile-form.ts), seal-api, pdf-check, data-check-api, use-leaflet-map.ts (+ leaflet.d.ts, tipe minimal)
   verify/                     # verifikasi (server): PublicVerifier, read-chain (baca saja, tanpa kunci privat), owner-check, rate-limit, server.ts
 lib/
   hash/                       # canonicalize.ts, sha256.ts, chain.ts  (+ *.test.ts)
@@ -101,7 +101,8 @@ docs/                         # SPEC.md, TASKS.md
 - Logika (state, panggilan Supabase/API) hanya di `lib/client/`. Jangan ubah `lib/hash`, `lib/chain`, `lib/seal`, `app/api`, `supabase/migrations`, `contracts/` untuk keperluan tampilan.
 - Kode browser hanya boleh memakai `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Penulisan transaksi lewat Supabase client dengan sesi pengguna (RLS), tanpa `created_at` dan `source` dari form; ID usaha dibaca dari database, bukan dari input.
 - Pertahankan atribut `data-testid` saat menata ulang.
-- Halaman publik `/v/[docId]` hanya boleh menampilkan field dari `PUBLIC_KEYS` (`lib/verify/service.ts`); tidak ada nama usaha, transaksi, atau data pribadi. Verifikasi tidak memuat `PLATFORM_PRIVATE_KEY`.
+- Halaman publik `/v/[docId]` hanya boleh menampilkan field dari `PUBLIC_KEYS` (`lib/verify/service.ts`); tidak ada transaksi atau data pribadi. Nama usaha dan profil hanya muncul bila pemilik menyalakan `public_profile`, terbatas pada `PUBLIC_PROFILE_KEYS`, berlabel "Diisi oleh pemilik usaha, tidak ikut disegel"; NIB, alamat lengkap, dan koordinat tidak pernah tampil. Verifikasi tidak memuat `PLATFORM_PRIVATE_KEY`.
+- Peta memakai `leaflet` saja (tanpa react-leaflet), dimuat di browser lewat dynamic import di `useEffect`; atribusi OpenStreetMap wajib tampil. Form profil harus tetap bisa disimpan bila peta gagal.
 
 ## Perintah
 ```
@@ -111,7 +112,7 @@ npm run test       # vitest (unit, tanpa database; tes segel memakai anvil lokal
 npm run test:db    # tes integrasi ke database proyek (butuh .env.local dan migrasi)
 npm run db:apply   # terapkan supabase/migrations berurutan (aman diulang)
 npm run db:status  # daftar migrasi yang sudah dan belum diterapkan
-npm run db:seed    # akun demo + data contoh 12 bulan (--dry-run untuk melihat angka saja)
+npm run db:seed    # akun demo + data contoh 12 bulan + profil usaha demo (--dry-run untuk melihat angka saja)
 npm run seal:live  # segel NYATA satu laporan demo (2026-01) di Sepolia; hanya dijalankan manual oleh Irham, minta ketik SEGEL
 npm run lint
 npm run build

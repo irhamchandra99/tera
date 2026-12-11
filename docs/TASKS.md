@@ -52,6 +52,16 @@ Pencatatan `audit_logs` untuk perubahan transaksi dan penyegelan termasuk inti (
 
 **Selesai jika:** `npm run test` dan `npm run test:db` lulus; vektor baru sama dengan hitungan independen; menyegel bulan yang berisi pengeluaran tanpa kategori ditolak dengan pesan jelas.
 
+## Tahap 1c: Profil usaha dan peta (11 Des) — langkah B3
+- [x] Migrasi `0010`: kolom profil nullable di `businesses` (`business_type`, `description`, `founded_year`, `address`, `city`, `province`, `latitude`/`longitude` berpasangan, `phone`, `public_email`, `instagram`, `website` https, `employee_count`, `nib`, `public_profile` bawaan `false`) dengan cek ASCII. Diterapkan ke database proyek 11 Des 2026 (`npm run db:apply`). RLS tidak diubah: kebijakan `businesses_update` yang ada sudah membatasi ke pemilik (diuji).
+- [x] Halaman `/profile` (tautan "Profil usaha" di header): form dengan validasi klien (`lib/client/profile-form.ts`, dites) dan database, peta Leaflet (hanya dependency `leaflet`, dimuat lewat dynamic import di `useEffect`, atribusi OpenStreetMap), klik peta memasang penanda, "Gunakan lokasi saya" dengan pesan bila izin ditolak, form tetap bisa disimpan bila peta gagal, penunjuk kelengkapan, toggle profil publik (bawaan mati).
+- [x] Onboarding tetap nama dan saldo kas awal; setelah selesai tampil ajakan "Lengkapi profil usaha".
+- [x] PDF bulanan: blok "Profil usaha" (nama, jenis, alamat, kota, kontak; tanpa koordinat dan NIB) dari data usaha saat segel. Urutan dataHash, PDF, fileHash dan `lib/hash` tidak berubah; vektor V1 sampai V15 tetap lulus.
+- [x] `/v/[docId]`: bagian "Profil usaha" hanya bila `public_profile = true`, berlabel "Diisi oleh pemilik usaha, tidak ikut disegel"; tanpa NIB, alamat lengkap, dan koordinat (peta tingkat kota). Tes kebocoran untuk toggle mati dan hidup.
+- [x] Seed: usaha demo mendapat profil lengkap (`scripts/demo-profile.mjs`, Yogyakarta, `public_profile` true). Perlu `npm run db:seed` sekali agar akun demo yang ada ikut terisi.
+
+**Selesai jika:** `npm run typecheck`, `lint`, `test`, `test:db`, dan `build` lulus; pengguna lain tidak bisa mengubah profil; halaman publik tanpa profil saat toggle mati.
+
 ## Tahap 2: Database (8-9 Des)
 - [x] Siapkan Supabase: migrasi skema (SPEC bagian 4), trigger penguncian (4.1), RLS (4.2), bucket Storage privat `reports`.
 - [x] Skema mengikuti perluasan SPEC 4: `type` `prive`, `channel`, `source` `sample`, `created_at timestamptz(3)`, batas `amount`, `businesses.opening_cash`, `reports.kind` dengan cek format `period`, dan aksi audit `year_seal`.

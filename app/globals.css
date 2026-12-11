@@ -74,3 +74,20 @@ section { margin: 1.25rem 0; }
 .cash-line { stroke: #1565c0; stroke-width: 2; }
 .cash-dot { fill: #1565c0; }
 .cash-dot.negative { fill: #c62828; }
+/* Profil usaha (langkah B3). Peta Leaflet wajib punya tinggi. */
+.profile-form { max-width: 40rem; }
+.profile-form fieldset { border: 1px solid #ddd; margin: 1rem 0; padding: 0.75rem; }
+.profile-form label { display: block; margin-bottom: 0.75rem; }
+.profile-form input[type="text"], .profile-form input[type="tel"], .profile-form input[type="email"], .profile-form input[type="url"], .profile-form select, .profile-form textarea { display: block; width: 100%; max-width: 100%; box-sizing: border-box; }
+.profile-form .toggle { display: flex; gap: 0.5rem; align-items: center; }
+.profile-completeness progress { width: 100%; max-width: 20rem; }
+.profile-map { height: 18rem; width: 100%; border: 1px solid #ccc; }
+.profile-map-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.public-profile { border: 1px solid #ddd; padding: 0.75rem; margin: 1rem 0; }
+.public-profile dl { display: grid; gap: 0.35rem; }
+.public-profile dt { font-size: 0.85rem; color: #555; }
+.public-profile dd { margin: 0; overflow-wrap: anywhere; }
+.public-profile .description { white-space: pre-line; }
+.public-profile-note { font-size: 0.85rem; color: #8a5a00; }
+.city-map { display: flex; gap: 0.75rem; align-items: center; }
+.city-map svg { flex: none; }

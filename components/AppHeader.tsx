@@ -5,7 +5,7 @@ import { T } from "@/lib/text";
 export interface AppHeaderProps {
   businessName: string;
   email: string | null;
-  current: "dashboard" | "transactions" | "reports" | null;
+  current: "dashboard" | "transactions" | "reports" | "profile" | null;
   onLogout: () => void;
 }
 
@@ -25,6 +25,9 @@ export function AppHeader({ businessName, email, current, onLogout }: AppHeaderP
         </Link>
         <Link href="/reports" aria-current={current === "reports" ? "page" : undefined} data-testid="nav-reports">
           {T.nav.reports}
+        </Link>
+        <Link href="/profile" aria-current={current === "profile" ? "page" : undefined} data-testid="nav-profile">
+          {T.nav.profile}
         </Link>
       </nav>
       <span className="user-email">

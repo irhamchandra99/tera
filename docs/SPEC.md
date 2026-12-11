@@ -5,6 +5,7 @@ Dokumen ini adalah sumber kebenaran untuk aturan hash, data, alur, dan API. Jika
 **Versi 4.0 (8 Des 2026).** Nomor versi dokumen sama dengan versi aturan hash (bagian 3.0).
 
 Catatan perubahan:
+- **Profil usaha (11 Des 2026, langkah B3, aturan hash tetap 4.0):** kolom profil di `businesses` (migrasi `0010`, bagian 4 dan 4.1), blok "Profil usaha" di PDF bulanan (5.1), dan profil opsional di halaman verifikasi publik bila `public_profile = true` (6.1). Profil tidak di-hash; vektor V1 sampai V15 tidak berubah.
 - **4.0 (8 Des 2026):** kunci baru `category` pada transaksi kanonis (3.0), sehingga transaksi kanonis menjadi 11 kunci. Nilai sah `hpp`, `biaya_tetap`, `biaya_lain`; wajib untuk `type = 'out'`, `null` untuk `in` dan `prive`. Kolom `transactions.category` (migrasi `0009`, bagian 4). Semua vektor uji V1 sampai V12 berubah dan dibekukan ulang; vektor baru V13 sampai V15 (11.1). Segel menolak periode yang berisi pengeluaran tanpa kategori (`SEAL_UNCATEGORIZED`, bagian 5 langkah 1). Rumus turunan HPP, laba kotor, dan BEP (16.6). Laporan yang disegel dengan aturan 3.0 tidak didukung lagi (bagian 13).
 - **3.0 (7 Des 2026):** transaksi kanonis berupa objek 10 kunci (`channel`, `created_at`, `note`, `source` ikut di-hash), `covered_until` (bentuk `UNTIL`), `dataHash` tahunan. Hanya dipakai oleh segel percobaan `TERA-4LQTAX4Z`.
 
@@ -90,7 +91,7 @@ Contoh pengeluaran berkategori (vektor V13):
 **Tidak di-hash:**
 - `status`: hanya penyaring. `confirmed` masuk, `draft` tidak.
 - Seluruh nilai turunan (bagian 16): total, laba bersih, saldo kas, ringkasan per saluran, pertumbuhan, peringatan, HPP, laba kotor, BEP, dan skor kesiapan modal. Yang di-hash hanya `category` per transaksi; angka turunannya dilindungi karena dihitung ulang dari data yang sama, dan nilai yang tercetak di PDF dibekukan oleh `fileHash`.
-- Label tampilan (nama saluran, nama jenis, nama kategori, format rupiah), `businesses.name`, `businesses.type`, dan `businesses.opening_cash`.
+- Label tampilan (nama saluran, nama jenis, nama kategori, format rupiah), `businesses.name`, `businesses.type`, `businesses.opening_cash`, dan seluruh kolom profil usaha (migrasi `0010`, bagian 4).
 - Isi tabel `daily_hashes`, `reports`, `share_tokens`, dan `audit_logs`.
 
 Nama usaha dan nilai turunan yang tercetak di PDF tetap terlindungi oleh `fileHash`, bukan oleh `dataHash`.
@@ -172,7 +173,24 @@ create table businesses (
   name text not null,
   type text,
   opening_cash bigint not null default 0 check (opening_cash >= 0 and opening_cash <= 1000000000000),  -- saldo kas awal sebelum transaksi pertama (16.2); tidak di-hash
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- Profil usaha (migrasi 0010, 11 Des 2026). Semua nullable kecuali public_profile; tidak di-hash.
+  business_type text check (business_type in ('kuliner','kriya','fesyen','jasa','perdagangan','lainnya')),
+  description text check (char_length(description) between 1 and 500),
+  founded_year integer check (founded_year >= 1900 and founded_year <= tahun berjalan Asia/Jakarta),
+  address text check (char_length(address) between 1 and 300),   -- dicetak di PDF, tidak pernah publik
+  city text check (char_length(city) between 1 and 100),
+  province text check (char_length(province) between 1 and 100),
+  latitude numeric(9,6) check (latitude between -90 and 90),      -- tidak dicetak di PDF, tidak pernah publik
+  longitude numeric(9,6) check (longitude between -180 and 180),
+  check ((latitude is null) = (longitude is null)),                -- keduanya atau tidak sama sekali
+  phone text check (phone ~ '^[+]?[0-9]{8,15}$'),
+  public_email text check (char_length(public_email) <= 254 and public_email ~ '<pola email ASCII>'),
+  instagram text check (instagram ~ '^[A-Za-z0-9._]{1,30}$'),   -- nama akun tanpa @
+  website text check (char_length(website) <= 200 and website ~ '^https://...'),  -- hanya https
+  employee_count integer check (employee_count between 0 and 1000000),
+  nib text check (nib ~ '^[0-9]{13}$'),                            -- NIB OSS; tidak dicetak di PDF, tidak pernah publik
+  public_profile boolean not null default false                    -- true: sebagian profil tampil di /v/[docId] (6.1)
 );
 
 create table periods (
@@ -273,6 +291,7 @@ create table audit_logs (
   - Satu-satunya cara baris terkunci (`audit_logs`, transaksi di periode tersegel, periode tersegel) terhapus adalah penghapusan usaha secara keseluruhan oleh service role (cascade). Klien tidak punya hak menghapus usaha.
   - Format `period` di `periods`, `transactions`, `daily_hashes`, dan `reports` dicek dengan `[0-9]`, bukan `\d` (migrasi `0006`, 7 Des 2026). Database memakai locale ICU; di sana `\d` juga cocok dengan digit Unicode lain (lebar penuh `２０２６-01`, Arab-Indic `٢٠٢٦-01`), yang akan merusak data kanonis (3.0). Migrasi berikutnya tidak boleh memakai `\d`, `\w`, `\s`, atau kelas `[[:...:]]` di cek data.
   - Kategori pengeluaran (migrasi `0009`, 8 Des 2026): `transactions_category_check` membatasi nilai ke `hpp`, `biaya_tetap`, `biaya_lain` (atau `null`) dan langsung tervalidasi karena semua baris lama `null`. `transactions_category_type_check` (`out` wajib berkategori, `in`/`prive` wajib `null`) dibuat `NOT VALID`: berlaku untuk setiap baris baru dan setiap baris yang diubah, termasuk oleh service role, tetapi baris lama tidak diperiksa. Mengubah pengeluaran lama tanpa kategori mengharuskan kategori diisi sekaligus. Trigger tidak diubah: `tera_transactions_guard` berjalan sebelum cek kolom, sehingga periode `sealed`/`pending` tetap ditolak dengan `TERA_PERIOD_SEALED`/`TERA_PERIOD_PENDING` lebih dulu, dan trigger audit (`to_jsonb`) otomatis mencatat `category` di `before`/`after`. Klien memetakan pelanggaran kedua cek ke pesan "Pengeluaran wajib punya kategori".
+  - Profil usaha (migrasi `0010`, 11 Des 2026): semua kolom baru nullable (`public_profile` berbawaan `false`), sehingga kode lama yang berjalan tidak terpengaruh. Cek memakai karakter literal dan rentang ASCII (`[0-9]`, `[A-Za-z]`, `[!-~]`), tanpa `\d`/`\w`/`\s`. Batas atas `founded_year` memakai `now()` di zona Asia/Jakarta; batas ini hanya bertambah, jadi baris yang sudah lolos tidak pernah menjadi tidak sah. Form (`lib/client/profile-form.ts`) memakai aturan yang sama sebelum menyimpan. Pelanggaran cek dari klien dipetakan ke pesan "nilai tidak sah" umum.
   - Batas `amount` mengikuti 3.0: `0 <= amount <= 1000000000000`. Nol diterima; negatif dan di atas 1 triliun ditolak.
   - Fungsi pembantu `tera_assert_period_writable` (SECURITY DEFINER) harus bisa dipanggil `authenticated` karena trigger transaksi berjalan sebagai klien, sehingga fungsi itu juga terjangkau sebagai RPC. Sejak `0006`, pengguna yang masuk (`auth.uid()` terisi) tetapi bukan pemilik usaha tidak mendapat jawaban apa pun (fungsi selesai tanpa galat), jadi status segel usaha lain tidak bocor. Penulisan ke usaha lain tetap ditolak RLS. Service role dan pemilik database tetap mendapat pemeriksaan penuh.
   - Fungsi trigger audit (SECURITY DEFINER) tidak punya hak EXECUTE untuk role mana pun selain pemiliknya (`0005`); PostgreSQL tidak memeriksa EXECUTE saat trigger berjalan.
@@ -280,7 +299,7 @@ create table audit_logs (
 
 ### 4.2 Row Level Security
 - Aktifkan RLS di semua tabel di atas.
-- `businesses`: pemilik hanya melihat baris dengan `owner_id = auth.uid()`.
+- `businesses`: pemilik hanya melihat baris dengan `owner_id = auth.uid()`. Kebijakan `businesses_update` (USING dan WITH CHECK `owner_id = auth.uid()`) juga berlaku untuk kolom profil (`0010` tidak menambah kebijakan): pemilik mengubah profilnya sendiri, pengguna lain tidak bisa membaca atau mengubahnya, dan `owner_id` tidak bisa dipindah ke pengguna lain. Klien tidak punya hak `delete`.
 - Tabel lain: izinkan akses jika `business_id` milik `auth.uid()` (lewat subquery ke `businesses`).
 - Halaman publik `/v/[docId]` membaca lewat route handler server (service role) dan hanya mengembalikan field yang diizinkan (BR-07), tidak lewat klien Supabase di browser.
 
@@ -313,6 +332,7 @@ Invarian: tidak ada periode `sealed` tanpa `tx_hash` dan tanpa seal on-chain yan
 - Analisis biaya (estimasi), versi 4.0: omzet, HPP, laba kotor, biaya tetap, biaya lain, laba bersih, dan BEP per bulan (16.6), dengan catatan bahwa hasilnya estimasi yang bergantung pada kategori dari pemilik usaha. Bila BEP `null`, tertulis "-" dan alasannya; bila ada pengeluaran belum dikategorikan, tertulis peringatannya. Dihitung dengan `costBreakdown` dari baris transaksi yang sama dengan yang di-hash (`SealService.pdfDetails` meneruskan `category` dari baris itu), setelah `dataHash` dihitung; urutan dataHash, PDF, fileHash tidak berubah.
 - Ringkasan per saluran pembayaran (16.3).
 - Tabel total per hari (pemasukan, pengeluaran, laba).
+- Profil usaha (langkah B3, 11 Des 2026), di bawah header: nama usaha, jenis, alamat, kota dan provinsi, serta kontak (telepon, email, Instagram, situs) yang diisi, dibaca dari `businesses` saat segel (`PgSealStore.findBusinessByOwner` lalu `SealService.pdfDetails`). Koordinat, NIB, dan deskripsi tidak dicetak. Blok tidak ada bila profil kosong. Profil tidak ikut `dataHash`; isi yang tercetak dibekukan oleh `fileHash`. Urutan dataHash, PDF, fileHash tidak berubah.
 - Lampiran: rincian seluruh transaksi urut tanggal, dengan kolom Kategori untuk baris pengeluaran ("-" untuk pemasukan dan prive).
 - Kolom bukti: `dataHash`, tanggal segel, tulisan "Verifikasi di: `APP_BASE_URL/v/<docId>`", QR menuju URL itu.
 - Catatan kecil: "Tera membuktikan dokumen ini tidak berubah sejak disegel; bukan jaminan kebenaran data awal."
@@ -363,7 +383,8 @@ Diperbarui 7 Des 2026 (Tahap 7): cakupan publik sengaja sempit demi privasi (kep
    - "Belum selesai disegel" (`pending`);
    - "Dokumen tidak ditemukan";
    - "Belum bisa diperiksa" bila database atau blockchain tidak terjangkau, agar gangguan jaringan tidak tampil sebagai "tidak cocok".
-4. Tampilkan **hanya**: `docId`, jenis laporan (bulanan atau tahunan), label periode atau tahun (dan "Periode sampai tanggal ..." bila `covered_until` terisi), status, waktu segel, `dataHash`, `fileHash`, `tx_hash` dengan tautan Sepolia Etherscan (`https://sepolia.etherscan.io/tx/<tx_hash>`), dan alamat kontrak (mode `contract`). Nama usaha, ringkasan angka, total per hari, rincian transaksi, dan data pribadi **tidak** ditampilkan. Field yang diizinkan didaftar di `PUBLIC_KEYS` (`lib/verify/service.ts`).
+4. Tampilkan **hanya**: `docId`, jenis laporan (bulanan atau tahunan), label periode atau tahun (dan "Periode sampai tanggal ..." bila `covered_until` terisi), status, waktu segel, `dataHash`, `fileHash`, `tx_hash` dengan tautan Sepolia Etherscan (`https://sepolia.etherscan.io/tx/<tx_hash>`), dan alamat kontrak (mode `contract`). Ringkasan angka, total per hari, rincian transaksi, dan data pribadi **tidak** ditampilkan. Field yang diizinkan didaftar di `PUBLIC_KEYS` (`lib/verify/service.ts`).
+   **Profil usaha (langkah B3, 11 Des 2026).** Hanya bila pemilik menyalakan `businesses.public_profile` (bawaan mati), jawaban memuat `publicProfile` dan halaman menampilkan bagian "Profil usaha" berlabel "Diisi oleh pemilik usaha, tidak ikut disegel": nama usaha, jenis, kota dan provinsi, deskripsi, dan kontak yang diisi (telepon, email, Instagram, situs https). Kunci yang diizinkan didaftar di `PUBLIC_PROFILE_KEYS`. NIB, alamat lengkap, dan koordinat **tidak pernah** tampil: `SupabaseVerifyStore` tidak memilih kolom `nib` dan `address`, dan koordinat hanya menjadi penanda ya/tidak (`hasLocation`). Bila ada koordinat, halaman menampilkan penanda tingkat kota dan tautan pencarian kota di OpenStreetMap (nama kota, bukan koordinat). `sanitizePublicProfile` menyusun ulang profil kunci demi kunci dan membuang kontak yang tidak lolos pola database (situs selain https dibuang). Semua teks dirender sebagai teks (tanpa HTML mentah). Bila `public_profile = false`, jawaban sama persis dengan sebelumnya (tanpa kunci `publicProfile`, tanpa nama usaha). Profil tidak ikut segel, sehingga bisa berubah setelah laporan disegel; yang dibekukan hanya isi PDF.
 5. Tampilkan komponen **Cek file PDF** (6.2) bila laporan tersegel.
 6. Tampilkan catatan jujur: segel membuktikan data dan dokumen tidak berubah sejak disegel, bukan kebenaran atau kelengkapan data awal.
 7. **Pemeriksaan data (hitung ulang `dataHash` dari database)** tidak dilakukan di halaman publik. Pemeriksaan ini hanya untuk pemilik lewat tombol "Periksa data" di halaman laporan (`GET /api/reports/[period]/verify-data`, bagian 7): server menghitung ulang `dataHash` bulanan dari transaksi `confirmed` (3.1 sampai 3.3, dengan `covered_until` laporan itu) dan membandingkannya dengan on-chain dan `reports.data_hash`. Hasil: "Data cocok" atau "Data berbeda dari yang disegel". Laporan yang disegel sebelum aturan 4.0 berlaku (`sealed_at` sebelum `HASH_RULES_V4_SINCE` = 2026-12-08 10:21 UTC, saat migrasi `0009` diterapkan; di `lib/verify/owner-check.ts`) tidak dihitung ulang dan menjawab status `legacy-rules` dengan pesan "Laporan ini disegel dengan aturan lama (versi 3.0), pemeriksaan data tidak didukung. Pemeriksaan PDF tetap berlaku." Laporan aturan 4.0 yang datanya tidak bisa di-hash lagi (misalnya kategori pengeluaran terhapus lewat jalur di luar kunci) menjawab "Data berbeda", bukan galat. Laporan tahunan belum didukung.
@@ -412,6 +433,7 @@ Catatan: token akses dibuat acak minimal 32 byte (base64url). Hanya `sha256(toke
 | `/transactions` | Catat (form cepat dengan jenis masuk/keluar/prive dan saluran, tombol suara), buku kas, filter, draf menunggu konfirmasi |
 | `/reports` | Daftar periode dan tahun, pratinjau, tombol Segel (bulanan dan tahunan), daftar laporan tersegel, unduh PDF |
 | `/share` | Buat dan cabut token akses, salin tautan |
+| `/profile` | Profil usaha: form, peta Leaflet (klik atau "Gunakan lokasi saya"), kelengkapan, toggle profil publik (langkah B3) |
 | `/v/[docId]` | Verifikasi publik (bagian 6) |
 
 ## 9. Identitas visual dan UX

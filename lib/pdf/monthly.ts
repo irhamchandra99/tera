@@ -31,6 +31,21 @@ export interface ReportTotals {
   transactionCount: number;
 }
 
+/**
+ * Business profile printed under the header (TASKS langkah B3). Only these fields exist here:
+ * NIB, coordinates, and the description are never printed.
+ */
+export interface ReportBusinessProfile {
+  businessType: string | null;
+  address: string | null;
+  city: string | null;
+  province: string | null;
+  phone: string | null;
+  publicEmail: string | null;
+  instagram: string | null;
+  website: string | null;
+}
+
 export interface ReportChannel {
   channel: string;
   totalIn: number;
@@ -53,6 +68,8 @@ export interface MonthlyReportInput {
   network: string;
   /** null in tx-data mode */
   contractAddress: string | null;
+  /** Business profile at seal time; null or absent = no "Profil usaha" block. */
+  profile?: ReportBusinessProfile | null;
   openingCash: number;
   closingCash: number;
   totals: ReportTotals;
@@ -65,6 +82,27 @@ export interface MonthlyReportInput {
 }
 
 // ------------------------------------------------------------------ formatting helpers
+
+/**
+ * Lines of the "Profil usaha" block: the business name, then only the filled fields among type,
+ * address, city/province, and contacts. Picks fields by name, so nothing else can slip in.
+ */
+export function profileLines(businessName: string, profile: ReportBusinessProfile | null | undefined): [string, string][] {
+  if (!profile) return [];
+  const p = T.profile;
+  const filled = (v: string | null | undefined): v is string => typeof v === "string" && v.trim() !== "";
+  const area = [profile.city, profile.province].filter(filled).join(", ");
+  const lines: [string, string][] = [];
+  if (filled(profile.businessType)) lines.push([p.businessType, p.businessTypes[profile.businessType] ?? profile.businessType]);
+  if (filled(profile.address)) lines.push([p.addressShort, profile.address]);
+  if (area) lines.push([T.verify.profileArea, area]);
+  if (filled(profile.phone)) lines.push([T.verify.profilePhone, profile.phone]);
+  if (filled(profile.publicEmail)) lines.push([T.verify.profileEmail, profile.publicEmail]);
+  if (filled(profile.instagram)) lines.push([T.verify.profileInstagram, `@${profile.instagram}`]);
+  if (filled(profile.website)) lines.push([T.verify.profileWebsite, profile.website]);
+  if (lines.length === 0) return [];
+  return [[T.verify.profileName, businessName], ...lines];
+}
 
 /** Standard PDF fonts only encode WinAnsi; other characters become "?". */
 export function pdfSafe(text: string): string {
@@ -291,6 +329,21 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
   if (sample) {
     w.gap(4);
     w.paragraph("Mengandung data contoh (demo). Angka di laporan ini bukan data usaha nyata.", { size: 10, font: fonts.bold, color: WARN });
+  }
+
+  // Business profile (TASKS langkah B3): filled fields only; never NIB or coordinates.
+  const profile = profileLines(input.businessName, input.profile);
+  if (profile.length > 0) {
+    w.heading("Profil usaha");
+    for (const [k, v] of profile) {
+      w.ensure(14);
+      w.text(k, { size: 9.5, color: MUTED });
+      w.paragraph(v, { size: 9.5, x: 130, width: w.width - 130 });
+    }
+    w.paragraph("Diisi oleh pemilik usaha. Profil tidak ikut dalam dataHash; isi yang tercetak di sini dibekukan oleh fileHash.", {
+      size: 8.5,
+      color: MUTED,
+    });
   }
 
   // Summary

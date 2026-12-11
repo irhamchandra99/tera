@@ -1,5 +1,5 @@
 /**
- * Database types for supabase-js, written by hand from supabase/migrations (0001-0009).
+ * Database types for supabase-js, written by hand from supabase/migrations (0001-0010).
  * Same shape as `supabase gen types typescript`. Rows are type aliases, not interfaces,
  * because supabase-js needs index-compatible row types. Update this file with every
  * migration that changes a table.
@@ -34,6 +34,9 @@ export type AuditAction =
   | "token_create"
   | "token_revoke";
 
+/** Business type of the profile (migration 0010). */
+export type BusinessType = "kuliner" | "kriya" | "fesyen" | "jasa" | "perdagangan" | "lainnya";
+
 export type BusinessRow = {
   id: string;
   owner_id: string;
@@ -41,7 +44,42 @@ export type BusinessRow = {
   type: string | null;
   opening_cash: number;
   created_at: string;
+  // Profile (migration 0010). Not hashed. NIB and coordinates never reach the public page or the PDF.
+  business_type: BusinessType | null;
+  description: string | null;
+  founded_year: number | null;
+  address: string | null;
+  city: string | null;
+  province: string | null;
+  /** numeric(9,6); both coordinates or neither. */
+  latitude: number | null;
+  longitude: number | null;
+  phone: string | null;
+  public_email: string | null;
+  instagram: string | null;
+  website: string | null;
+  employee_count: number | null;
+  nib: string | null;
+  public_profile: boolean;
 };
+
+/** Profile columns that are optional on insert (all nullable, public_profile has a default). */
+type BusinessProfileColumns =
+  | "business_type"
+  | "description"
+  | "founded_year"
+  | "address"
+  | "city"
+  | "province"
+  | "latitude"
+  | "longitude"
+  | "phone"
+  | "public_email"
+  | "instagram"
+  | "website"
+  | "employee_count"
+  | "nib"
+  | "public_profile";
 
 export type PeriodRow = {
   id: string;
@@ -120,7 +158,7 @@ type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 export type Database = {
   public: {
     Tables: {
-      businesses: Table<BusinessRow, Optional<BusinessRow, "id" | "type" | "opening_cash" | "created_at">>;
+      businesses: Table<BusinessRow, Optional<BusinessRow, "id" | "type" | "opening_cash" | "created_at" | BusinessProfileColumns>>;
       periods: Table<PeriodRow, Optional<PeriodRow, "id" | "status" | "sealed_at">>;
       transactions: Table<
         TransactionRow,

@@ -474,6 +474,8 @@ export class SealService {
     return {
       network,
       contractAddress: this.settings.mode === "contract" ? (this.chain.config.contractAddress ?? null) : null,
+      // Profile as read at seal time (TASKS langkah B3); printed only, never hashed.
+      profile: s.business.profile ?? null,
       openingCash,
       closingCash: openingCash + cashFlow(rows),
       channels: channelSummary(rows),

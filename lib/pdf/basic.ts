@@ -6,7 +6,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
 import { dateLabel, periodLabel } from "@/lib/seal/rules";
-import { buildMonthlyReportPdf, type ReportChannel, type ReportTransaction } from "./monthly";
+import { buildMonthlyReportPdf, type ReportBusinessProfile, type ReportChannel, type ReportTransaction } from "./monthly";
 
 /**
  * Extra data for the full monthly report (Tahap 6, SPEC 5.1). When present on a monthly
@@ -14,6 +14,8 @@ import { buildMonthlyReportPdf, type ReportChannel, type ReportTransaction } fro
  * basic one-page layout (annual reports, older callers).
  */
 export interface MonthlyReportDetails {
+  /** Business profile read at seal time (TASKS langkah B3); null or absent = no profile block. */
+  profile?: ReportBusinessProfile | null;
   network: string;
   contractAddress: string | null;
   openingCash: number;
