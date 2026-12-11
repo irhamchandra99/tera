@@ -42,7 +42,8 @@ export function LoginForm(p: LoginFormProps) {
       <button type="submit" disabled={p.submitting} data-testid="login-submit">
         {p.submitting ? T.login.submitting : T.login.submit}
       </button>
-      <p>
+      <p className="auth-switch">
+        {T.login.toSignupPrompt}{" "}
         <Link href="/signup" data-testid="to-signup">
           {T.login.toSignup}
         </Link>

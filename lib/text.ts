@@ -23,6 +23,14 @@ export const T = {
     locked: "Terkunci",
   },
 
+  // Panel kiri halaman masuk, daftar, dan onboarding.
+  auth: {
+    heroPill: "Pembukuan UMKM yang bisa dibuktikan",
+    heroTitle: "Catat hari ini, segel di akhir bulan.",
+    heroText: "Laporan keuanganmu bisa diperiksa sendiri oleh mitra, pemberi modal, dan bank lewat QR.",
+    footnote: "Techcomfest 2027 · Mendukung SDG 8",
+  },
+
   login: {
     title: "Masuk ke Tera",
     email: "Email",
@@ -34,17 +42,20 @@ export const T = {
     rateLimited: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
     network: "Tidak bisa terhubung. Periksa koneksi internet lalu coba lagi.",
     emptyFields: "Isi email dan kata sandi.",
-    toSignup: "Belum punya akun? Daftar",
+    toSignupPrompt: "Belum punya akun?",
+    toSignup: "Daftar",
   },
 
   signup: {
     title: "Daftar akun Tera",
+    subtitle: "Gratis. Cukup email dan kata sandi.",
     email: "Email",
     password: "Kata sandi (minimal 8 karakter)",
     passwordConfirm: "Ulangi kata sandi",
     submit: "Daftar",
     submitting: "Memproses...",
-    toLogin: "Sudah punya akun? Masuk",
+    toLoginPrompt: "Sudah punya akun?",
+    toLogin: "Masuk",
     emptyFields: "Isi email dan kata sandi.",
     invalidEmail: "Format email tidak valid.",
     passwordTooShort: "Kata sandi minimal 8 karakter.",

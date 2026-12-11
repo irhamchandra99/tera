@@ -21,6 +21,7 @@ export function SignupForm(p: SignupFormProps) {
   return (
     <form className="login-form" onSubmit={p.onSubmit} noValidate data-testid="signup-form">
       <h1>{T.signup.title}</h1>
+      <p className="form-subtitle">{T.signup.subtitle}</p>
       <label>
         {T.signup.email}
         <input type="email" autoComplete="email" value={p.email} onChange={(e) => p.onEmailChange(e.target.value)} data-testid="signup-email" />
@@ -44,7 +45,8 @@ export function SignupForm(p: SignupFormProps) {
       <button type="submit" disabled={p.submitting} data-testid="signup-submit">
         {p.submitting ? T.signup.submitting : T.signup.submit}
       </button>
-      <p>
+      <p className="auth-switch">
+        {T.signup.toLoginPrompt}{" "}
         <Link href="/login" data-testid="to-login">
           {T.signup.toLogin}
         </Link>

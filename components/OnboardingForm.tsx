@@ -17,7 +17,7 @@ export function OnboardingForm(p: OnboardingFormProps) {
   return (
     <form className="login-form" onSubmit={p.onSubmit} noValidate data-testid="onboarding-form">
       <h1>{T.onboarding.title}</h1>
-      <p>{T.onboarding.intro}</p>
+      <p className="form-subtitle">{T.onboarding.intro}</p>
       <label>
         {T.onboarding.name}
         <input type="text" maxLength={100} value={p.values.name} onChange={(e) => p.onChange("name", e.target.value)} data-testid="onboarding-name" />

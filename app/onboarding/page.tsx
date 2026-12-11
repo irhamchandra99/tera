@@ -5,6 +5,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { AuthLayout } from "@/components/AuthLayout";
 import { Notice } from "@/components/Notice";
 import { OnboardingDone } from "@/components/OnboardingDone";
 import { OnboardingForm } from "@/components/OnboardingForm";
@@ -27,25 +28,35 @@ export default function OnboardingPage() {
 
   if (form.done) {
     return (
-      <main>
-        <OnboardingDone />
-      </main>
+      <AuthLayout>
+        <main>
+          <OnboardingDone />
+        </main>
+      </AuthLayout>
     );
   }
 
   if (session.status !== "signed-in" || business.status === "loading" || business.status === "ready") {
-    return <main data-testid="page-loading">{T.common.loading}</main>;
+    return (
+      <AuthLayout>
+        <main data-testid="page-loading">{T.common.loading}</main>
+      </AuthLayout>
+    );
   }
   if (business.status === "error") {
     return (
-      <main>
-        <Notice kind="error" message={business.message} testId="business-error" />
-      </main>
+      <AuthLayout>
+        <main>
+          <Notice kind="error" message={business.message} testId="business-error" />
+        </main>
+      </AuthLayout>
     );
   }
   return (
-    <main>
-      <OnboardingForm values={form.values} errors={form.errors} saving={form.saving} error={form.error} onChange={form.change} onSubmit={form.submit} />
-    </main>
+    <AuthLayout>
+      <main>
+        <OnboardingForm values={form.values} errors={form.errors} saving={form.saving} error={form.error} onChange={form.change} onSubmit={form.submit} />
+      </main>
+    </AuthLayout>
   );
 }

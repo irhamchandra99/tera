@@ -599,11 +599,142 @@ figure { margin: 0 0 20px; }
    6. Halaman per halaman
    ========================================================================= */
 
-/* --- Masuk, daftar, onboarding --- */
-.login-form { max-width: 440px; margin: 48px auto; }
-.login-form h1 { font-size: 26px; }
+/* --- Masuk, daftar, onboarding (components/AuthLayout.tsx, artboard "Masuk") ---
+   Desktop: panel hero gelap kiri + form kanan di atas pola kisi. Ponsel (< 900px): panel kiri disembunyikan. */
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* Panel kiri */
+.auth-hero {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 600px;
+  overflow: hidden;
+  color: #FFFFFF;
+}
+/* Lapisan gelap di atas latar hero, di bawah konten: atas dan tepi lebih gelap. */
+.auth-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #020C07 0%, rgba(2,12,7,0.8) 22%, rgba(2,12,7,0.2) 60%, transparent 80%),
+    linear-gradient(90deg, rgba(2,12,7,0.85) 0%, transparent 30%, transparent 75%, rgba(2,12,7,0.7) 100%);
+}
+.auth-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 40px 48px;
+}
+.auth-logo { display: block; align-self: flex-start; width: auto; height: 32px; }
+.auth-hero-copy { margin-top: auto; max-width: 460px; }
+.auth-pill {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: var(--radius-pill);
+  background: rgba(255,255,255,0.06);
+  color: #CFE6D8;
+  font-size: 12px;
+  font-weight: 600;
+}
+.auth-hero-title {
+  margin: 0 0 14px;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+.auth-hero-text { margin: 0; font-size: 15px; color: #CFE6D8; }
+
+.auth-hero-foot { margin: 28px 0 0; font-size: 12px; color: #9FC4AF; }
+
+/* Sisi kanan: pola kisi + cahaya hijau buram di kanan atas. */
+.auth-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 40px 24px;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(11,31,20,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11,31,20,0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.auth-side::before {
+  content: "";
+  position: absolute;
+  top: 12%;
+  right: 10%;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(34,197,94,0.14);
+  filter: blur(70px);
+  pointer-events: none;
+}
+.auth-side > * { position: relative; z-index: 1; }
+.auth-side > main { width: 100%; max-width: 420px; padding: 0; }
+.auth-logo-mobile { display: none; }
+
+/* Kartu form (dipakai juga oleh onboarding). */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 28px;
+  border-color: rgba(34,197,94,0.25);
+  box-shadow: 0 0 80px rgba(34,197,94,0.15);
+}
+.login-form > * { margin: 0; }
+.login-form h1 { font-size: 24px; }
+.login-form .form-subtitle { margin-top: -8px; font-size: 14px; color: var(--text-muted); }
+.login-form label { margin: 0; }
 .login-form button[type="submit"],
-.login-form .button { width: 100%; margin: 4px 0 12px; }
+.login-form .button { width: 100%; }
+.auth-switch { font-size: 14px; color: var(--text-muted); text-align: center; }
+.auth-switch a { font-weight: 600; color: var(--primary); text-decoration: underline; }
+.done-actions { margin: 0; }
+.done-icon {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+
+@media (max-width: 899px) {
+  .auth-layout { display: block; }
+  .auth-hero { display: none; }
+  .auth-side { justify-content: flex-start; min-height: 100vh; padding: 28px 16px 40px; }
+  /* Rata kiri sejajar tepi kartu form (lebar maks 420px, di tengah). */
+  .auth-logo-mobile {
+    display: block;
+    align-self: flex-start;
+    width: auto;
+    height: 32px;
+    margin: 0 0 24px max(0px, calc((100% - 420px) / 2));
+  }
+  .login-form { padding: 22px 18px; }
+}
 
 /* --- Pemilih bulan --- */
 .month-picker {
@@ -875,8 +1006,8 @@ figure { margin: 0 0 20px; }
   to { transform: rotate(360deg); }
 }
 @keyframes shimmer {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
+  0% { filter: brightness(0.75); }
+  100% { filter: brightness(1.35); }
 }
 @keyframes sweep {
   to { transform: translateX(400%); }
@@ -905,30 +1036,23 @@ main { animation: fade-in 200ms ease-out both; }
 .hero-bg * { pointer-events: none; }
 .hero-bg > * { position: absolute; }
 
-/* Kolom kaca: 28 kolom, gradasi per kolom lewat --col-bg, berkilau di lapisan ::before. */
+/* Kolom kaca: 28 kolom, gradasi per kolom lewat --col-bg, berkilau lewat filter brightness
+   pada .col (samakan dengan mockup, DESIGN.md 8.1 butir 3). */
 .hero-bg .cols { inset: 0; display: flex; }
 .hero-bg .col {
   position: relative;
   flex: 1;
+  background: var(--col-bg);
   border-right: 1px solid rgba(255,255,255,0.05);
   box-shadow: inset 1px 0 0 rgba(255,255,255,0.06);
+  animation: shimmer 7s ease-in-out infinite alternate;
+  animation-delay: var(--col-delay, 0s);
 }
-.hero-bg .col::before,
 .hero-bg .col::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-}
-.hero-bg .col::before {
-  top: 0;
-  bottom: 0;
-  background: var(--col-bg);
-  opacity: 0.8;
-  animation: shimmer 7s ease-in-out infinite alternate;
-  animation-delay: var(--col-delay, 0s);
-}
-.hero-bg .col::after {
   bottom: 0;
   height: 46%;
   background: linear-gradient(180deg, transparent, rgba(255,255,255,0.08));
@@ -997,7 +1121,7 @@ main { animation: fade-in 200ms ease-out both; }
 
 /* --- Gerak dikurangi: konten langsung tampil, latar hero diam (gradasi tetap terlihat) --- */
 @media (prefers-reduced-motion: reduce) {
-  .hero-bg .col::before,
+  .hero-bg .col,
   .hero-bg .glow { animation: none; }
   .hero-bg .sweep { display: none; }
   .reveal-ready [data-reveal] { opacity: 1 !important; transform: none !important; transition: none; }

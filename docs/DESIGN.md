@@ -194,10 +194,8 @@ Lapisan dari bawah ke atas, semua `position: absolute; inset: 0; pointer-events:
    // animation-delay: -((i * 0.73) % 7)s
    ```
    Kilau bawah tiap kolom lewat `::after` (46% tinggi, `linear-gradient(180deg, transparent, rgba(255,255,255,0.08))`).
-3. **Animasi kolom "berkilau":** `@keyframes shimmer { from { opacity: .55 } to { opacity: 1 } }`,
-   `7s ease-in-out infinite alternate`, diterapkan ke **lapisan `::before` tiap kolom** yang berisi gradasi tadi
-   (lebih ringan daripada `filter: brightness` pada 28 elemen). Gradasi per kolom dikirim lewat variabel CSS
-   `--col-bg` di `style`. Delay berbeda per kolom → gelombang acak.
+3. **Animasi kolom "berkilau" (samakan persis dengan mockup):** gradasi dipasang langsung sebagai `background` tiap `.col` (lewat `--col-bg`), lalu `.col` dianimasikan `@keyframes shimmer { 0% { filter: brightness(.75) } 100% { filter: brightness(1.35) } }`, `7s ease-in-out infinite alternate`, dengan `animation-delay` per kolom. Jangan diganti `opacity` pada `::before`: hasilnya lebih redup dan kurang kontras dari mockup. Delay berbeda per kolom → gelombang acak.
+   Di panel kiri halaman masuk/daftar/onboarding tambahkan lapisan gelap di atas latar (di bawah konten): `linear-gradient(180deg, #020C07 0%, rgba(2,12,7,.8) 22%, rgba(2,12,7,.2) 60%, transparent 80%), linear-gradient(90deg, rgba(2,12,7,.85) 0%, transparent 30%, transparent 75%, rgba(2,12,7,.7) 100%)`.
 4. **Sapuan cahaya (`.sweep`):** pita 35% lebar, `linear-gradient(90deg, transparent, rgba(180,255,210,0.10), transparent)`,
    mulai `left: -35%`, `@keyframes sweep { to { transform: translateX(400%) } }`, `11s linear infinite`.
 5. **Cahaya bawah bernapas (`.glow`):** `left: 15%; right: 15%; bottom: -25%; height: 75%`,

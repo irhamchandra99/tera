@@ -2,6 +2,7 @@
 /** Login page: glue between useLogin and LoginForm. */
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { AuthLayout } from "@/components/AuthLayout";
 import { LoginForm } from "@/components/LoginForm";
 import { useLogin } from "@/lib/client/use-login";
 import { useSession } from "@/lib/client/use-session";
@@ -16,19 +17,27 @@ export default function LoginPage() {
     if (session.status === "signed-in") router.replace("/dashboard");
   }, [session.status, router]);
 
-  if (session.status !== "signed-out") return <main data-testid="page-loading">{T.common.loading}</main>;
+  if (session.status !== "signed-out") {
+    return (
+      <AuthLayout>
+        <main data-testid="page-loading">{T.common.loading}</main>
+      </AuthLayout>
+    );
+  }
 
   return (
-    <main>
-      <LoginForm
-        email={login.email}
-        password={login.password}
-        submitting={login.submitting}
-        error={login.error}
-        onEmailChange={login.setEmail}
-        onPasswordChange={login.setPassword}
-        onSubmit={login.submit}
-      />
-    </main>
+    <AuthLayout>
+      <main>
+        <LoginForm
+          email={login.email}
+          password={login.password}
+          submitting={login.submitting}
+          error={login.error}
+          onEmailChange={login.setEmail}
+          onPasswordChange={login.setPassword}
+          onSubmit={login.submit}
+        />
+      </main>
+    </AuthLayout>
   );
 }
