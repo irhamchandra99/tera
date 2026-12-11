@@ -95,8 +95,9 @@ code {
 /* Fokus keyboard selalu terlihat (DESIGN.md bagian 5). */
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
-/* Latar pola terang untuk konten aplikasi (DESIGN.md bagian 4). */
-.pat {
+/* Latar pola terang untuk konten aplikasi (DESIGN.md bagian 4). Juga dipasang di <main> dalam .app-shell. */
+.pat,
+.app-shell > main {
   background-color: var(--bg);
   background-image:
     radial-gradient(38% 28% at 92% 4%, rgba(34,197,94,0.22), transparent 70%),
@@ -426,7 +427,9 @@ td.amount.negative { color: var(--danger); }
 }
 
 /* =========================================================================
-   5. Tata letak aplikasi (sementara: bar atas; sidebar menyusul di Fase 3)
+   5. Tata letak aplikasi (DESIGN.md bagian 6)
+   Desktop >= 900px: sidebar kiri 240px + konten .pat.
+   Ponsel < 900px: bar atas tipis + <nav> yang sama menjadi tab bar bawah tetap.
    ========================================================================= */
 main {
   max-width: 1120px;
@@ -440,19 +443,42 @@ figure { margin: 0 0 20px; }
   main { padding: 20px 16px 40px; }
 }
 
+/* --- Kerangka --- */
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.app-shell > main {
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  /* Isi tetap maksimum 1120px, latar .pat memenuhi kolom kanan. */
+  padding: 28px max(32px, calc((100% - 1120px) / 2)) 48px;
+}
+
+/* --- Sidebar --- */
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1100; /* di atas kontrol peta Leaflet (z-index 1000) */
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  padding: 12px 24px;
+  flex-direction: column;
+  gap: 24px;
+  height: 100vh;
+  padding: 24px 16px 20px;
+  overflow-y: auto;
   background: var(--side-bg);
   color: var(--side-text);
 }
-.app-header .app-name { color: #FFFFFF; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-.app-header .business-name { color: #FFFFFF; font-weight: 600; }
-.app-header nav { display: flex; flex-wrap: wrap; gap: 4px; }
-.app-header nav a {
+.app-header .app-name { display: block; padding: 4px 12px 0; }
+.app-logo { display: block; width: auto; height: 26px; }
+
+.app-nav { display: flex; flex-direction: column; gap: 4px; }
+.app-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 11px 12px;
   border-radius: var(--radius-sm);
   color: var(--side-text);
@@ -461,19 +487,113 @@ figure { margin: 0 0 20px; }
   text-decoration: none;
   transition: background-color 150ms, color 150ms;
 }
-.app-header nav a:hover { background: rgba(255,255,255,0.05); color: #FFFFFF; }
-.app-header nav a[aria-current="page"] { background: var(--side-active-bg); color: var(--side-active-text); font-weight: 600; }
+.app-nav a:hover { background: rgba(255,255,255,0.05); color: #FFFFFF; }
+.app-nav a[aria-current="page"] { background: var(--side-active-bg); color: var(--side-active-text); font-weight: 600; }
+.nav-icon { flex: none; }
+
 .app-header a:focus-visible,
-.app-header button:focus-visible { outline-color: var(--accent-bright); }
-.app-header .user-email { margin-left: auto; font-size: 13px; overflow-wrap: anywhere; }
-.app-header button {
+.app-header button:focus-visible { outline-color: var(--accent-bright); outline-offset: 2px; }
+
+/* Kotak usaha + email + Keluar di bawah sidebar. */
+.app-account {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.04);
+}
+.app-account .business-name { color: #FFFFFF; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.app-account .user-email { font-size: 12px; overflow-wrap: anywhere; }
+.app-account button {
+  justify-content: flex-start;
   min-height: 40px;
-  padding: 8px 14px;
+  margin-top: 10px;
+  padding: 8px 12px;
   background: rgba(255,255,255,0.08);
   border-color: rgba(255,255,255,0.18);
   color: #FFFFFF;
+  font-size: 14px;
 }
-.app-header button:hover { background: rgba(255,255,255,0.14); color: #FFFFFF; }
+.app-account button:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.24); color: #FFFFFF; }
+
+/* --- Ponsel: bar atas + tab bar bawah --- */
+@media (max-width: 899px) {
+  .app-shell { display: block; }
+  .app-shell > main {
+    padding: 20px 16px calc(64px + env(safe-area-inset-bottom) + 24px);
+  }
+
+  .app-header {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    height: auto;
+    min-height: 56px;
+    padding: 8px 12px 8px 16px;
+    overflow: visible;
+  }
+  .app-header .app-name { flex: none; padding: 0; }
+  .app-logo { height: 20px; }
+
+  .app-account {
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .app-account .business-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .app-account .user-email { display: none; }
+  .app-account button { flex: none; margin: 0; min-height: 40px; padding: 8px 10px; }
+
+  /* Tab bar bawah: <nav> yang sama, posisi tetap. */
+  .app-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    flex-direction: row;
+    gap: 0;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 0 4px env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px rgba(16,40,28,0.06);
+  }
+  .app-nav a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 6px 2px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .app-nav a:hover { background: var(--surface-muted); color: var(--text); }
+  .app-nav a[aria-current="page"] { background: none; color: var(--primary); }
+  .app-nav a[aria-current="page"] .nav-icon { color: var(--primary); }
+  .app-nav a:focus-visible { outline-color: var(--primary); outline-offset: -2px; }
+  .nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
 
 /* =========================================================================
    6. Halaman per halaman

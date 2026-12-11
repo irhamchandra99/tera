@@ -56,8 +56,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         : null;
   return (
     <AppContextProvider value={{ userId: session.userId, email: session.email, business: business.business, logout: onLogout, reloadBusiness: business.reload }}>
-      <AppHeader businessName={business.business.name} email={session.email} current={current} onLogout={onLogout} />
-      <main>{children}</main>
+      <div className="app-shell">
+        <AppHeader businessName={business.business.name} email={session.email} current={current} onLogout={onLogout} />
+        <main>{children}</main>
+      </div>
     </AppContextProvider>
   );
 }

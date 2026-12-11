@@ -12,6 +12,7 @@ export const T = {
     profile: "Profil usaha",
     logout: "Keluar",
     signedInAs: "Masuk sebagai",
+    menuLabel: "Menu utama",
   },
 
   common: {
