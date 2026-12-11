@@ -743,9 +743,10 @@ figure { margin: 0 0 20px; }
 
 /* =========================================================================
    8. Gerak (DESIGN.md bagian 8)
-   Halaman aplikasi: fade-in singkat, transisi hover 150ms.
-   Komponen hero dan reveal ditambahkan di Fase 2.
+   Hanya transform dan opacity (filter hanya di hero). Semua mati di reduced-motion.
    ========================================================================= */
+
+/* --- Keyframes --- */
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -753,8 +754,134 @@ figure { margin: 0 0 20px; }
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+@keyframes shimmer {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@keyframes sweep {
+  to { transform: translateX(400%); }
+}
+@keyframes napas {
+  from { opacity: 0.65; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+@keyframes floaty {
+  50% { transform: translateY(-6px); }
+}
 
+/* --- Halaman aplikasi: fade-in singkat --- */
 main { animation: fade-in 200ms ease-out both; }
+
+/* --- Latar hero (components/motion/HeroBackground.tsx, DESIGN.md 8.1) ---
+   Induk .hero-bg wajib position: relative; isi hero di atasnya pakai position: relative; z-index: 1. */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--hero-1) 0%, var(--hero-2) 45%, var(--hero-3) 100%);
+}
+.hero-bg,
+.hero-bg * { pointer-events: none; }
+.hero-bg > * { position: absolute; }
+
+/* Kolom kaca: 28 kolom, gradasi per kolom lewat --col-bg, berkilau di lapisan ::before. */
+.hero-bg .cols { inset: 0; display: flex; }
+.hero-bg .col {
+  position: relative;
+  flex: 1;
+  border-right: 1px solid rgba(255,255,255,0.05);
+  box-shadow: inset 1px 0 0 rgba(255,255,255,0.06);
+}
+.hero-bg .col::before,
+.hero-bg .col::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.hero-bg .col::before {
+  top: 0;
+  bottom: 0;
+  background: var(--col-bg);
+  opacity: 0.8;
+  animation: shimmer 7s ease-in-out infinite alternate;
+  animation-delay: var(--col-delay, 0s);
+}
+.hero-bg .col::after {
+  bottom: 0;
+  height: 46%;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.08));
+}
+
+/* Sapuan cahaya. */
+.hero-bg .sweep {
+  top: 0;
+  bottom: 0;
+  left: -35%;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(180,255,210,0.10), transparent);
+  animation: sweep 11s linear infinite;
+}
+
+/* Cahaya bawah bernapas. */
+.hero-bg .glow {
+  left: 15%;
+  right: 15%;
+  bottom: -25%;
+  height: 75%;
+  background: radial-gradient(50% 50% at 50% 100%, rgba(61,220,132,0.55), transparent 70%);
+  filter: blur(30px);
+  animation: napas 6s ease-in-out infinite alternate;
+}
+
+/* Potongan setengah heksagon (prop notch, hanya hero landing). Hero perlu padding-bottom: 136px. */
+.hero-bg .notch,
+.hero-bg .notch-edge {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%);
+}
+.hero-bg .notch {
+  width: min(560px, 70%);
+  height: 90px;
+  background: var(--bg);
+}
+.hero-bg .notch-edge {
+  width: calc(min(560px, 70%) + 6px);
+  height: 93px;
+  background: linear-gradient(180deg, rgba(120,255,180,0.55), rgba(61,220,132,0.15));
+  filter: blur(1px);
+}
+
+/* Jeda semua animasi saat hero tidak terlihat atau tab tidak aktif (PauseWhenHidden). */
+[data-paused],
+[data-paused] *,
+[data-paused] *::before,
+[data-paused] *::after { animation-play-state: paused !important; }
+
+/* --- Muncul saat scroll (components/motion/Reveal.tsx, DESIGN.md 8.3) ---
+   Elemen hanya disembunyikan bila pembungkusnya punya reveal-ready (konten tetap tampil tanpa JS). */
+.reveal-ready [data-reveal]:not(.is-visible) { opacity: 0; transform: translateY(24px); }
+.reveal-ready [data-reveal="fade"]:not(.is-visible) { transform: none; }
+.reveal-ready [data-reveal="scale"]:not(.is-visible) { transform: translateY(16px) scale(0.96); }
+.reveal-ready [data-reveal="left"]:not(.is-visible) { transform: translateX(-24px); }
+.reveal-ready [data-reveal="right"]:not(.is-visible) { transform: translateX(24px); }
+.reveal-ready [data-reveal="line"]:not(.is-visible) { transform: scaleX(0); opacity: 1; }
+[data-reveal] {
+  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+[data-reveal="line"] { transform-origin: left; transition-duration: 900ms; }
+
+/* --- Gerak dikurangi: konten langsung tampil, latar hero diam (gradasi tetap terlihat) --- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg .col::before,
+  .hero-bg .glow { animation: none; }
+  .hero-bg .sweep { display: none; }
+  .reveal-ready [data-reveal] { opacity: 1 !important; transform: none !important; transition: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
