@@ -407,8 +407,7 @@ td.amount.negative { color: var(--danger); }
 .pdf-check,
 .verify-result,
 .public-profile,
-.profile-completeness,
-.profile-form fieldset,
+.profile-card,
 .login-form {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -427,8 +426,7 @@ td.amount.negative { color: var(--danger); }
   .pdf-check,
   .verify-result,
   .public-profile,
-  .profile-completeness,
-  .profile-form fieldset,
+  .profile-card,
   .login-form { padding: 18px 16px; }
 }
 
@@ -1490,40 +1488,192 @@ figure { margin: 0 0 20px; }
   .report-actions button { flex: 1; min-height: 44px; }
 }
 
-/* --- Profil usaha. Peta Leaflet wajib punya tinggi tetap. --- */
-.profile-form { max-width: 760px; }
-.profile-form fieldset { margin: 0 0 20px; padding: 22px 24px 8px; }
-.profile-form legend {
-  float: left;
-  width: 100%;
-  margin: 0 0 14px;
-  padding: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text);
-}
-.profile-form legend + * { clear: both; }
-.profile-form .toggle {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  color: var(--text);
-}
-.profile-form button[type="submit"] { min-width: 180px; }
-.profile-completeness { margin: 0 0 20px; }
-.profile-completeness progress { max-width: 100%; margin: 4px 0 10px; }
-.profile-completeness p:last-child { margin-bottom: 0; }
-.profile-map-block { margin: 0 0 16px; }
-.profile-map {
-  height: 18rem;
-  width: 100%;
-  margin: 8px 0 10px;
-  border: 1px solid var(--border-strong);
+/* --- Profil usaha (docs/mockup/Profil.dc.html) --- */
+.profile-form .page-head { margin-bottom: 20px; }
+.profile-form .page-subtitle { max-width: 720px; font-size: 16px; line-height: 1.25; }
+.profile-optional { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+
+/* >= 900px: form kiri, kelengkapan dan tombol simpan menempel di kanan.
+   < 900px: satu kolom; tombol simpan menempel di bawah layar, di atas tab bar. */
+.profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 20px; }
+.profile-main,
+.profile-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.profile-side { position: sticky; top: 24px; }
+/* Di layar pendek tombol tetap terlihat walau kartu di atasnya lebih tinggi dari layar. */
+.profile-save { position: sticky; bottom: 16px; z-index: 1; }
+.profile-save > button { width: 100%; min-height: 50px; padding: 14px; border-radius: 12px; }
+.profile-save > button:disabled { opacity: 1; background: #7FB694; border-color: #7FB694; }
+.profile-messages {
+  position: sticky;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.profile-messages .notice { margin: 0; }
+@media (min-width: 1160px) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr) 280px; }
+}
+@media (max-width: 899px) {
+  .profile-page { margin-bottom: 0; }
+  /* Isian yang difokus tidak tertutup tombol simpan yang menempel. */
+  .profile-form :is(input, select, textarea, button) { scroll-margin-bottom: 160px; }
+  .profile-layout { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .profile-main,
+  .profile-side { display: contents; }
+  .profile-side > * { order: 1; }
+  .profile-messages { order: 2; bottom: calc(64px + env(safe-area-inset-bottom) + 84px); }
+  .profile-side > .profile-save {
+    order: 3;
+    bottom: 0;
+    z-index: 3;
+    /* Selebar layar; margin bawah negatif menutup padding <main> supaya tidak ada celah di akhir halaman. */
+    margin: 0 -16px calc(-88px - env(safe-area-inset-bottom));
+    padding: 12px 16px calc(64px + env(safe-area-inset-bottom) + 12px);
+    background: var(--surface);
+    box-shadow: 0 -6px 20px rgba(16,40,28,0.08);
+  }
+}
+
+/* Kartu */
+.profile-card { margin: 0; padding: 24px; }
+.profile-card h2,
+.profile-card p { margin: 0; }
+.profile-card h2 { font-size: 17px; line-height: 1.25; }
+.profile-side .profile-card { padding: 22px; }
+.profile-side .profile-card h2 { font-size: 16px; }
+.profile-card-head { display: flex; align-items: center; gap: 12px; }
+.profile-card-head p { margin-top: 2px; font-size: 13px; line-height: 1.25; color: var(--text-muted); }
+.profile-card-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+.profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 18px; }
+.profile-fields > label { margin: 0; min-width: 0; line-height: 1.25; }
+.profile-fields input,
+.profile-fields select,
+.profile-fields textarea { line-height: 1.25; }
+.profile-fields textarea { min-height: 83px; }
+.profile-fields > .is-wide { grid-column: 1 / -1; }
+.profile-fields .hint { font-size: 12px; font-weight: 400; line-height: 1.5; }
+.profile-fields .hint.is-count { text-align: right; }
+
+/* "@" di depan kolom Instagram. */
+.input-prefix { position: relative; display: block; }
+.input-prefix > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; font-weight: 400; color: var(--text-muted); pointer-events: none; }
+.input-prefix > input { padding-left: 34px; }
+
+/* Peta. Elemen .profile-map diisi Leaflet dan wajib punya tinggi tetap. */
+.profile-map-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.profile-map-title { font-size: 13px; line-height: 1.25; font-weight: 500; color: var(--text-label); }
+.profile-map-block .notice { margin: 0; }
+.profile-map-frame { position: relative; }
+.profile-map {
+  position: relative;
+  isolation: isolate; /* lapisan Leaflet (z-index sampai 1000) tidak menutupi pesan dan tab bar */
+  width: 100%;
+  height: 220px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: #EEF3EC;
   overflow: hidden;
 }
+.profile-map-frame > .profile-map-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-muted); pointer-events: none; }
+.profile-map.leaflet-container { background: #EEF3EC; font-family: var(--font-sans), system-ui, sans-serif; }
+.profile-map .leaflet-bar.leaflet-control-zoom { border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: none; overflow: hidden; }
+.profile-map .leaflet-bar.leaflet-control-zoom a { width: 32px; height: 32px; border-bottom-color: var(--border); background: var(--surface); color: var(--text); font: 400 18px/31px var(--font-sans), system-ui, sans-serif; }
+.profile-map .leaflet-bar.leaflet-control-zoom a:hover { background: var(--surface-muted); }
+.profile-map .leaflet-bar.leaflet-control-zoom a:focus-visible { outline-offset: -2px; }
+/* Atribusi OpenStreetMap wajib terlihat: hanya ditata, tidak disembunyikan. */
+.profile-map .leaflet-control-attribution { margin: 0 6px 4px 0; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.85); color: var(--text-muted); font-size: 10px; line-height: 1.5; }
+.profile-map .leaflet-control-attribution a { color: var(--primary); }
+/* Penanda memakai hijau merek (warna bawaannya atribut SVG dari use-leaflet-map.ts). */
+.profile-map path.leaflet-interactive { stroke: #FFFFFF; fill: var(--primary); fill-opacity: 1; }
+.profile-map-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.profile-map-foot > p { font-size: 12px; line-height: 1.5; color: var(--text-muted); }
 .profile-map-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-map-actions button { min-height: 40px; padding: 9px 14px; font-size: 13px; font-weight: 400; }
+.profile-map-actions svg { flex: none; color: var(--primary); }
+
+/* Profil publik: checkbox asli yang ditata seperti sakelar. */
+.profile-public { display: flex; align-items: flex-start; gap: 18px; }
+.profile-public.is-on { border-color: rgba(34,197,94,0.35); }
+.profile-public h2 label { display: inline; margin: 0; font: inherit; color: inherit; cursor: pointer; }
+.profile-public p { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+.profile-public input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  display: block;
+  width: 52px;
+  height: 30px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: #8A978F;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.profile-public input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+  transition: transform 150ms;
+}
+.profile-public input[type="checkbox"]:checked { background: var(--primary); }
+.profile-public input[type="checkbox"]:checked::before { transform: translateX(22px); }
+/* Mode kontras tinggi menghapus latar: kembalikan checkbox bawaan browser. */
+@media (forced-colors: active) {
+  .profile-public input[type="checkbox"] { appearance: auto; }
+  .profile-public input[type="checkbox"]::before { content: none; }
+}
+
+/* Kelengkapan */
+.completeness-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+/* 24px (mockup 26px) supaya "100%" tetap sebaris dengan judulnya di kolom 280px. */
+@media (min-width: 1160px) { .completeness-head h2 { white-space: nowrap; } }
+.completeness-head .value { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; color: var(--primary); }
+.profile-completeness progress { display: block; height: 10px; margin-top: 12px; background: var(--border); }
+.profile-completeness progress::-webkit-progress-bar { background: var(--border); }
+.profile-completeness { --bar: linear-gradient(90deg, var(--accent), var(--primary)); }
+.profile-completeness.is-low { --bar: #A15C07; }
+.profile-completeness.is-mid { --bar: #CA8A04; }
+.profile-completeness progress::-webkit-progress-value { background: var(--bar); }
+.profile-completeness progress::-moz-progress-bar { background: var(--bar); }
+.profile-completeness .missing-title { margin-top: 14px; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--text-label); }
+.profile-completeness .missing-done { margin-top: 14px; font-size: 13px; color: var(--primary); }
+.missing-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.missing-list li { display: inline-block; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: #F1F4F1; font-size: 12px; line-height: 1.4; color: var(--text-label); }
+.missing-list li::first-letter { text-transform: uppercase; }
+
+/* Dipakai di mana? */
+.usage-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; }
+.usage-list li { display: flex; gap: 10px; }
+.usage-mark { flex: none; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--primary); }
+
+/* Kolom form sempit: satu isian per baris (ponsel, dan 900-1159px saat kolom kanan tampil). */
+@media (max-width: 599px), (min-width: 900px) and (max-width: 1159px) {
+  .profile-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  .profile-card,
+  .profile-side .profile-card { padding: 18px 16px; }
+  .profile-public { gap: 14px; }
+  .profile-map-actions { width: 100%; }
+  .profile-map-actions button { flex: 1 1 auto; min-height: 44px; }
+}
 
 /* --- Verifikasi publik --- */
 .verify-page > .app-name {

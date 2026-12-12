@@ -20,7 +20,8 @@ export default function ProfilePage() {
 
   if (profile.status === "error") {
     return (
-      <section data-testid="profile-page">
+      <section className="profile-page" data-testid="profile-page">
+        <h1>{T.profile.title}</h1>
         <Notice kind="error" message={profile.loadError} testId="profile-load-error" />
         <button type="button" onClick={profile.reload}>
           {T.common.retry}
@@ -30,13 +31,16 @@ export default function ProfilePage() {
   }
   if (profile.status === "loading") {
     return (
-      <section data-testid="profile-page">
-        <p data-testid="profile-loading">{T.common.loading}</p>
+      <section className="profile-page" data-testid="profile-page">
+        <h1>{T.profile.title}</h1>
+        <p className="loading-card" data-testid="profile-loading">
+          {T.common.loading}
+        </p>
       </section>
     );
   }
   return (
-    <section data-testid="profile-page">
+    <section className="profile-page" data-testid="profile-page">
       <ProfileForm
         values={profile.values}
         errors={profile.errors}
