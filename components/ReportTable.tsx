@@ -1,4 +1,9 @@
-/** List of reports with status, docId, and Etherscan link. Display only. */
+/**
+ * Daftar laporan: baris ringkas (pola yang sama dengan daftar transaksi) supaya tujuh informasi per
+ * laporan muat tanpa digeser ke samping. Status, ID dokumen, tautan Etherscan, aksi. Display only.
+ */
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { T } from "@/lib/text";
 import { etherscanTxUrl, monthLabel, shortHash } from "@/lib/client/format";
 import type { ReportItem } from "@/lib/client/data";
@@ -18,6 +23,54 @@ export interface ReportTableProps {
   downloading: string | null;
   downloadErrors: Record<string, string>;
   onDownload: (period: string) => void;
+  /** Laporan yang baru saja disegel: barisnya diberi latar hijau samar. */
+  highlightDocId?: string | null;
+}
+
+/** Ikon garis buatan sendiri. */
+function Icon({ size, children }: { size: number; children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+type Tone = "sealed" | "pending" | "mismatch" | "other";
+
+const BADGE_ICON: Record<Tone, ReactNode> = {
+  sealed: <path d="m8 12.5 2.5 2.5L16 9.5" />,
+  pending: <path d="M12 7v5l3 2" />,
+  mismatch: <path d="m9 9 6 6M15 9l-6 6" />,
+  other: <path d="M12 11v5M12 7.6v.1" />,
+};
+
+/** Status laporan; hasil "Periksa data" yang berbeda mengalahkan "Tersegel". */
+function toneOf(status: string, check: DataCheckView | undefined): Tone {
+  if (status === "sealed") return check?.kind === "mismatch" ? "mismatch" : "sealed";
+  return status === "pending" ? "pending" : "other";
+}
+
+function sealedAtText(value: string): string {
+  return new Date(value).toLocaleString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export function ReportTable({
@@ -32,92 +85,118 @@ export function ReportTable({
   downloading,
   downloadErrors,
   onDownload,
+  highlightDocId = null,
 }: ReportTableProps) {
   return (
     <section className="report-list" data-testid="report-list">
       <h2>{T.reports.listTitle}</h2>
       {reports.length === 0 ? (
-        <p data-testid="report-empty">{T.reports.empty}</p>
+        <div className="empty-state">
+          <p data-testid="report-empty">{T.reports.empty}</p>
+          <p className="hint">{T.reports.emptyHint}</p>
+        </div>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{T.reports.kind}</th>
-              <th>{T.reports.period}</th>
-              <th>{T.reports.status}</th>
-              <th>{T.reports.docId}</th>
-              <th>{T.reports.tx}</th>
-              <th>{T.reports.sealedAt}</th>
-              <th>{T.reports.actions}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {reports.map((r) => {
-              const url = etherscanTxUrl(r.txHash);
-              const monthly = r.kind === "monthly";
-              return (
-                <tr key={r.id} data-testid="report-row" data-status={r.status} data-doc-id={r.docId}>
-                  <td>{T.reports.kinds[r.kind] ?? r.kind}</td>
-                  <td>{monthly ? monthLabel(r.period) : r.period}</td>
-                  <td data-testid="report-status">{T.reports.statuses[r.status] ?? r.status}</td>
-                  <td data-testid="report-doc-id">{r.docId}</td>
-                  <td>
-                    {url ? (
-                      <a href={url} target="_blank" rel="noopener noreferrer" data-testid="report-etherscan">
-                        {shortHash(r.txHash)}
-                      </a>
-                    ) : (
-                      "-"
+        <ul className="report-items">
+          {reports.map((r) => {
+            const url = etherscanTxUrl(r.txHash);
+            const monthly = r.kind === "monthly";
+            const check = monthly ? dataChecks[r.period] : undefined;
+            const tone = toneOf(r.status, check);
+            return (
+              <li
+                key={r.id}
+                className={`report-item report-${tone}${r.docId === highlightDocId ? " is-new" : ""}`}
+                data-testid="report-row"
+                data-status={r.status}
+                data-doc-id={r.docId}
+              >
+                <span className="report-icon" aria-hidden="true">
+                  <Icon size={18}>
+                    <path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5Z" />
+                    <path d="M13.5 3.5v5h5M9 13h6M9 16.5h4" />
+                  </Icon>
+                </span>
+                <div className="report-text">
+                  <div className="report-head">
+                    <h3>{monthly ? monthLabel(r.period) : r.period}</h3>
+                    <span className={`status-badge status-${tone}`}>
+                      <Icon size={14}>
+                        <circle cx="12" cy="12" r="9" />
+                        {BADGE_ICON[tone]}
+                      </Icon>
+                      <span data-testid="report-status">
+                        {tone === "mismatch" ? T.reports.statusMismatch : (T.reports.statuses[r.status] ?? r.status)}
+                      </span>
+                    </span>
+                  </div>
+                  <p className="report-meta">
+                    <span>{T.reports.kinds[r.kind] ?? r.kind}</span>
+                    <span>
+                      <span className="sr-only">{T.reports.docId}: </span>
+                      <Link href={`/v/${encodeURIComponent(r.docId)}`} data-testid="report-doc-id">
+                        {r.docId}
+                      </Link>
+                    </span>
+                    {url && (
+                      <span>
+                        <span className="sr-only">{T.reports.tx}: </span>
+                        <a href={url} target="_blank" rel="noopener noreferrer" data-testid="report-etherscan">
+                          {shortHash(r.txHash)}
+                          <span aria-hidden="true"> ↗</span>
+                        </a>
+                      </span>
                     )}
-                  </td>
-                  <td>{r.sealedAt ? new Date(r.sealedAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) : "-"}</td>
-                  <td>
-                    {r.status === "sealed" && (
-                      <>
-                        <button type="button" disabled={downloading !== null} onClick={() => onDownload(r.period)} data-testid="report-download">
-                          {downloading === r.period ? T.reports.downloadingPdf : T.reports.downloadPdf}
+                    {r.sealedAt && (
+                      <span>
+                        {T.reports.sealedAt} {sealedAtText(r.sealedAt)}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <div className="report-actions">
+                  {r.status === "sealed" && (
+                    <button type="button" disabled={downloading !== null} onClick={() => onDownload(r.period)} data-testid="report-download">
+                      {downloading === r.period ? T.reports.downloadingPdf : T.reports.downloadPdf}
+                    </button>
+                  )}
+                  {r.status === "sealed" && monthly && (
+                    <button
+                      type="button"
+                      className="btn-check"
+                      disabled={checkingData !== null}
+                      onClick={() => onCheckData(r.period)}
+                      data-testid="report-check-data"
+                    >
+                      {checkingData === r.period ? T.reports.checkingData : T.reports.checkData}
+                    </button>
+                  )}
+                  {r.status === "pending" && monthly && (
+                    <>
+                      <button type="button" disabled={busyPeriod !== null} onClick={() => onCheck(r.period)} data-testid="report-check">
+                        {T.reports.checkStatus}
+                      </button>
+                      {resendable.includes(r.period) && (
+                        <button type="button" disabled={busyPeriod !== null} onClick={() => onResend(r.period)} data-testid="report-resend">
+                          {T.reports.resend}
                         </button>
-                        {downloadErrors[r.period] && (
-                          <span className="data-check data-check-error" data-testid="report-download-error">
-                            {downloadErrors[r.period]}
-                          </span>
-                        )}
-                      </>
-                    )}
-                    {r.status === "sealed" && monthly && (
-                      <>
-                        <button type="button" disabled={checkingData !== null} onClick={() => onCheckData(r.period)} data-testid="report-check-data">
-                          {checkingData === r.period ? T.reports.checkingData : T.reports.checkData}
-                        </button>
-                        {dataChecks[r.period] && (
-                          <span
-                            className={`data-check data-check-${dataChecks[r.period]?.kind}`}
-                            data-testid="report-data-result"
-                            data-result={dataChecks[r.period]?.kind}
-                          >
-                            {dataChecks[r.period]?.message}
-                          </span>
-                        )}
-                      </>
-                    )}
-                    {r.status === "pending" && monthly && (
-                      <>
-                        <button type="button" disabled={busyPeriod !== null} onClick={() => onCheck(r.period)} data-testid="report-check">
-                          {T.reports.checkStatus}
-                        </button>
-                        {resendable.includes(r.period) && (
-                          <button type="button" disabled={busyPeriod !== null} onClick={() => onResend(r.period)} data-testid="report-resend">
-                            {T.reports.resend}
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                      )}
+                    </>
+                  )}
+                </div>
+                {r.status === "sealed" && downloadErrors[r.period] && (
+                  <p className="data-check data-check-error" role="alert" data-testid="report-download-error">
+                    {downloadErrors[r.period]}
+                  </p>
+                )}
+                {r.status === "sealed" && check && (
+                  <p className={`data-check data-check-${check.kind}`} role="status" data-testid="report-data-result" data-result={check.kind}>
+                    {check.message}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );

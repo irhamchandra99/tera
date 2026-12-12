@@ -286,8 +286,10 @@ export const T = {
 
   reports: {
     title: "Laporan",
+    subtitle: "Segel laporan bulanan dan kelola dokumen yang sudah disegel.",
     listTitle: "Daftar laporan",
     empty: "Belum ada laporan.",
+    emptyHint: "Segel laporan bulanan pertama lewat kartu di atas.",
     kind: "Jenis",
     period: "Periode",
     status: "Status",
@@ -297,10 +299,16 @@ export const T = {
     actions: "Aksi",
     kinds: { monthly: "Bulanan", annual: "Tahunan" } as Record<string, string>,
     statuses: { pending: "Menunggu konfirmasi", sealed: "Tersegel" } as Record<string, string>,
+    /** Badge saat "Periksa data" menemukan perbedaan dengan yang disegel. */
+    statusMismatch: "Data berbeda",
     etherscan: "Lihat di Etherscan",
     checkStatus: "Periksa status",
     resend: "Kirim ulang",
     sealSection: "Segel laporan bulanan",
+    sealDescription: (month: string) =>
+      `Laporan ${month} dibuat sebagai PDF, lalu sidik jarinya dicatat di blockchain. Setelah disegel, transaksi bulan itu terkunci.`,
+    sealingShort: "Menyegel...",
+    monthSealed: (month: string) => `${month} tersegel`,
     sealing: "Menyegel... jangan tutup halaman ini (bisa sampai 1-2 menit).",
     sealedOk: "Laporan berhasil disegel.",
     honesty: "Segel membuktikan laporan tidak berubah sejak disegel, bukan kebenaran data awal.",
