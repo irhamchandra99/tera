@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HeroBackground, heroColumns } from "./HeroBackground";
 import { PauseWhenHidden } from "./PauseWhenHidden";
-import { RevealRoot, reveal } from "./Reveal";
+import { RevealRoot } from "./Reveal";
+import { reveal } from "./reveal-props";
 
 describe("HeroBackground", () => {
   it("menghitung 28 kolom yang selalu sama (deterministik)", () => {

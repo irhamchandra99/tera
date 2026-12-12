@@ -232,7 +232,7 @@ Saat **hover atau `:focus-within`** (efek angkat hanya di `@media (hover: hover)
 
 Teks dan kartu di bawah hero muncul saat masuk layar.
 
-- Tandai elemen dengan `data-reveal` (nilai: `up` bawaan, `fade`, `scale`, `left`, `right`, `line`).
+- Tandai elemen dengan `data-reveal` (nilai: `up` bawaan, `fade`, `scale`, `left`, `right`).
 - Satu komponen klien `<RevealRoot>` membungkus isi landing: saat mount menambah kelas `reveal-ready` ke
   dirinya, lalu satu `IntersectionObserver` (`threshold: 0.15`, `rootMargin: "0px 0px -8% 0px"`) memberi kelas
   `is-visible` lalu **berhenti mengamati elemen itu** (animasi sekali saja, tidak berulang saat scroll ke atas).
@@ -243,10 +243,8 @@ Teks dan kartu di bawah hero muncul saat masuk layar.
   .reveal-ready [data-reveal="scale"]:not(.is-visible) { transform: translateY(16px) scale(0.96); }
   .reveal-ready [data-reveal="left"]:not(.is-visible) { transform: translateX(-24px); }
   .reveal-ready [data-reveal="right"]:not(.is-visible) { transform: translateX(24px); }
-  .reveal-ready [data-reveal="line"]:not(.is-visible) { transform: scaleX(0); opacity: 1; }
   [data-reveal] { transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
                   transition-delay: calc(var(--i, 0) * 80ms); }
-  [data-reveal="line"] { transform-origin: left; transition-duration: 900ms; }
   @media (prefers-reduced-motion: reduce) {
     .reveal-ready [data-reveal] { opacity: 1 !important; transform: none !important; transition: none; }
   }
@@ -259,7 +257,7 @@ Pemetaan di landing:
 | Section | Gerak |
 |---|---|
 | Fitur | judul + paragraf `up`; 6 kartu fitur `scale` berurutan. Hover kartu: angkat 4px + garis hijau tipis |
-| Cara kerja (Catat → Segel → Verifikasi) | 3 langkah `up` berurutan; garis penghubung antar-langkah `line` (menggambar dari kiri) setelah langkah muncul |
+| Cara kerja (Catat → Segel → Verifikasi) | 3 langkah `up` berurutan. **Tanpa garis penghubung** antar-kartu (dicoba dan mengganggu); urutan cukup dari nomor 1/2/3 |
 | Contoh hasil verifikasi | kartu "Cocok" `left`, kartu "Tidak cocok" `right` |
 | Cek keaslian laporan | kartu `fade` |
 | CTA bawah | judul `up`; latar memakai `HeroBackground` (tanpa notch) yang juga terus beranimasi |

@@ -32,7 +32,7 @@ export function heroColumns(): HeroColumn[] {
 
 const COLUMNS = heroColumns();
 
-export function HeroBackground({ notch = false }: { notch?: boolean }) {
+export function HeroBackground({ notch = false, shade = false }: { notch?: boolean; shade?: boolean }) {
   return (
     <div className="hero-bg" aria-hidden="true">
       <div className="cols">
@@ -40,6 +40,8 @@ export function HeroBackground({ notch = false }: { notch?: boolean }) {
           <div key={i} className="col" style={{ "--col-bg": c.background, "--col-delay": c.delay } as CSSProperties} />
         ))}
       </div>
+      {/* Lapisan gelap di bawah cahaya dan notch, supaya potongan notch tidak ikut menggelap (landing). */}
+      {shade && <div className="hero-shade" />}
       <div className="sweep" />
       <div className="glow" />
       {notch && (
