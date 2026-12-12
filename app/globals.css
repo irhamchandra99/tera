@@ -95,6 +95,10 @@ code {
 /* Fokus keyboard selalu terlihat (DESIGN.md bagian 5). */
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+/* Halaman 404 bawaan Next.js memakai latar hitam di mode gelap; teks Tera jadi tidak terbaca. */
+html body:has(.next-error-h1) { background: var(--bg); color: var(--text); }
+html body .next-error-h1 { border-right-color: var(--border-strong); }
+
 /* Latar pola terang untuk konten aplikasi (DESIGN.md bagian 4). Juga dipasang di <main> dalam .app-shell. */
 .pat,
 .app-shell > main {
@@ -540,8 +544,11 @@ figure { margin: 0 0 20px; }
 
 /* --- Ponsel: bar atas + tab bar bawah --- */
 @media (max-width: 899px) {
-  .app-shell { display: block; }
+  /* Elemen yang difokus dengan Tab tidak tertutup bar atas atau tab bar bawah. */
+  html:has(.app-shell) { scroll-padding: 72px 0 calc(64px + env(safe-area-inset-bottom) + 16px); }
+  .app-shell { display: flex; flex-direction: column; }
   .app-shell > main {
+    flex: 1 0 auto; /* latar pola memenuhi layar walau isinya pendek */
     padding: 20px 16px calc(64px + env(safe-area-inset-bottom) + 24px);
   }
 
@@ -782,6 +789,8 @@ figure { margin: 0 0 20px; }
   background: var(--surface);
   color: var(--text-muted);
 }
+/* Memuat sesi atau usaha: belum ada kerangka halaman, jadi teksnya di tengah layar. */
+body > main[data-testid="page-loading"] { display: grid; place-content: center; min-height: 100vh; color: var(--text-muted); }
 
 /* --- Pemilih bulan: satu kapsul putih  ‹  Bulan Desember 2026  ›  --- */
 .month-picker {
@@ -867,6 +876,8 @@ figure { margin: 0 0 20px; }
 .trx-form-col { flex: 1 1 380px; min-width: 0; }
 .trx-main-col { flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .trx-main-col > * { margin: 0; }
+/* Kotak terakhir (jumlah transaksi) selebar baris supaya tidak tertinggal sendirian. */
+.trx-main-col .month-summary dl > div:last-child { grid-column: 1 / -1; }
 .trx-form-col > .notice { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 14px; }
 
 .transaction-form { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 24px; }
@@ -928,6 +939,11 @@ figure { margin: 0 0 20px; }
 .form-row { display: flex; gap: 12px; }
 .form-row .field-quantity { flex: 1; min-width: 0; }
 .form-row .field-amount { flex: 2; min-width: 0; }
+/* Label "Jumlah (opsional)" tetap satu baris supaya dua kolom sejajar. */
+@media (max-width: 480px) {
+  .form-row .field-quantity { flex: 0 0 auto; width: 124px; white-space: nowrap; }
+  .form-row .field-quantity .field-error { white-space: normal; }
+}
 
 .transaction-form .form-actions { display: flex; gap: 10px; }
 .transaction-form .form-actions button {
@@ -1289,7 +1305,6 @@ figure { margin: 0 0 20px; }
 .cash-chart .chart-plot { margin-top: 20px; }
 .dash-body .cash-chart > .note { margin-top: 12px; }
 .cash-chart details { margin-top: 10px; }
-.cash-chart table { margin-top: 8px; }
 
 /* Dibanding bulan sebelumnya */
 .growth-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }

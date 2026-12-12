@@ -28,7 +28,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="auth-side">
-        <Image className="auth-logo-mobile" src="/tera-logo.png" alt={T.appName} width={900} height={221} />
+        <Image className="auth-logo-mobile" src="/tera-logo.png" alt={T.appName} width={900} height={221} loading="eager" />
         {children}
       </div>
     </div>

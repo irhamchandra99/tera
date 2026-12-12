@@ -64,27 +64,29 @@ export function CashBalanceChart({ balances, labels, width = 1200, height = 150 
       <p className="note">{T.cashChart.note}</p>
       <details>
         <summary>{T.cashChart.tableTitle}</summary>
-        <table data-testid="cash-table">
-          <thead className="sr-only">
-            <tr>
-              <th>{T.cashChart.month}</th>
-              <th>{T.cashChart.closing}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {balances.map((b, i) => (
-              <tr key={b.period} data-testid="cash-row" data-period={b.period}>
-                <td>
-                  {labels[i]}
-                  {b.untilToday && ` (${T.cashChart.untilToday})`}
-                </td>
-                <td className={`amount${b.closing !== null && b.closing < 0 ? " negative" : ""}`}>
-                  {b.closing === null ? T.cashChart.future : formatRupiah(b.closing)}
-                </td>
+        <div className="table-scroll" tabIndex={0} role="region" aria-label={T.cashChart.tableTitle}>
+          <table data-testid="cash-table">
+            <thead className="sr-only">
+              <tr>
+                <th>{T.cashChart.month}</th>
+                <th>{T.cashChart.closing}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {balances.map((b, i) => (
+                <tr key={b.period} data-testid="cash-row" data-period={b.period}>
+                  <td>
+                    {labels[i]}
+                    {b.untilToday && ` (${T.cashChart.untilToday})`}
+                  </td>
+                  <td className={`amount${b.closing !== null && b.closing < 0 ? " negative" : ""}`}>
+                    {b.closing === null ? T.cashChart.future : formatRupiah(b.closing)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );

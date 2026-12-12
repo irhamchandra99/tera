@@ -363,7 +363,7 @@ export const T = {
     permission: "Kamu tidak punya akses ke data ini. Coba masuk ulang.",
     invalidValue: "Ada isian yang tidak valid. Periksa tanggal, jenis, saluran, dan nominal.",
     network: "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.",
-    unknown: "Terjadi kesalahan saat menyimpan. Silakan coba lagi.",
+    unknown: "Terjadi kesalahan. Silakan coba lagi.",
     loadFailed: "Data gagal dimuat. Silakan coba lagi.",
   },
 
