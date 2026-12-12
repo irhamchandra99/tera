@@ -276,9 +276,9 @@ export const T = {
     totalOut: "Total pengeluaran",
     totalPrive: "Prive",
     netProfit: "Laba bersih",
-    openingCash: "Saldo kas awal bulan",
-    closingCash: "Saldo kas akhir bulan",
-    closingCashToday: "Saldo kas sampai hari ini",
+    openingCash: "Saldo kas awal",
+    closingCash: "Saldo kas akhir",
+    closingCashToday: "Saldo kas hari ini",
     count: "Jumlah transaksi",
     negativeCash: "Saldo minus. Periksa saldo awal atau transaksi yang belum dicatat.",
     priveNote: "Prive mengurangi saldo kas, tetapi tidak mengurangi laba bersih.",
@@ -398,6 +398,7 @@ export const T = {
 
   dashboard: {
     title: "Dasbor",
+    subtitle: "Kondisi usaha bulan yang dipilih.",
     growthTitle: "Dibanding bulan sebelumnya",
     noComparison: "belum ada pembanding",
     untilToday: "sampai hari ini",
@@ -414,7 +415,10 @@ export const T = {
     alertsTitle: "Peringatan",
     alertsNote: "Peringatan hanya informasi, bukan nasihat keuangan.",
     cashEmpty: "Saldo kas habis atau minus.",
-    cashLow: (days: number) => `Kas tinggal cukup untuk sekitar ${days} hari pengeluaran.`,
+    // Dipecah supaya jumlah hari bisa ditebalkan.
+    cashLowBefore: "Kas tinggal cukup untuk sekitar",
+    cashLowDays: (days: number) => `${days} hari`,
+    cashLowAfter: "pengeluaran.",
     cashOk: "Kas aman untuk pengeluaran beberapa hari ke depan.",
     spendSpike: (week: string, pct: string, base: string) =>
       `Pengeluaran 7 hari terakhir ${week}, naik ${pct} dari rata-rata mingguan ${base}.`,
@@ -434,8 +438,10 @@ export const T = {
     breakEven: "BEP (titik impas per bulan)",
     breakEvenNote: "Hasil ini estimasi dan bergantung pada kategori pengeluaran yang dipilih pemilik usaha.",
     perMonth: "per bulan",
-    above: (diff: string, pct: string) => `Omzet bulan ini di atas BEP: lebih ${diff} (${pct}).`,
-    below: (diff: string, pct: string) => `Omzet bulan ini di bawah BEP: kurang ${diff} (${pct}).`,
+    untilToday: "Sampai hari ini",
+    formula: "Omzet − HPP = laba kotor. Laba kotor − biaya tetap − biaya lain = laba bersih.",
+    aboveLead: "Omzet bulan ini di atas BEP: lebih",
+    belowLead: "Omzet bulan ini di bawah BEP: kurang",
     equal: "Omzet bulan ini tepat di BEP.",
     reasons: {
       NO_REVENUE: "BEP belum bisa dihitung karena belum ada omzet bulan ini.",
@@ -444,6 +450,12 @@ export const T = {
     } as Record<string, string>,
     incomplete: (n: number, amount: string) =>
       `${n} pengeluaran (${amount}) belum dikategorikan, jadi tidak ikut dihitung dalam HPP dan BEP. Ubah transaksi itu dan pilih kategorinya agar estimasi lengkap.`,
+    // Kalimat yang sama untuk dasbor, dipecah supaya bagian tengahnya menjadi tautan.
+    // Kalimat utuh di atas dipakai PDF.
+    incompleteLead: (n: number, amount: string) =>
+      `${n} pengeluaran (${amount}) belum dikategorikan, jadi tidak ikut dihitung dalam HPP dan BEP.`,
+    incompleteLink: "Ubah transaksi itu dan pilih kategorinya",
+    incompleteTail: "agar estimasi lengkap.",
     compositionTitle: "Komposisi pengeluaran per kategori",
     compositionLabel: (month: string) => `Grafik batang komposisi pengeluaran ${month}`,
     compositionEmpty: "Belum ada pengeluaran bulan ini.",
@@ -458,6 +470,7 @@ export const T = {
     bepChartCost: "Garis total biaya (biaya tetap + biaya variabel)",
     bepChartPoint: "Titik BEP",
     bepChartCurrent: "Omzet bulan ini",
+    bepChartProfit: "daerah untung",
     bepChartTableTitle: "Angka grafik BEP",
     bepChartRow: "Titik",
     bepChartAxis: "Omzet (sumbu x)",
@@ -468,12 +481,13 @@ export const T = {
 
   cashChart: {
     title: "Saldo kas akhir tiap bulan",
+    tableTitle: "Angka saldo per bulan",
     label: (from: string, to: string) => `Grafik saldo kas akhir bulan ${from} sampai ${to}`,
     month: "Bulan",
     closing: "Saldo akhir",
     untilToday: "sampai hari ini",
     future: "belum berjalan",
-    note: "Saldo kas awal usaha ditambah akumulasi pemasukan dikurangi pengeluaran dan prive.",
+    note: "Saldo kas awal usaha ditambah akumulasi pemasukan, dikurangi pengeluaran dan prive.",
   },
 
   sealButton: (monthLabel: string) => `Segel bulan ${monthLabel}`,

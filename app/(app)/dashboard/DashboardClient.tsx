@@ -26,33 +26,53 @@ export function DashboardClient({ config }: { config: AlertConfig }) {
 
   return (
     <div data-testid="dashboard">
-      <h1>{T.dashboard.title}</h1>
-      <MonthPicker
-        period={period}
-        label={monthLabel(period)}
-        onChange={setPeriod}
-        onPrevious={() => setPeriod((p) => shiftPeriod(p, -1))}
-        onNext={() => setPeriod((p) => shiftPeriod(p, 1))}
-      />
+      <div className="page-head">
+        <div>
+          <h1>{T.dashboard.title}</h1>
+          <p className="page-subtitle">{T.dashboard.subtitle}</p>
+        </div>
+        <MonthPicker
+          period={period}
+          label={monthLabel(period)}
+          onChange={setPeriod}
+          onPrevious={() => setPeriod((p) => shiftPeriod(p, -1))}
+          onNext={() => setPeriod((p) => shiftPeriod(p, 1))}
+        />
+      </div>
       {d.error && <Notice kind="error" message={d.error} testId="dashboard-error" />}
-      {d.loading && <p data-testid="dashboard-loading">{T.common.loading}</p>}
+      {d.loading && (
+        <p className="loading-card" data-testid="dashboard-loading">
+          {T.common.loading}
+        </p>
+      )}
       {d.data && (
-        <>
+        <div className="dash-body">
           <AlertList cash={d.data.alerts.cash} spend={d.data.alerts.spend} />
           <MonthSummary summary={d.data.summary} />
-          <GrowthCards
-            growth={d.data.growth}
-            values={{ totalIn: d.data.summary.totals.totalIn, totalOut: d.data.summary.totals.totalOut, netProfit: d.data.summary.totals.netProfit }}
+          <CostCards
+            breakdown={d.data.costs.breakdown}
+            position={d.data.costs.position}
             isCurrentMonth={d.data.isCurrentMonth}
-          />
-          <CostCards breakdown={d.data.costs.breakdown} position={d.data.costs.position} isCurrentMonth={d.data.isCurrentMonth} />
-          <CostCompositionChart composition={d.data.costs.composition} monthLabel={monthLabel(period)} />
-          {d.data.costs.chart && <BreakEvenChart chart={d.data.costs.chart} monthLabel={monthLabel(period)} />}
-          <ChannelTable lines={d.data.channels} />
-          <MonthlyChart series={d.data.series} labels={d.data.series.map((p) => monthLabel(p.period))} />
-          <MonthlyTable series={d.data.series} labels={d.data.series.map((p) => monthLabel(p.period))} />
-          <CashBalanceChart balances={d.data.cashBalances} labels={d.data.cashBalances.map((b) => monthLabel(b.period))} />
-        </>
+            sample={d.data.summary.sample}
+          >
+            {d.data.costs.chart && <BreakEvenChart chart={d.data.costs.chart} monthLabel={monthLabel(period)} />}
+          </CostCards>
+          <div className="dash-row">
+            <CostCompositionChart composition={d.data.costs.composition} monthLabel={monthLabel(period)} />
+            <CashBalanceChart balances={d.data.cashBalances} labels={d.data.cashBalances.map((b) => monthLabel(b.period))} />
+          </div>
+          <div className="dash-row">
+            <GrowthCards
+              growth={d.data.growth}
+              values={{ totalIn: d.data.summary.totals.totalIn, totalOut: d.data.summary.totals.totalOut, netProfit: d.data.summary.totals.netProfit }}
+              isCurrentMonth={d.data.isCurrentMonth}
+            />
+            <ChannelTable lines={d.data.channels} />
+          </div>
+          <MonthlyChart series={d.data.series} labels={d.data.series.map((p) => monthLabel(p.period))}>
+            <MonthlyTable series={d.data.series} labels={d.data.series.map((p) => monthLabel(p.period))} />
+          </MonthlyChart>
+        </div>
       )}
     </div>
   );

@@ -1,7 +1,8 @@
 /**
- * Closing cash balance of each of the last 12 months, plain SVG line with dots, plus the same
- * numbers as a table. Values come from props (lib/metrics/charts.ts monthlyCashBalances). The
- * zero line is drawn so a negative balance is visible. Colors: .cash-line, .cash-dot in globals.css.
+ * Closing cash balance of each of the last 12 months: area + line in plain SVG, dots and labels in
+ * HTML (so they keep their size when the chart stretches), plus the same numbers in a table. Values
+ * come from props (lib/metrics/charts.ts monthlyCashBalances). The zero line is drawn only when a
+ * balance is negative. Colors: .cash-area, .cash-line, .cash-dot in globals.css.
  */
 import { T } from "@/lib/text";
 import { formatRupiah } from "@/lib/client/format";
@@ -10,66 +11,81 @@ import type { MonthCash } from "@/lib/metrics/charts";
 export interface CashBalanceChartProps {
   balances: MonthCash[];
   labels: string[];
+  /** Lebar koordinat SVG; grafik selalu selebar kartu. */
   width?: number;
+  /** Tinggi area grafik (px). */
   height?: number;
 }
 
-export function CashBalanceChart({ balances, labels, width = 720, height = 220 }: CashBalanceChartProps) {
-  const pad = { top: 16, right: 12, bottom: 28, left: 12 };
+export function CashBalanceChart({ balances, labels, width = 1200, height = 150 }: CashBalanceChartProps) {
+  const pad = 10;
   const values = balances.flatMap((b) => (b.closing === null ? [] : [b.closing]));
-  const max = Math.max(...values, 1);
+  const max = Math.max(...values, 1) * 1.064; // sedikit ruang di atas titik tertinggi
   const min = Math.min(...values, 0);
-  const plotH = height - pad.top - pad.bottom;
-  const plotW = width - pad.left - pad.right;
-  const y = (v: number) => pad.top + ((max - v) / (max - min)) * plotH;
-  const slot = plotW / Math.max(balances.length, 1);
-  const cx = (i: number) => pad.left + slot * i + slot / 2;
-  const points = balances
-    .map((b, i) => (b.closing === null ? null : `${cx(i)},${y(b.closing)}`))
-    .filter((p): p is string => p !== null)
-    .join(" ");
+  const y = (v: number) => Math.round(height - pad - ((v - min) / (max - min)) * (height - 2 * pad));
+  const share = (i: number) => (i + 0.5) / Math.max(balances.length, 1);
+  const base = min < 0 ? y(0) : height;
+  const points = balances.flatMap((b, i) => (b.closing === null ? [] : [{ x: share(i) * width, y: y(b.closing) }]));
+  const line = points.map((p) => `${p.x},${p.y}`).join(" ");
+  const start = points[0];
+  const end = points[points.length - 1];
+  const area = start && end ? `${start.x},${base} ${line} ${end.x},${base}` : "";
   const first = labels[0] ?? "";
   const last = labels[labels.length - 1] ?? "";
 
   return (
     <figure className="cash-chart" data-testid="cash-chart">
-      <figcaption>{T.cashChart.title}</figcaption>
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={T.cashChart.label(first, last)} width="100%">
-        <line className="chart-axis" x1={pad.left} x2={width - pad.right} y1={y(0)} y2={y(0)} />
-        <polyline className="cash-line" points={points} fill="none" />
+      <figcaption>
+        <h2>{T.cashChart.title}</h2>
+      </figcaption>
+      <div className="chart-plot" role="img" aria-label={T.cashChart.label(first, last)} style={{ height }}>
+        {min < 0 && <div className="chart-zero" style={{ top: y(0) }} />}
+        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+          <polygon className="cash-area" points={area} />
+          <polyline className="cash-line" points={line} vectorEffect="non-scaling-stroke" />
+        </svg>
         {balances.map((b, i) => (
-          <g key={b.period} data-testid="cash-chart-month" data-period={b.period}>
+          <div key={b.period} data-testid="cash-chart-month" data-period={b.period}>
             {b.closing !== null && (
-              <circle className={`cash-dot${b.closing < 0 ? " negative" : ""}`} cx={cx(i)} cy={y(b.closing)} r={3}>
-                <title>{`${labels[i]} ${T.cashChart.closing}: ${formatRupiah(b.closing)}`}</title>
-              </circle>
+              <span
+                className={`cash-dot${b.closing < 0 ? " negative" : ""}`}
+                style={{ left: `${share(i) * 100}%`, top: y(b.closing) }}
+                title={`${labels[i]} ${T.cashChart.closing}: ${formatRupiah(b.closing)}`}
+              />
             )}
-            <text className="chart-label" x={cx(i)} y={height - 8} textAnchor="middle">
-              {(labels[i] ?? "").slice(0, 3)}
-            </text>
-          </g>
+          </div>
         ))}
-      </svg>
+      </div>
+      <div className="chart-months" aria-hidden="true">
+        {balances.map((b, i) => (
+          <span key={b.period}>{(labels[i] ?? "").slice(0, 3)}</span>
+        ))}
+      </div>
       <p className="note">{T.cashChart.note}</p>
-      <table data-testid="cash-table">
-        <thead>
-          <tr>
-            <th>{T.cashChart.month}</th>
-            <th>{T.cashChart.closing}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {balances.map((b, i) => (
-            <tr key={b.period} data-testid="cash-row" data-period={b.period}>
-              <td>{labels[i]}</td>
-              <td className={`amount${b.closing !== null && b.closing < 0 ? " negative" : ""}`}>
-                {b.closing === null ? T.cashChart.future : formatRupiah(b.closing)}
-                {b.untilToday && <small> ({T.cashChart.untilToday})</small>}
-              </td>
+      <details>
+        <summary>{T.cashChart.tableTitle}</summary>
+        <table data-testid="cash-table">
+          <thead className="sr-only">
+            <tr>
+              <th>{T.cashChart.month}</th>
+              <th>{T.cashChart.closing}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {balances.map((b, i) => (
+              <tr key={b.period} data-testid="cash-row" data-period={b.period}>
+                <td>
+                  {labels[i]}
+                  {b.untilToday && ` (${T.cashChart.untilToday})`}
+                </td>
+                <td className={`amount${b.closing !== null && b.closing < 0 ? " negative" : ""}`}>
+                  {b.closing === null ? T.cashChart.future : formatRupiah(b.closing)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </figure>
   );
 }

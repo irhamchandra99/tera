@@ -25,7 +25,8 @@ describe("komponen analisis biaya (langkah B2)", () => {
     expect(h).toContain("Rp4.000.000 ");
     expect(h).toContain(T.costs.estimate);
     expect(h).toContain('data-status="above"');
-    expect(h).toContain("Omzet bulan ini di atas BEP: lebih Rp6.000.000 (+150,0%).");
+    // Nominal ditebalkan; tanda + tidak diulang karena sudah disebut "lebih".
+    expect(h.replace(/<\/?strong>/g, "")).toContain("Omzet bulan ini di atas BEP: lebih Rp6.000.000 (150,0%).");
     expect(h).toContain(T.costs.breakEvenNote);
     expect(h).not.toContain("cost-incomplete");
   });
