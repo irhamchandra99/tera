@@ -340,8 +340,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--ra
 /* --- Ikon status lewat mask (warna ikut currentColor) --- */
 .notice::before,
 .lock-note::before,
-.data-check::before,
-.verify-result > h1::before {
+.data-check::before {
   content: "";
   flex: none;
   width: 18px;
@@ -405,7 +404,7 @@ td.amount.negative { color: var(--danger); }
 .seal-panel,
 .report-list,
 .pdf-check,
-.verify-result,
+.verify-card,
 .public-profile,
 .profile-card,
 .login-form {
@@ -424,7 +423,7 @@ td.amount.negative { color: var(--danger); }
   .seal-panel,
   .report-list,
   .pdf-check,
-  .verify-result,
+  .verify-card,
   .public-profile,
   .profile-card,
   .login-form { padding: 18px 16px; }
@@ -1675,68 +1674,181 @@ figure { margin: 0 0 20px; }
   .profile-map-actions button { flex: 1 1 auto; min-height: 44px; }
 }
 
-/* --- Verifikasi publik --- */
-.verify-page > .app-name {
-  display: inline-block;
-  margin: 0 0 16px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--primary);
+/* --- Verifikasi publik (docs/mockup/Verifikasi.dc.html) --- */
+.public-page { min-height: 100vh; }
+.public-header { background: var(--side-bg); }
+.public-header > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 968px; /* isi 920px + padding */
+  margin: 0 auto;
+  padding: 16px 24px;
 }
-.verify-result > h1 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font-size: 26px; }
-.verify-result > h1::before { width: 30px; height: 30px; }
-.verify-result > p { font-size: 15px; color: var(--text-label); }
-.verify-match { background: var(--success-bg); border-color: var(--success-border); --status-icon: var(--icon-check); }
-.verify-match > h1 { color: var(--primary); }
-.verify-mismatch { background: var(--danger-bg); border-color: var(--danger-border); --status-icon: var(--icon-cross); }
-.verify-mismatch > h1 { color: var(--danger); }
-.verify-pending { background: var(--warn-bg); border-color: var(--warn-border); --status-icon: var(--icon-clock); }
-.verify-pending > h1 { color: var(--warn); }
-.verify-not-found,
-.verify-unavailable,
-.verify-rate-limited { background: var(--surface-muted); --status-icon: var(--icon-question); }
-.verify-not-found > h1,
-.verify-unavailable > h1,
-.verify-rate-limited > h1 { color: var(--text-muted); }
-.verify-result dl {
-  display: grid;
-  gap: 10px;
-  margin: 16px 0 0;
-  padding: 16px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-.verify-result dt { font-size: 12px; font-weight: 500; color: var(--text-muted); }
-.verify-result dd { margin: 2px 0 0; overflow-wrap: anywhere; }
-.verify-result .on-chain { margin-top: 20px; }
-.verify-result .on-chain h2 { font-size: 16px; }
-.hash { font-size: 13px; color: var(--text-muted); }
-.hash code { overflow-wrap: anywhere; color: var(--text); }
-.honesty {
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-}
+.public-header a { display: block; border-radius: 4px; }
+.public-header a:focus-visible { outline-color: var(--accent-bright); outline-offset: 4px; }
+.public-header p { margin: 0; font-size: 13px; line-height: 1.25; color: var(--side-text); }
 
-.public-profile dl { display: grid; gap: 10px; margin: 0 0 12px; }
-.public-profile dt { font-size: 12px; font-weight: 500; color: var(--text-muted); }
-.public-profile dd { margin: 2px 0 0; overflow-wrap: anywhere; }
-.public-profile .description { white-space: pre-line; }
-.public-profile-note {
-  display: inline-block;
-  margin: 0 0 12px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  color: var(--warn);
-  font-size: 12px;
-  font-weight: 600;
+.verify-page { display: flex; flex-direction: column; gap: 16px; max-width: 968px; padding: 36px 24px 56px; }
+.verify-page > *,
+.verify-page section { margin: 0; }
+.verify-page > h1 { font-size: 28px; }
+.verify-page h2 { margin: 0; line-height: 1.25; }
+.verify-page .honesty { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+
+/* Status besar: warna + ikon + teks. Bawaan netral (menunggu, tidak ditemukan, belum bisa diperiksa, terlalu banyak). */
+.verify-result { display: flex; flex-direction: column; gap: 16px; }
+.verify-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface-muted);
 }
-.city-map { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.city-map svg { flex: none; }
+.verify-status > div { min-width: 0; }
+.verify-status h2 { font-size: 22px; }
+.verify-status p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: var(--text-label); }
+.verify-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  color: var(--text);
+}
+.verify-match .verify-status {
+  border-color: rgba(34,197,94,0.30);
+  background: radial-gradient(60% 100% at 0% 0%, rgba(61,220,132,0.20), transparent 70%), var(--surface);
+  box-shadow: 0 0 60px rgba(34,197,94,0.18);
+}
+.verify-match .verify-status h2 { color: var(--primary); }
+.verify-match .verify-icon { background: var(--primary); color: #FFFFFF; }
+.verify-mismatch .verify-status { border-color: var(--danger-border); background: var(--danger-bg); }
+.verify-mismatch .verify-status h2 { color: var(--danger); }
+.verify-mismatch .verify-icon { background: var(--danger); color: #FFFFFF; }
+
+/* Detail dokumen dan catatan blockchain berdampingan; turun ke bawah bila sempit. */
+.verify-cards { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.verify-detail { flex: 3 1 420px; min-width: 0; }
+.on-chain { flex: 2 1 300px; min-width: 0; }
+.verify-match .on-chain { border-color: var(--success-border); background: radial-gradient(60% 60% at 100% 0%, rgba(34,197,94,0.12), transparent 70%), var(--surface); }
+.on-chain > p { margin: 8px 0 0; font-size: 14px; }
+.verify-card dl { margin: 4px 0 0; }
+.verify-card dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  line-height: 1.25;
+}
+.verify-card dl > div:last-child { padding-bottom: 0; }
+.verify-card dt { font-size: 13px; color: var(--text-muted); }
+.verify-card dd { margin: 0; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.verify-card .hash-row dd,
+.verify-card .verify-covered { flex: 1 1 100%; }
+.verify-card .verify-covered { font-size: 13px; color: var(--text-muted); text-align: right; }
+
+/* Hash: terpotong di tengah hanya secara visual (HashValue.tsx). */
+.hash-value { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hash-value > a { flex: 0 1 auto; min-width: 0; display: flex; text-decoration: none; }
+.hash-value > a .hash-text { border-bottom: 1px solid currentColor; }
+.hash-value > a::after { content: "↗"; flex: none; margin-left: 5px; font-size: 13px; }
+.hash-text { display: block; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 13px; line-height: 1.5; }
+.hash-head { display: inline-block; max-width: calc(100% - 8ch); overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.hash-text.is-full { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.copy-button { flex: none; width: 32px; min-height: 32px; height: 32px; margin: -6px 0 -6px auto; padding: 0; border-color: transparent; border-radius: 8px; background: transparent; color: var(--text-muted); }
+.copy-button:hover { background: var(--surface-muted); border-color: var(--border); color: var(--text); }
+.copy-button.is-copied { color: var(--primary); }
+.copy-button.is-failed { color: var(--danger); }
+.on-chain .is-different .hash-text { color: var(--danger); }
+
+/* Cek file PDF */
+.pdf-check p { margin: 0; }
+.pdf-check > .pdf-help { margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--text-muted); }
+.pdf-check > [data-testid="pdf-unavailable"] { margin-top: 8px; font-size: 14px; }
+.pdf-check > .pdf-name { margin-top: 12px; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.pdf-check > .notice { margin: 12px 0 0; }
+.pdf-check > .note { margin-top: 12px; }
+.pdf-picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 26px;
+  border: 1.5px dashed #CBD5CE;
+  border-radius: 12px;
+  text-align: center;
+  color: var(--primary);
+  transition: background-color 150ms, border-color 150ms;
+}
+.pdf-picker:hover { border-color: var(--primary); background: var(--surface-muted); }
+.pdf-picker label { margin: 0; font-size: 15px; line-height: 1.25; color: var(--text); }
+.pdf-picker-hint { font-size: 13px; line-height: 1.25; color: var(--text-muted); }
+.pdf-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pdf-picker input::file-selector-button { cursor: pointer; }
+.pdf-picker:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pdf-picker.is-compact { display: inline-flex; justify-content: center; min-height: 44px; margin-top: 8px; padding: 0 4px; border: 0; border-radius: 8px; background: none; }
+.pdf-picker.is-compact label { font-size: 14px; font-weight: 400; color: var(--primary); }
+.pdf-picker.is-compact:hover label { text-decoration: underline; }
+.pdf-check > .pdf-choose { display: flex; flex-direction: row; width: fit-content; margin: 10px 0 0; padding: 10px 16px; font-size: 14px; font-weight: 400; }
+.pdf-result { margin-top: 14px; padding: 14px; border: 1px solid var(--success-border); border-radius: 12px; background: var(--success-bg); }
+.pdf-result-title { display: flex; align-items: center; gap: 8px; font-weight: 600; line-height: 1.25; color: var(--primary); }
+.pdf-result.is-mismatch { border-color: var(--danger-border); background: var(--danger-bg); }
+.is-mismatch .pdf-result-title { color: var(--danger); }
+.pdf-result-title::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+.is-mismatch .pdf-result-title::before { -webkit-mask-image: var(--icon-cross); mask-image: var(--icon-cross); }
+.pdf-result-text { font-size: 13px; line-height: 1.4; color: var(--text-label); overflow-wrap: anywhere; }
+.pdf-result > .pdf-result-text { margin-top: 4px; }
+.pdf-result .hash { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+.pdf-result .hash-text { font-size: 12px; }
+
+/* Profil usaha publik */
+.public-profile { display: flex; flex-wrap: wrap; gap: 20px; }
+.public-profile-main { flex: 2 1 380px; min-width: 0; }
+.public-profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.public-profile-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.public-profile p { margin: 12px 0 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.public-profile .public-profile-area { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; line-height: 1.4; color: var(--text-muted); }
+.public-profile-area svg { flex: none; margin-top: 3px; }
+.public-profile-area .note { display: block; margin-top: 2px; }
+.public-profile .description { white-space: pre-line; }
+.public-profile .public-profile-note { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-muted); font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+.public-profile-contact { flex: 1 1 220px; min-width: 0; }
+.public-profile-contact h3 { margin: 0; font-size: 13px; line-height: 1.25; letter-spacing: normal; color: var(--text-label); }
+.public-profile dl { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; font-size: 14px; line-height: 1.4; }
+.public-profile dl > div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-muted); }
+.public-profile dt { flex: none; color: var(--text-muted); }
+.public-profile dd { margin: 0; min-width: 0; text-align: right; overflow-wrap: anywhere; }
+
+@media (max-width: 599px) {
+  .public-header > div { padding: 12px 16px; }
+  .verify-page { padding: 24px 16px 40px; }
+  .verify-page > h1 { font-size: 24px; }
+  .verify-status { gap: 12px; padding: 18px 16px; }
+  .verify-status h2 { font-size: 20px; }
+  .verify-icon { width: 40px; height: 40px; }
+  .copy-button { width: 40px; min-height: 40px; height: 40px; margin-block: -10px; }
+}
 
 /* =========================================================================
    7. Grafik (docs/mockup/Dashboard.dc.html, AnalisisBEP.dc.html)

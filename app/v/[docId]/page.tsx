@@ -4,6 +4,7 @@
  */
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { PublicHeader } from "@/components/PublicHeader";
 import { PublicProfileCard } from "@/components/PublicProfileCard";
 import { VerifyResult } from "@/components/VerifyResult";
 import { T } from "@/lib/text";
@@ -23,14 +24,17 @@ export default async function VerifyPage({ params }: { params: Promise<{ docId: 
   const profile = answer.status !== "rate-limited" ? answer.publicProfile : undefined;
 
   return (
-    <main className="verify-page" data-testid="verify-page">
-      <p className="app-name">{T.verify.title}</p>
-      <VerifyResult answer={answer} />
-      {profile && <PublicProfileCard profile={profile} />}
-      {showPdf && <PdfCheckSection expectedFileHash={expected} />}
-      <p className="hint honesty" data-testid="verify-honesty">
-        {T.verify.honesty}
-      </p>
-    </main>
+    <div className="public-page pat">
+      <PublicHeader />
+      <main className="verify-page" data-testid="verify-page">
+        <h1>{T.verify.title}</h1>
+        <VerifyResult answer={answer} />
+        {showPdf && <PdfCheckSection expectedFileHash={expected} />}
+        {profile && <PublicProfileCard profile={profile} />}
+        <p className="honesty" data-testid="verify-honesty">
+          {T.verify.honesty}
+        </p>
+      </main>
+    </div>
   );
 }
