@@ -66,4 +66,13 @@ describe("landing page", () => {
     expect(verifyPath("a/../b?x")).toBe("/v/A%2F..%2FB%3FX");
     expect(verifyPath("   ")).toBeNull();
   });
+
+  it("cek laporan: awalnya tidak sibuk, label Memeriksa… sudah disiapkan agar lebar tombol tetap", () => {
+    const html = renderToStaticMarkup(createElement(CheckReport));
+    expect(html).toMatch(/<form[^>]*aria-busy="false"[^>]*data-testid="check-report-form"/);
+    expect(html).toMatch(/<button type="submit" class="check-submit" aria-busy="false" data-testid="check-report-submit">/);
+    expect(html).not.toMatch(/<(input|button)[^>]*disabled/);
+    expect(html).toContain(`<span class="check-submit-busy" aria-hidden="true"><span class="spinner spinner-on-primary"></span>${T.landing.check.checking}</span>`);
+    expect(html).toContain('<p class="sr-only" role="status" aria-live="polite"></p>');
+  });
 });

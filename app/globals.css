@@ -1711,6 +1711,7 @@ body > main[data-testid="page-loading"] { display: grid; place-content: center; 
 .verify-page section { margin: 0; }
 .verify-page > h1 { font-size: 28px; }
 .verify-page h2 { margin: 0; line-height: 1.25; }
+.verify-page .verify-loading { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 15px; }
 .verify-page .honesty { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 
 /* Status besar: warna + ikon + teks. Bawaan netral (menunggu, tidak ditemukan, belum bisa diperiksa, terlalu banyak). */
@@ -2276,6 +2277,14 @@ html:has(.landing) { scroll-behavior: smooth; }
 .check-row input { flex: 1; min-width: 0; min-height: 48px; }
 .check-row input[aria-invalid="true"] { border-color: var(--danger); }
 .check-row button { flex: none; min-height: 48px; }
+/* Tombol Periksa: label biasa dan label "Memeriksa…" bertumpuk di satu sel grid, jadi lebar tidak berubah. */
+.check-row .check-submit { display: inline-grid; }
+.check-submit > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.check-submit .check-submit-busy,
+.check-submit[aria-busy="true"] .check-submit-idle { visibility: hidden; }
+.check-submit[aria-busy="true"] .check-submit-busy { visibility: visible; }
+.check-row .check-submit[aria-busy="true"]:disabled { opacity: 1; cursor: progress; }
+.spinner.spinner-on-primary { border-color: rgba(255, 255, 255, 0.35); border-top-color: #FFFFFF; }
 .landing .check-card .field-error { margin-top: 8px; font-size: 13px; }
 .landing .landing-honest { max-width: 728px; margin: 8px auto 0; padding: 0 24px; font-size: 13px; line-height: 1.6; color: var(--text-muted); text-align: center; }
 

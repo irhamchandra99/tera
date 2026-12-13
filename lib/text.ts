@@ -369,6 +369,7 @@ export const T = {
 
   verify: {
     title: "Verifikasi dokumen Tera",
+    loading: "Memeriksa dokumen…",
     publicNote: "Halaman publik, tidak perlu masuk",
     detailTitle: "Detail dokumen",
     copy: (label: string) => `Salin ${label}`,
@@ -626,6 +627,7 @@ export const T = {
       label: "ID dokumen",
       placeholder: "Contoh: TERA-QMZ6W6B6",
       submit: "Periksa",
+      checking: "Memeriksa…",
       empty: "Isi ID dokumen dulu, misalnya TERA-QMZ6W6B6.",
     },
     honest: "Tera membuktikan laporan tidak berubah sejak disegel, bukan kebenaran data awal. Nota dan bukti pendukung tetap diperlukan.",
