@@ -51,11 +51,21 @@ describe("ReportTable", () => {
     expect(html).toContain('data-testid="report-row" data-status="sealed" data-doc-id="TERA-7XK2M9QD"');
     expect(html).toContain("status-badge status-sealed");
     expect(html).toContain('data-testid="report-status">Tersegel<');
-    expect(html).toContain('href="/v/TERA-7XK2M9QD"');
+    expect(html).toMatch(/<a [^>]*href="\/v\/TERA-7XK2M9QD" target="_blank" rel="noopener" data-testid="report-verify-link">Buka verifikasi</);
+    expect(html.indexOf("report-verify-link")).toBeLessThan(html.indexOf("report-download"));
+    expect(html).toContain('<code data-testid="report-doc-id">TERA-7XK2M9QD</code>');
+    expect(html).toContain('aria-label="Salin ID dokumen"');
+    expect(html).toMatch(new RegExp(`title="${TX}"[^>]*data-testid="report-etherscan">Lihat di blockchain<`));
     expect(html).toContain(`https://sepolia.etherscan.io/tx/${TX}`);
     expect(html).toContain("Disegel 11/12/2026, 17.58");
     for (const id of ["report-doc-id", "report-etherscan", "report-download", "report-check-data"]) expect(has(html, id), id).toBe(true);
     expect(has(html, "report-check")).toBe(false);
+  });
+
+  it("tanpa docId: tombol verifikasi dan ID dokumen tidak tampil", () => {
+    const html = table([report({ docId: "" })]);
+    expect(has(html, "report-verify-link")).toBe(false);
+    expect(has(html, "report-doc-id")).toBe(false);
   });
 
   it("menunggu: badge kuning, periksa status; kirim ulang hanya bila diizinkan", () => {

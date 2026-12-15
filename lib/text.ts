@@ -324,6 +324,9 @@ export const T = {
     /** Badge saat "Periksa data" menemukan perbedaan dengan yang disegel. */
     statusMismatch: "Data berbeda",
     etherscan: "Lihat di Etherscan",
+    openVerify: "Buka verifikasi",
+    viewOnChain: "Lihat di blockchain",
+    newTab: "(tab baru)",
     checkStatus: "Periksa status",
     resend: "Kirim ulang",
     sealSection: "Segel laporan bulanan",

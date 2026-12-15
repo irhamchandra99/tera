@@ -3,7 +3,15 @@
 import { useEffect, useState } from "react";
 import { T } from "@/lib/text";
 
-export function CopyButton({ value, label }: { value: string; label: string }) {
+export interface CopyButtonProps {
+  /** Nilai yang disalin; fungsi bila baru bisa dihitung di browser saat diklik (mis. URL lengkap). */
+  value: string | (() => string);
+  label: string;
+  /** Tampilkan juga teks "Tersalin" sebentar di samping ikon. */
+  showStatus?: boolean;
+}
+
+export function CopyButton({ value, label, showStatus = false }: CopyButtonProps) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -14,7 +22,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(typeof value === "function" ? value() : value);
       setState("copied");
     } catch {
       setState("failed");
@@ -22,7 +30,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
   }
 
   const text = state === "copied" ? T.verify.copied : state === "failed" ? T.verify.copyFailed : T.verify.copy(label);
-  return (
+  const button = (
     <button type="button" className={`copy-button is-${state}`} onClick={copy} aria-label={text} title={text}>
       <svg
         viewBox="0 0 24 24"
@@ -48,5 +56,14 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
         )}
       </svg>
     </button>
+  );
+  if (!showStatus) return button;
+  return (
+    <>
+      {button}
+      <span className={`copy-status is-${state}`} role="status">
+        {state === "idle" ? "" : text}
+      </span>
+    </>
   );
 }
