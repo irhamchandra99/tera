@@ -2,12 +2,12 @@
  * Daftar laporan: baris ringkas (pola yang sama dengan daftar transaksi) supaya tujuh informasi per
  * laporan muat tanpa digeser ke samping. Status, ID dokumen, tautan Etherscan, aksi. Display only.
  */
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { T } from "@/lib/text";
-import { etherscanTxUrl, monthLabel, shortHash } from "@/lib/client/format";
+import { etherscanTxUrl, monthLabel } from "@/lib/client/format";
 import type { ReportItem } from "@/lib/client/data";
 import type { DataCheckView } from "@/lib/client/data-check-api";
+import { CopyButton } from "./CopyButton";
 
 export interface ReportTableProps {
   reports: ReportItem[];
@@ -44,6 +44,18 @@ function Icon({ size, children }: { size: number; children: ReactNode }) {
     >
       {children}
     </svg>
+  );
+}
+
+/** Panah keluar: tautan membuka tab baru. */
+function ExternalIcon() {
+  return (
+    <>
+      <Icon size={14}>
+        <path d="M8 16 17 7M9.5 7H17v7.5" />
+      </Icon>
+      <span className="sr-only"> {T.reports.newTab}</span>
+    </>
   );
 }
 
@@ -99,6 +111,7 @@ export function ReportTable({
         <ul className="report-items">
           {reports.map((r) => {
             const url = etherscanTxUrl(r.txHash);
+            const verifyPath = r.docId ? `/v/${encodeURIComponent(r.docId)}` : null;
             const monthly = r.kind === "monthly";
             const check = monthly ? dataChecks[r.period] : undefined;
             const tone = toneOf(r.status, check);
@@ -131,18 +144,24 @@ export function ReportTable({
                   </div>
                   <p className="report-meta">
                     <span>{T.reports.kinds[r.kind] ?? r.kind}</span>
-                    <span>
-                      <span className="sr-only">{T.reports.docId}: </span>
-                      <Link href={`/v/${encodeURIComponent(r.docId)}`} data-testid="report-doc-id">
-                        {r.docId}
-                      </Link>
-                    </span>
+                    {verifyPath && (
+                      <span className="report-doc">
+                        <span className="sr-only">{T.reports.docId}: </span>
+                        <code data-testid="report-doc-id">{r.docId}</code>
+                        <CopyButton value={() => new URL(verifyPath, window.location.origin).href} label={T.reports.docId} showStatus />
+                      </span>
+                    )}
                     {url && (
                       <span>
-                        <span className="sr-only">{T.reports.tx}: </span>
-                        <a href={url} target="_blank" rel="noopener noreferrer" data-testid="report-etherscan">
-                          {shortHash(r.txHash)}
-                          <span aria-hidden="true"> ↗</span>
+                        <a
+                          href={url}
+                          title={r.txHash ?? undefined}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid="report-etherscan"
+                        >
+                          {T.reports.viewOnChain}
+                          <ExternalIcon />
                         </a>
                       </span>
                     )}
@@ -154,6 +173,12 @@ export function ReportTable({
                   </p>
                 </div>
                 <div className="report-actions">
+                  {verifyPath && (
+                    <a className="btn btn-verify" href={verifyPath} target="_blank" rel="noopener" data-testid="report-verify-link">
+                      {T.reports.openVerify}
+                      <ExternalIcon />
+                    </a>
+                  )}
                   {r.status === "sealed" && (
                     <button type="button" disabled={downloading !== null} onClick={() => onDownload(r.period)} data-testid="report-download">
                       {downloading === r.period ? T.reports.downloadingPdf : T.reports.downloadPdf}
