@@ -9,10 +9,26 @@ export interface SignupValues {
   passwordConfirm: string;
 }
 
+/**
+ * Password rules for new accounts (signup only; login must keep accepting older passwords).
+ * A symbol is any character that is neither a letter nor a digit. Returns a message naming the
+ * rules not met yet, or null when all are met.
+ */
+export function passwordProblem(password: string): string | null {
+  const rules = T.signup.passwordRules;
+  const missing: string[] = [];
+  if (password.length < 8) missing.push(rules.length);
+  if (!/\p{Lu}/u.test(password)) missing.push(rules.uppercase);
+  if (!/[0-9]/.test(password)) missing.push(rules.digit);
+  if (!/[^\p{L}\p{M}\p{N}]/u.test(password)) missing.push(rules.symbol);
+  return missing.length > 0 ? T.signup.passwordMissing(missing) : null;
+}
+
 export function validateSignup(v: SignupValues): string | null {
   if (!v.email.trim() || !v.password) return T.signup.emptyFields;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) return T.signup.invalidEmail;
-  if (v.password.length < 8) return T.signup.passwordTooShort;
+  const problem = passwordProblem(v.password);
+  if (problem) return problem;
   if (v.password !== v.passwordConfirm) return T.signup.passwordMismatch;
   return null;
 }

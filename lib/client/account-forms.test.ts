@@ -1,14 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { T } from "@/lib/text";
-import { validateBusiness, validateSignup } from "./account-forms";
+import { passwordProblem, validateBusiness, validateSignup } from "./account-forms";
 
 describe("form daftar", () => {
   it("validasi email, panjang sandi, dan konfirmasi", () => {
     expect(validateSignup({ email: "", password: "", passwordConfirm: "" })).toBe(T.signup.emptyFields);
     expect(validateSignup({ email: "bukan-email", password: "rahasia123", passwordConfirm: "rahasia123" })).toBe(T.signup.invalidEmail);
-    expect(validateSignup({ email: "a@b.co", password: "pendek", passwordConfirm: "pendek" })).toBe(T.signup.passwordTooShort);
-    expect(validateSignup({ email: "a@b.co", password: "rahasia123", passwordConfirm: "rahasia124" })).toBe(T.signup.passwordMismatch);
-    expect(validateSignup({ email: "a@b.co", password: "rahasia123", passwordConfirm: "rahasia123" })).toBeNull();
+    expect(validateSignup({ email: "a@b.co", password: "pendek", passwordConfirm: "pendek" })).toBe(passwordProblem("pendek"));
+    expect(validateSignup({ email: "a@b.co", password: "Uji4567!!", passwordConfirm: "Uji4567!?" })).toBe(T.signup.passwordMismatch);
+    expect(validateSignup({ email: "a@b.co", password: "Uji4567!!", passwordConfirm: "Uji4567!!" })).toBeNull();
+  });
+
+  it.each([
+    ["Uji4567!!", []],
+    ["uji4567!!", ["uppercase"]],
+    ["TeraTera!!", ["digit"]],
+    ["Uji456789", ["symbol"]],
+    ["Tera1!", ["length"]],
+    ["", ["length", "uppercase", "digit", "symbol"]],
+  ] as const)("aturan kata sandi: %j", (password, missing) => {
+    const expected = missing.length ? T.signup.passwordMissing(missing.map((m) => T.signup.passwordRules[m])) : null;
+    expect(passwordProblem(password)).toBe(expected);
+    if (password) expect(passwordProblem(password) ?? "").not.toContain(password);
   });
 });
 
