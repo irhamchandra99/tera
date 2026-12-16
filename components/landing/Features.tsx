@@ -29,7 +29,8 @@ const KEYS = Object.keys(ICONS) as (keyof typeof ICONS)[];
 export function Features() {
   const t = T.landing.features;
   return (
-    <div className="landing-features">
+    <div className="landing-features" data-parallax-scope="center">
+      <div className="landing-features-glow" data-parallax="0.12" aria-hidden="true" />
       <section id="fitur" className="landing-section">
         <SectionHead pill={t.pill} title={t.title} text={t.text} />
         <ul className="feature-grid">

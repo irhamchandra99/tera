@@ -32,10 +32,17 @@ export function heroColumns(): HeroColumn[] {
 
 const COLUMNS = heroColumns();
 
-export function HeroBackground({ notch = false, shade = false }: { notch?: boolean; shade?: boolean }) {
+type HeroBackgroundProps = {
+  notch?: boolean;
+  shade?: boolean;
+  /** Kecepatan parallax lapisan kolom (lihat Parallax.tsx); kosong berarti diam. */
+  parallax?: number;
+};
+
+export function HeroBackground({ notch = false, shade = false, parallax }: HeroBackgroundProps) {
   return (
     <div className="hero-bg" aria-hidden="true">
-      <div className="cols">
+      <div className="cols" data-parallax={parallax}>
         {COLUMNS.map((c, i) => (
           <div key={i} className="col" style={{ "--col-bg": c.background, "--col-delay": c.delay } as CSSProperties} />
         ))}

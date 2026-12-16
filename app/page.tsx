@@ -8,6 +8,7 @@ import { HonestNote } from "@/components/landing/HonestNote";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { VerifyExamples } from "@/components/landing/VerifyExamples";
+import { Parallax } from "@/components/motion/Parallax";
 import { RevealRoot } from "@/components/motion/Reveal";
 import { T } from "@/lib/text";
 
@@ -28,6 +29,7 @@ export default function Home() {
         </RevealRoot>
       </main>
       <LandingFooter />
+      <Parallax />
     </div>
   );
 }

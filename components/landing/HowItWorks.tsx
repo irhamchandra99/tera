@@ -6,7 +6,8 @@ import { SectionHead } from "./SectionHead";
 export function HowItWorks() {
   const t = T.landing.how;
   return (
-    <div className="landing-band">
+    <div className="landing-band" data-parallax-scope="center">
+      <div className="landing-band-glow" data-parallax="0.12" aria-hidden="true" />
       <section id="cara-kerja" className="landing-section">
         <SectionHead pill={t.pill} title={t.title} text={t.text} />
         <ol className="step-grid">
