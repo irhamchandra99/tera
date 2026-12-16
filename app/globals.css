@@ -2204,11 +2204,12 @@ html:has(.landing) { scroll-behavior: smooth; }
   -webkit-mask-image: radial-gradient(60% 55% at 50% 30%, #000 0%, transparent 75%);
   mask-image: radial-gradient(60% 55% at 50% 30%, #000 0%, transparent 75%);
 }
-.landing-features-glow {
+.landing-features::after {
+  content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: radial-gradient(340px 340px at 70px 440px, rgba(34,197,94,0.14), transparent 100%), radial-gradient(320px 320px at calc(100% - 90px) 350px, rgba(34,197,94,0.12), transparent 100%);
+  background: radial-gradient(340px 340px at 70px 510px, rgba(34,197,94,0.14), transparent 100%), radial-gradient(320px 320px at calc(100% - 90px) 350px, rgba(34,197,94,0.12), transparent 100%);
 }
 .landing .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }
 .feature-card {
@@ -2248,7 +2249,7 @@ html:has(.landing) { scroll-behavior: smooth; }
   background-image: linear-gradient(rgba(21,128,61,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(21,128,61,0.06) 1px, transparent 1px);
   background-size: 40px 40px;
 }
-.landing-band-glow { position: absolute; left: calc(50% - 350px); top: -160px; z-index: -1; width: 700px; height: 360px; border-radius: 50%; background: rgba(255,255,255,0.75); filter: blur(60px); }
+.landing-band::before { content: ""; position: absolute; left: 50%; top: -160px; z-index: -1; width: 700px; height: 360px; border-radius: 50%; background: rgba(255,255,255,0.75); filter: blur(60px); transform: translateX(-50%); }
 .landing-band .landing-section { padding-block: 80px 72px; }
 .landing .step-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }
 .step-card { height: 100%; padding: 26px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-card); }
@@ -2296,11 +2297,6 @@ html:has(.landing) { scroll-behavior: smooth; }
   background:
     linear-gradient(180deg, #020C07 0%, rgba(2,12,7,0.75) 25%, rgba(2,12,7,0.15) 70%, transparent 100%),
     linear-gradient(90deg, rgba(2,12,7,0.9) 0%, transparent 25%, transparent 75%, rgba(2,12,7,0.9) 100%);
-}
-/* Kolom dilebihkan setinggi geser parallax maksimum (80px) supaya tepinya tidak terlihat. */
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  [data-parallax] { will-change: transform; }
-  .cta-panel .hero-bg .cols { inset: -80px 0; }
 }
 .cta-panel .hero-bg .sweep { animation-delay: -5s; }
 .cta-panel .hero-bg .glow { bottom: -45%; height: 90%; }
@@ -2390,15 +2386,10 @@ html:has(.landing) { scroll-behavior: smooth; }
 .reveal-ready [data-reveal="scale"]:not(.is-visible) { transform: translateY(16px) scale(0.96); }
 .reveal-ready [data-reveal="left"]:not(.is-visible) { transform: translateX(-24px); }
 .reveal-ready [data-reveal="right"]:not(.is-visible) { transform: translateX(24px); }
-/* Keluar lewat atas: posisi sembunyi di atas, supaya elemen tidak bergeser masuk layar lagi. */
-.reveal-ready [data-reveal="up"].from-above:not(.is-visible) { transform: translateY(-24px); }
-.reveal-ready [data-reveal="scale"].from-above:not(.is-visible) { transform: translateY(-16px) scale(0.96); }
 [data-reveal] {
   transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
   transition-delay: calc(var(--i, 0) * 80ms);
 }
-/* Sembunyi terjadi di luar layar, jadi langsung; hanya kemunculannya yang beranimasi. */
-.reveal-ready [data-reveal]:not(.is-visible) { transition: none; }
 
 /* --- Gerak dikurangi: konten langsung tampil, latar hero diam (gradasi tetap terlihat) --- */
 @media (prefers-reduced-motion: reduce) {

@@ -234,9 +234,8 @@ Teks dan kartu di bawah hero muncul saat masuk layar.
 
 - Tandai elemen dengan `data-reveal` (nilai: `up` bawaan, `fade`, `scale`, `left`, `right`).
 - Satu komponen klien `<RevealRoot>` membungkus isi landing: saat mount menambah kelas `reveal-ready` ke
-  dirinya, lalu satu `IntersectionObserver` memberi kelas `is-visible` saat 15% elemen masuk layar dan menghapusnya
-  hanya saat elemen **keluar penuh**, jadi animasi berulang dari atas maupun bawah. Elemen yang keluar lewat atas
-  diberi `from-above` (posisi sembunyi `translateY` negatif) supaya tidak berkedip di tepi layar.
+  dirinya, lalu satu `IntersectionObserver` (`threshold: 0.15`, `rootMargin: "0px 0px -8% 0px"`) memberi kelas
+  `is-visible` lalu **berhenti mengamati elemen itu** (animasi sekali saja, tidak berulang saat scroll ke atas).
 - **Konten tetap terlihat tanpa JS:** elemen hanya disembunyikan jika pembungkusnya punya `reveal-ready`.
   ```css
   .reveal-ready [data-reveal]:not(.is-visible) { opacity: 0; transform: translateY(24px); }
@@ -262,19 +261,6 @@ Pemetaan di landing:
 | Contoh hasil verifikasi | kartu "Cocok" `left`, kartu "Tidak cocok" `right` |
 | Cek keaslian laporan | kartu `fade` |
 | CTA bawah | judul `up`; latar memakai `HeroBackground` (tanpa notch) yang juga terus beranimasi |
-
-### 8.4 Parallax ringan (`components/motion/Parallax.tsx`)
-
-Elemen dengan `data-parallax="<kecepatan>"` digeser `translate3d` relatif terhadap section-nya (`data-parallax-scope`),
-maksimum ±80px. Satu listener scroll pasif + `requestAnimationFrame`, hanya menghitung section yang terlihat. Mati (transform
-`none`) di lebar layar < 900px dan saat `prefers-reduced-motion: reduce`. Teks section di bawah hero tidak diberi parallax.
-
-| Elemen | Kecepatan |
-|---|---|
-| Hero: kolom latar / isi teks | 0.25 / -0.08 |
-| Hero: kartu kiri / tengah / kanan (di `.hero-slot`, bukan `.hero-card`) | 0.06 / -0.04 / 0.1 |
-| Cahaya dekoratif Fitur dan Cara kerja | 0.12 |
-| Kolom latar CTA bawah | 0.2 |
 
 **Halaman aplikasi** (dasbor, transaksi, dll.): tanpa animasi scroll — alat kerja harus terasa cepat. Cukup:
 fade-in 200ms isi halaman, kartu metrik dasbor `fade` sekali saat data pertama tampil,

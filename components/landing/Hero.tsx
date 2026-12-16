@@ -9,27 +9,25 @@ import { LandingHeader } from "./LandingHeader";
 export function Hero() {
   const t = T.landing.hero;
   return (
-    <section id="beranda" className="landing-hero" data-parallax-scope="top" data-testid="landing-hero">
-      <HeroBackground notch shade parallax={0.25} />
+    <section id="beranda" className="landing-hero" data-testid="landing-hero">
+      <HeroBackground notch shade />
       <PauseWhenHidden />
       <LandingHeader />
       <div className="landing-hero-content">
-        <div data-parallax="-0.08">
-          <p className="landing-hero-pill">
-            {t.pillStart}
-            <span>{t.pillAccent}</span>
-          </p>
-          <h1>{t.title}</h1>
-          <p className="landing-hero-text">{t.text}</p>
-          <div className="landing-hero-actions">
-            <Link href="/signup" className="pill-button">
-              {t.start}
-              <span aria-hidden="true">→</span>
-            </Link>
-            <a href="#cek-laporan" className="pill-ghost">
-              {t.check}
-            </a>
-          </div>
+        <p className="landing-hero-pill">
+          {t.pillStart}
+          <span>{t.pillAccent}</span>
+        </p>
+        <h1>{t.title}</h1>
+        <p className="landing-hero-text">{t.text}</p>
+        <div className="landing-hero-actions">
+          <Link href="/signup" className="pill-button">
+            {t.start}
+            <span aria-hidden="true">→</span>
+          </Link>
+          <a href="#cek-laporan" className="pill-ghost">
+            {t.check}
+          </a>
         </div>
         <HeroCards />
       </div>
