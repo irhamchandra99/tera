@@ -9,8 +9,8 @@ export function FinalCta() {
   const t = T.landing.cta;
   return (
     <section className="landing-section landing-cta">
-      <div className="cta-panel">
-        <HeroBackground shade />
+      <div className="cta-panel" data-parallax-scope="center">
+        <HeroBackground shade parallax={0.2} />
         <PauseWhenHidden />
         <div className="cta-content">
           <h2 {...reveal("up", 0)}>{t.title}</h2>
