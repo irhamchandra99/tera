@@ -3,18 +3,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * Animasi muncul saat scroll (docs/DESIGN.md bagian 8.3).
- * `<RevealRoot>` menambah kelas `reveal-ready` ke dirinya saat mount, lalu satu IntersectionObserver
- * memberi kelas `is-visible` saat `[data-reveal]` masuk layar (15%) dan menghapusnya saat elemen sudah keluar
- * penuh, jadi animasi berulang dari atas maupun bawah. Elemen yang keluar lewat atas diberi `from-above` supaya
- * posisi sembunyinya bergeser menjauhi layar; kalau bergeser ke bawah, elemen masuk layar lagi dan berkedip.
+ * Animasi muncul saat scroll (docs/DESIGN.md bagian 8.3), berulang setiap kali elemen masuk layar lagi.
+ * `<RevealRoot>` menambah kelas `reveal-ready` ke dirinya saat mount, lalu memakai dua IntersectionObserver:
+ *  - `show`: memberi `is-visible` begitu bagian mana pun dari `[data-reveal]` masuk area layar
+ *    (dikurangi 10% di bawah, supaya animasi terlihat). Tidak memakai rasio luas, karena elemen yang lebih
+ *    tinggi dari layar tidak pernah mencapai rasio tertentu dan akan tersembunyi selamanya.
+ *  - `hide`: menghapus `is-visible` hanya saat elemen sudah keluar PENUH dari layar. Elemen yang keluar lewat
+ *    atas diberi `from-above` supaya posisi sembunyinya bergeser menjauhi layar.
  * Tanpa JavaScript, kelas `reveal-ready` tidak ada sehingga konten tetap terlihat.
  * Props elemennya dari `reveal()` di reveal-props.ts.
  */
-
-/** Bagian elemen yang harus terlihat sebelum animasi muncul dimulai. */
-const SHOW_RATIO = 0.15;
-
 export function RevealRoot({ children, className }: { children?: ReactNode; className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -22,27 +20,39 @@ export function RevealRoot({ children, className }: { children?: ReactNode; clas
     const root = rootRef.current;
     if (!root || typeof IntersectionObserver === "undefined") return;
 
-    const observer = new IntersectionObserver(
+    const show = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const { classList } = entry.target;
-          if (!entry.isIntersecting) {
-            classList.remove("is-visible");
-            classList.toggle("from-above", entry.boundingClientRect.top < 0);
-          } else if (entry.intersectionRatio >= SHOW_RATIO) {
-            classList.add("is-visible");
-          }
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.remove("from-above");
+          entry.target.classList.add("is-visible");
         }
       },
-      // Ambang 0 diperlukan supaya observer juga memberi tahu saat elemen keluar penuh.
-      { threshold: [0, SHOW_RATIO] },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0 },
     );
-    root.querySelectorAll("[data-reveal]").forEach((el) => observer.observe(el));
+    const hide = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) continue;
+          entry.target.classList.remove("is-visible");
+          entry.target.classList.toggle("from-above", entry.boundingClientRect.top < 0);
+        }
+      },
+      { threshold: 0 },
+    );
+
+    const items = root.querySelectorAll("[data-reveal]");
+    items.forEach((el) => {
+      show.observe(el);
+      hide.observe(el);
+    });
     root.classList.add("reveal-ready");
 
     return () => {
-      observer.disconnect();
+      show.disconnect();
+      hide.disconnect();
       root.classList.remove("reveal-ready");
+      items.forEach((el) => el.classList.remove("is-visible", "from-above"));
     };
   }, []);
 
