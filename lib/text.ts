@@ -219,10 +219,11 @@ export const T = {
   form: {
     titleNew: "Catat transaksi",
     titleEdit: "Ubah transaksi",
-    date: "Tanggal",
-    type: "Jenis",
-    channel: "Saluran",
-    category: "Kategori pengeluaran",
+    // " *" marks a required field; only the note is optional.
+    date: "Tanggal *",
+    type: "Jenis *",
+    channel: "Saluran *",
+    category: "Kategori pengeluaran *",
     categoryPlaceholder: "Pilih kategori",
     categoryHelp: "Kategori dipakai untuk menghitung laba kotor dan titik impas (BEP) di Dasbor.",
     typeHints: {
@@ -230,9 +231,9 @@ export const T = {
       out: "Biaya usaha. Pilih kategorinya di bawah.",
       prive: "Uang usaha yang dipakai untuk keperluan pribadi. Mengurangi saldo kas, tidak mengurangi laba bersih.",
     } as Record<string, string>,
-    item: "Nama barang atau keterangan",
-    quantity: "Jumlah (opsional)",
-    amount: "Nominal (rupiah)",
+    item: "Nama barang atau keterangan *",
+    quantity: "Jumlah *",
+    amount: "Nominal (rupiah) *",
     note: "Catatan (opsional)",
     submitNew: "Simpan transaksi",
     submitEdit: "Simpan perubahan",
@@ -263,6 +264,7 @@ export const T = {
     itemTooLong: "Nama barang terlalu panjang (maksimal 200 karakter).",
     noteTooLong: "Catatan terlalu panjang (maksimal 500 karakter).",
     amountInvalid: "Nominal harus angka rupiah bulat, misalnya 60000 atau 60.000.",
+    quantityRequired: "Isi jumlah.",
     quantityInvalid: "Jumlah harus bilangan bulat 1 atau lebih.",
   },
 

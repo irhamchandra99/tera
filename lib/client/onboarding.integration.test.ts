@@ -64,7 +64,7 @@ describe.skipIf(!ready)("daftar dan buat usaha", { timeout: 60_000 }, () => {
     const forged = await client.from("businesses").insert({ owner_id: "00000000-0000-4000-8000-000000000000", name: "Palsu" });
     expect(forged.error).not.toBeNull();
 
-    const draft = validateTransaction({ ...emptyForm("2026-11-10"), item: "Kopi", amount: "120.000", channel: "qris" }, "2026-12-07");
+    const draft = validateTransaction({ ...emptyForm("2026-11-10"), item: "Kopi", amount: "120.000", quantity: "1", channel: "qris" }, "2026-12-07");
     if (!draft.ok) throw new Error("draf tidak valid");
     expect((await createTransaction(client, businessId, draft.draft)).ok).toBe(true);
     const nov = await client.from("periods").select("status").eq("business_id", businessId).eq("period", "2026-11").single();

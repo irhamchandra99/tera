@@ -88,7 +88,7 @@ describe.skipIf(!ready)("alur frontend: masuk, catat, daftar", { timeout: 60_000
     expect(Date.now() - Date.parse(row?.created_at ?? "")).toBeLessThan(5 * 60_000);
     expect(await loadMonthLock(client, businessId, "2026-10")).toEqual({ ok: true, data: "open" });
 
-    const edited = validateTransaction({ ...emptyForm("2026-10-06"), item: "Kopi susu", amount: "20000", type: "in" }, "2026-12-07");
+    const edited = validateTransaction({ ...emptyForm("2026-10-06"), item: "Kopi susu", amount: "20000", quantity: "1", type: "in" }, "2026-12-07");
     if (!edited.ok) throw new Error("draf tidak valid");
     expect(await updateTransaction(client, row?.id as string, edited.draft)).toEqual({ ok: true, data: null });
     expect(await deleteTransaction(client, row?.id as string)).toEqual({ ok: true, data: null });
@@ -111,7 +111,7 @@ describe.skipIf(!ready)("alur frontend: masuk, catat, daftar", { timeout: 60_000
     expect(sealed.error).toBeNull();
     expect(await loadMonthLock(client, businessId, "2026-04")).toEqual({ ok: true, data: "sealed" });
 
-    const draft = validateTransaction({ ...emptyForm("2026-04-10"), item: "Telat", amount: "1000" }, "2026-12-07");
+    const draft = validateTransaction({ ...emptyForm("2026-04-10"), item: "Telat", amount: "1000", quantity: "1" }, "2026-12-07");
     if (!draft.ok) throw new Error("draf tidak valid");
     expect(await createTransaction(client, businessId, draft.draft)).toEqual({ ok: false, message: T.errors.periodSealed });
   });
@@ -119,7 +119,7 @@ describe.skipIf(!ready)("alur frontend: masuk, catat, daftar", { timeout: 60_000
   it("ID usaha orang lain ditolak RLS meski dikirim dari klien", async () => {
     const client = createClient<Database>(URL_, ANON, noSession);
     await signIn(client, email, password);
-    const draft = validateTransaction({ ...emptyForm("2026-10-07"), item: "Coba", amount: "1000" }, "2026-12-07");
+    const draft = validateTransaction({ ...emptyForm("2026-10-07"), item: "Coba", amount: "1000", quantity: "1" }, "2026-12-07");
     if (!draft.ok) throw new Error("draf tidak valid");
     expect(await createTransaction(client, otherBusinessId, draft.draft)).toEqual({ ok: false, message: T.errors.permission });
     const peek = await listMonthTransactions(client, otherBusinessId, "2026-10");

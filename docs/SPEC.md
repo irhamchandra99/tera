@@ -27,6 +27,7 @@ Catatan perubahan:
 - BR-03 Transaksi `confirmed` dapat diedit atau dihapus selama periodenya `open`. Setiap perubahan masuk `audit_logs`.
 - BR-04 Periode `sealed` terkunci. Koreksi dibuat sebagai transaksi baru di periode `open`, dengan kolom `corrects_id` dan keterangan.
 - BR-05 `created_at` diisi server. `trx_date` (tanggal transaksi) boleh dipilih pengguna hanya jika: tidak di masa depan (zona Asia/Jakarta) dan jatuh pada periode `open`.
+- BR-05a Form transaksi mewajibkan jumlah (`quantity` >= 1) untuk semua jenis; database dan aturan hash (3.0) tetap menerima `null` untuk data lama.
 - BR-06 Biaya blockchain ditanggung platform (wallet operasional). Pemilik usaha tidak menyentuh wallet.
 - BR-07 Halaman verifikasi publik hanya menampilkan ringkasan dan total per hari; rincian hanya dengan token akses.
 - BR-08 Tera membuktikan data tidak berubah sejak disegel, bukan kebenaran data awal.

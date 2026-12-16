@@ -36,7 +36,8 @@ export interface TransactionDraft {
   channel: TxChannel;
   category: TxCategory | null;
   item: string;
-  quantity: number | null;
+  /** Always set by the form; the column itself stays nullable for older rows (SPEC 3.0). */
+  quantity: number;
   amount: number;
   note: string | null;
 }
@@ -77,8 +78,9 @@ export function validateTransaction(
     quantity: z
       .string()
       .transform((s) => s.trim())
-      .refine((s) => s === "" || /^[1-9]\d{0,8}$/.test(s), T.validation.quantityInvalid)
-      .transform((s) => (s === "" ? null : Number(s))),
+      .refine((s) => s !== "", T.validation.quantityRequired)
+      .refine((s) => /^[1-9]\d{0,8}$/.test(s), T.validation.quantityInvalid)
+      .transform(Number),
     amount: z
       .string()
       .refine((s) => parseRupiah(s) !== null, T.validation.amountInvalid)
@@ -132,6 +134,7 @@ export function formFromRow(row: {
     // An 'out' row from before migration 0009 has no category: the form asks for one.
     category: row.category ?? "",
     item: row.item,
+    // Older rows may have no quantity: the form stays empty and asks for one.
     quantity: row.quantity === null ? "" : String(row.quantity),
     amount: String(row.amount),
     note: row.note ?? "",

@@ -45,6 +45,17 @@ describe("TransactionForm", () => {
     expect(out).toContain(T.form.categoryHelp);
   });
 
+  it("isian wajib bertanda *, catatan opsional, tanpa required bawaan browser", () => {
+    const html = form("out");
+    for (const label of [T.form.date, T.form.type, T.form.category, T.form.channel, T.form.item, T.form.quantity, T.form.amount]) {
+      expect(label).toMatch(/ \*$/);
+      expect(html).toContain(label);
+    }
+    expect(html).toContain("Catatan (opsional)");
+    expect(html).toContain(`<option value="" selected="">${T.form.categoryPlaceholder}</option>`);
+    expect(html).toMatch(/<form[^>]* noValidate=""/i);
+  });
+
   it("semua field, galat, dan tombol tetap ada; Batal hanya saat mengubah", () => {
     const html = form("in");
     for (const id of ["transaction-form", "input-date", "input-channel", "input-item", "input-quantity", "input-amount", "input-note", "transaction-submit", "error-amount"]) {
