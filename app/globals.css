@@ -835,7 +835,8 @@ body > main[data-testid="page-loading"] { display: grid; place-content: center; 
   white-space: nowrap;
   cursor: pointer;
 }
-.month-field .month-label { font-weight: 600; }
+/* Lebar tetap selebar bulan terpanjang ("September 2026") supaya kapsul tidak berubah ukuran saat ganti bulan. */
+.month-field .month-label { display: inline-block; min-width: 8.8em; font-weight: 600; text-align: center; }
 .month-field:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 @media (max-width: 599px) {
