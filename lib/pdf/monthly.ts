@@ -9,6 +9,7 @@ import QRCode from "qrcode";
 import { costBreakdown } from "@/lib/metrics/costs";
 import { dateLabel, periodLabel } from "@/lib/seal/rules";
 import { T } from "@/lib/text";
+import { TERA_LOGO_PNG_BASE64 } from "./logo-data";
 
 export interface ReportTransaction {
   trx_date: string;
@@ -163,12 +164,23 @@ export function wrapText(text: string, font: PDFFont, size: number, width: numbe
 
 const A4: [number, number] = [595.28, 841.89];
 const MARGIN = 48;
-const HEADER_H = 46;
+const HEADER_H = 48;
 const FOOTER_H = 28;
-const INK = rgb(0.1, 0.1, 0.12);
-const MUTED = rgb(0.4, 0.4, 0.45);
-const WARN = rgb(0.7, 0.1, 0.1);
-const RULE = rgb(0.8, 0.8, 0.82);
+/** Dark strip on the top edge of every page. */
+const STRIP_H = 7;
+const LOGO_H = 20;
+/** How far SOFT backgrounds extend past the text, so text stays aligned with the margin. */
+const PAD = 8;
+
+// Tera theme (flat colors only).
+const DARK = rgb(0.024, 0.129, 0.059); // #06210F
+const PRIMARY = rgb(0.082, 0.502, 0.239); // #15803D
+const ACCENT = rgb(0.133, 0.773, 0.369); // #22C55E
+const SOFT = rgb(0.918, 0.961, 0.933); // #EAF5EE
+const INK = rgb(0.043, 0.122, 0.078); // #0B1F14
+const MUTED = rgb(0.333, 0.388, 0.357); // #55635B
+const LINE = rgb(0.886, 0.91, 0.89); // #E2E8E3
+const WARN = rgb(0.761, 0.255, 0.176); // #C2412D
 
 interface Fonts {
   regular: PDFFont;
@@ -218,15 +230,16 @@ class Writer {
     }
   }
 
-  heading(value: string): void {
-    this.ensure(40);
-    this.y -= 8;
-    this.text(value, { size: 13, font: this.f.bold });
-    this.y -= 19;
+  /** Section title; `keep` is the space needed for the title plus the first content below it. */
+  heading(value: string, keep = 64): void {
+    this.ensure(keep);
+    this.y -= 10;
+    this.text(value, { size: 13, font: this.f.bold, color: PRIMARY });
+    this.y -= 20;
   }
 
-  rule(): void {
-    this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: MARGIN + this.width, y: this.y }, thickness: 0.5, color: RULE });
+  rule(color = LINE, thickness = 0.4): void {
+    this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: MARGIN + this.width, y: this.y }, thickness, color });
   }
 
   gap(h = 6): void {
@@ -235,10 +248,28 @@ class Writer {
 }
 
 /** Right-aligned text inside a column ending at `right` (relative to the margin). */
-function textRight(w: Writer, value: string, right: number, size: number, font?: PDFFont): void {
+function textRight(w: Writer, value: string, right: number, size: number, font?: PDFFont, color?: ReturnType<typeof rgb>): void {
   const f = font ?? w.f.regular;
   const safe = pdfSafe(value);
-  w.text(safe, { x: right - f.widthOfTextAtSize(safe, size), size, font: f });
+  w.text(safe, { x: right - f.widthOfTextAtSize(safe, size), size, font: f, color });
+}
+
+/** Label and value row with a thin line below; `highlight` = SOFT background and bold DARK text. */
+function valueRow(w: Writer, label: string, value: string, highlight = false): void {
+  const height = 17;
+  w.ensure(height);
+  if (highlight) w.page.drawRectangle({ x: MARGIN - PAD, y: w.y - height, width: w.width + 2 * PAD, height, color: SOFT });
+  const color = highlight ? DARK : INK;
+  w.y -= 2;
+  w.text(label, { size: 10, font: highlight ? w.f.bold : w.f.regular, color });
+  textRight(w, value, w.width, 10, w.f.bold, color);
+  w.y -= height - 2;
+  w.rule();
+}
+
+/** Width as drawn: pdf-lib measures with kerning but draws without it, so sum the glyphs. */
+function drawnWidth(text: string, font: PDFFont, size: number): number {
+  return [...text].reduce((sum, ch) => sum + font.widthOfTextAtSize(ch, size), 0);
 }
 
 interface Column {
@@ -254,34 +285,37 @@ function table(w: Writer, columns: Column[], rows: string[][], size = 8.5): void
     w.ensure(lineH * 2 + 4);
     let x = 0;
     for (const c of columns) {
-      if (c.align === "right") textRight(w, c.title, x + c.width - 4, size, w.f.bold);
-      else w.text(c.title, { x, size, font: w.f.bold });
+      if (c.align === "right") textRight(w, c.title, x + c.width - 4, size, w.f.bold, PRIMARY);
+      else w.text(c.title, { x, size, font: w.f.bold, color: PRIMARY });
       x += c.width;
     }
     w.y -= lineH + 2;
-    w.rule();
-    w.y -= 3;
+    w.rule(ACCENT, 1);
+    w.y -= 1;
   };
   drawHeader();
   for (const row of rows) {
     const cells = columns.map((c, i) => wrapText(row[i] ?? "", w.f.regular, size, c.width - 6));
-    const height = Math.max(...cells.map((l) => l.length)) * lineH + 2;
+    const height = Math.max(...cells.map((l) => l.length)) * lineH + 4;
     if (w.y - height < MARGIN + FOOTER_H) {
       w.newPage();
       drawHeader();
     }
     let x = 0;
     columns.forEach((c, i) => {
+      const cell = row[i] ?? "";
+      const color = c.align === "right" && cell.startsWith("-Rp") ? WARN : cell === "-" ? MUTED : INK;
       (cells[i] ?? []).forEach((line, j) => {
         const saveY = w.y;
-        w.y -= j * lineH;
-        if (c.align === "right") textRight(w, line, x + c.width - 4, size);
-        else w.text(line, { x, size });
+        w.y -= 1.5 + j * lineH;
+        if (c.align === "right") textRight(w, line, x + c.width - 4, size, undefined, color);
+        else w.text(line, { x, size, color });
         w.y = saveY;
       });
       x += c.width;
     });
     w.y -= height;
+    w.rule();
   }
 }
 
@@ -302,30 +336,35 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
     bold: await doc.embedFont(StandardFonts.HelveticaBold),
     mono: await doc.embedFont(StandardFonts.Courier),
   };
+  const logo = await doc.embedPng(TERA_LOGO_PNG_BASE64); // once per document, drawn on every page
+  const logoWidth = (LOGO_H * logo.width) / logo.height;
   const sample = input.transactions.some((t) => t.source === "sample");
   const label = periodLabel(input.period);
 
   const header = (page: PDFPage) => {
     const top = A4[1] - MARGIN;
     const name = wrapText(input.businessName, fonts.bold, 9, 300)[0] ?? "";
-    page.drawText(pdfSafe(`Tera - Laporan Bulanan ${label}`), { x: MARGIN, y: top - 9, size: 9, font: fonts.bold, color: MUTED });
-    page.drawText(pdfSafe(name), { x: MARGIN, y: top - 21, size: 9, font: fonts.regular, color: MUTED });
+    page.drawRectangle({ x: 0, y: A4[1] - STRIP_H, width: A4[0], height: STRIP_H, color: DARK });
+    page.drawImage(logo, { x: MARGIN, y: top - LOGO_H, width: logoWidth, height: LOGO_H });
+    const textX = MARGIN + logoWidth + 12;
+    page.drawText(pdfSafe(`Tera - Laporan Bulanan ${label}`), { x: textX, y: top - 8, size: 7.5, font: fonts.regular, color: MUTED });
+    page.drawText(pdfSafe(name), { x: textX, y: top - 18, size: 7.5, font: fonts.regular, color: MUTED });
     const id = pdfSafe(input.docId);
-    page.drawText(id, { x: A4[0] - MARGIN - fonts.bold.widthOfTextAtSize(id, 9), y: top - 9, size: 9, font: fonts.bold, color: MUTED });
+    page.drawText(id, { x: A4[0] - MARGIN - drawnWidth(id, fonts.bold, 9), y: top - 8, size: 9, font: fonts.bold, color: DARK });
     if (sample) {
       const s = "MENGANDUNG DATA CONTOH (DEMO)";
-      page.drawText(s, { x: A4[0] - MARGIN - fonts.bold.widthOfTextAtSize(s, 9), y: top - 21, size: 9, font: fonts.bold, color: WARN });
+      page.drawText(s, { x: A4[0] - MARGIN - drawnWidth(s, fonts.bold, 7.5), y: top - 18, size: 7.5, font: fonts.bold, color: WARN });
     }
-    page.drawLine({ start: { x: MARGIN, y: top - 30 }, end: { x: A4[0] - MARGIN, y: top - 30 }, thickness: 0.5, color: RULE });
+    page.drawLine({ start: { x: MARGIN, y: top - 30 }, end: { x: A4[0] - MARGIN, y: top - 30 }, thickness: 1, color: ACCENT });
   };
   const w = new Writer(doc, fonts, header);
 
   // Title block
-  w.paragraph(input.businessName, { size: 16, font: fonts.bold });
+  w.paragraph(input.businessName, { size: 18, font: fonts.bold, color: DARK });
   w.paragraph(`Laporan Bulanan ${label}`, { size: 12 });
   if (input.coveredUntil) w.paragraph(`Periode sampai tanggal ${dateLabel(input.coveredUntil)}`, { size: 10 });
-  w.paragraph(`ID dokumen: ${input.docId}`, { size: 10 });
-  w.paragraph(`Tanggal segel: ${dateLabel(input.sealDate)}`, { size: 10 });
+  w.paragraph(`ID dokumen: ${input.docId}`, { size: 10, color: MUTED });
+  w.paragraph(`Tanggal segel: ${dateLabel(input.sealDate)}`, { size: 10, color: MUTED });
   if (sample) {
     w.gap(4);
     w.paragraph("Mengandung data contoh (demo). Angka di laporan ini bukan data usaha nyata.", { size: 10, font: fonts.bold, color: WARN });
@@ -348,20 +387,19 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
 
   // Summary
   w.heading("Ringkasan");
+  const NET_PROFIT_LABEL = "Laba bersih (pemasukan - pengeluaran)";
   const summary: [string, number][] = [
     ["Total pemasukan", input.totals.totalIn],
     ["Total pengeluaran", input.totals.totalOut],
-    ["Laba bersih (pemasukan - pengeluaran)", input.totals.netProfit],
+    [NET_PROFIT_LABEL, input.totals.netProfit],
     ["Prive (pengambilan pribadi, bukan biaya usaha)", input.totals.totalPrive],
     ["Saldo kas awal bulan", input.openingCash],
     [input.coveredUntil ? "Saldo kas akhir (sampai tanggal cakupan)" : "Saldo kas akhir bulan", input.closingCash],
   ];
   for (const [k, v] of summary) {
-    w.ensure(16);
-    w.text(k, { size: 10 });
-    textRight(w, rupiah(v), w.width, 10, fonts.bold);
-    w.y -= 15;
+    valueRow(w, k, rupiah(v), k === NET_PROFIT_LABEL);
   }
+  w.gap(5);
   w.paragraph(`Jumlah transaksi: ${input.totals.transactionCount}`, { size: 10 });
   w.paragraph("Prive mengurangi saldo kas, tetapi tidak dihitung sebagai biaya usaha dan tidak mengurangi laba bersih.", {
     size: 8.5,
@@ -380,21 +418,11 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
     [T.costs.netProfit, costs.netProfit],
   ];
   for (const [k, v] of costLines) {
-    w.ensure(16);
-    w.text(k, { size: 10 });
-    textRight(w, rupiah(v), w.width, 10, fonts.bold);
-    w.y -= 15;
+    valueRow(w, k, rupiah(v), k === T.costs.netProfit);
   }
-  w.ensure(16);
-  w.text(`${T.costs.breakEven}`, { size: 10 });
-  if (costs.breakEven !== null) {
-    textRight(w, `${rupiah(costs.breakEven)} ${T.costs.perMonth}`, w.width, 10, fonts.bold);
-    w.y -= 15;
-  } else {
-    textRight(w, "-", w.width, 10, fonts.bold);
-    w.y -= 15;
-    w.paragraph(T.costs.reasons[costs.breakEvenReason ?? ""] ?? "", { size: 9 });
-  }
+  valueRow(w, T.costs.breakEven, costs.breakEven !== null ? `${rupiah(costs.breakEven)} ${T.costs.perMonth}` : "-");
+  w.gap(5);
+  if (costs.breakEven === null) w.paragraph(T.costs.reasons[costs.breakEvenReason ?? ""] ?? "", { size: 9 });
   if (costs.incomplete) {
     w.paragraph(T.costs.incomplete(costs.uncategorizedCount, rupiah(costs.uncategorized)), { size: 9, font: fonts.bold, color: WARN });
   }
@@ -475,20 +503,27 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
 
   // Verification block
   const QR_SIZE = 108;
-  w.heading("Bukti segel");
-  w.ensure(QR_SIZE + 90);
+  const textWidth = w.width - QR_SIZE - 2 * PAD;
+  const proof: { value: string; size: number; font: PDFFont }[] = [
+    { value: "dataHash (sidik jari data):", size: 9, font: fonts.regular },
+    { value: input.dataHash, size: 8, font: fonts.mono },
+    { value: `Jaringan: ${input.network}`, size: 9, font: fonts.regular },
+    { value: `Alamat kontrak: ${input.contractAddress ?? "- (mode cadangan: hash di data transaksi)"}`, size: 9, font: fonts.regular },
+    { value: "Verifikasi di:", size: 9, font: fonts.regular },
+    { value: input.verifyUrl, size: 9, font: fonts.mono },
+  ];
+  // Measured first: the background must be drawn before the text.
+  const proofHeight = proof.reduce((h, p) => h + wrapText(p.value, p.font, p.size, textWidth).length * (p.size + 4), 0);
+  const blockHeight = Math.max(QR_SIZE, proofHeight + 2 * PAD);
+  w.heading("Bukti segel", blockHeight + 80);
   const blockTop = w.y;
-  const textWidth = w.width - QR_SIZE - 16;
-  w.paragraph("dataHash (sidik jari data):", { size: 9, width: textWidth });
-  w.paragraph(input.dataHash, { size: 8, font: fonts.mono, width: textWidth });
-  w.paragraph(`Jaringan: ${input.network}`, { size: 9, width: textWidth });
-  w.paragraph(`Alamat kontrak: ${input.contractAddress ?? "- (mode cadangan: hash di data transaksi)"}`, { size: 9, width: textWidth });
-  w.paragraph("Verifikasi di:", { size: 9, width: textWidth });
-  w.paragraph(input.verifyUrl, { size: 9, font: fonts.mono, width: textWidth });
+  w.page.drawRectangle({ x: MARGIN - PAD, y: blockTop - blockHeight, width: textWidth + 2 * PAD, height: blockHeight, color: SOFT });
+  w.y -= (blockHeight - proofHeight) / 2;
+  for (const p of proof) w.paragraph(p.value, { size: p.size, font: p.font, width: textWidth });
   const qr = await QRCode.toBuffer(input.verifyUrl, { type: "png", margin: 1, width: 240, errorCorrectionLevel: "M" });
   const png = await doc.embedPng(qr);
   w.page.drawImage(png, { x: MARGIN + w.width - QR_SIZE, y: blockTop - QR_SIZE, width: QR_SIZE, height: QR_SIZE });
-  w.y = Math.min(w.y, blockTop - QR_SIZE) - 10;
+  w.y = blockTop - blockHeight - 10;
   w.paragraph(
     "Tera membuktikan dokumen dan data ini tidak berubah sejak disegel; bukan jaminan kebenaran data awal. Perubahan apa pun setelah segel terdeteksi saat verifikasi.",
     { size: 8.5, color: MUTED },
@@ -497,6 +532,7 @@ export async function buildMonthlyReportPdf(input: MonthlyReportInput): Promise<
   // Footer with page numbers
   const total = w.pages.length;
   w.pages.forEach((page, i) => {
+    page.drawLine({ start: { x: MARGIN, y: MARGIN + 8 }, end: { x: A4[0] - MARGIN, y: MARGIN + 8 }, thickness: 0.5, color: LINE });
     const footer = pdfSafe(`Halaman ${i + 1} dari ${total}`);
     page.drawText(footer, { x: A4[0] - MARGIN - fonts.regular.widthOfTextAtSize(footer, 8), y: MARGIN - 4, size: 8, font: fonts.regular, color: MUTED });
     page.drawText(pdfSafe(input.docId), { x: MARGIN, y: MARGIN - 4, size: 8, font: fonts.regular, color: MUTED });

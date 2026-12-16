@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { buildBasicReportPdf } from "./basic";
 import { costBreakdown } from "@/lib/metrics/costs";
@@ -149,6 +149,31 @@ describe("PDF laporan bulanan lengkap", () => {
     expect(full).toContain("Rincian transaksi (urut tanggal)");
     expect(basic).not.toContain("Rincian transaksi (urut tanggal)");
     expect(basic).toContain("TERA-PDF0TEST");
+  });
+
+  describe("logo Tera tertanam sekali dan dipakai di setiap halaman", () => {
+    const cases: [string, ReportTransaction[]][] = [
+      ["data contoh", Array.from({ length: 40 }, (_, i) => tx((i % 28) + 1, i, { source: "sample" }))],
+      ["laporan kosong", []],
+      ["300 transaksi", Array.from({ length: 300 }, (_, i) => tx((i % 31) + 1, i))],
+    ];
+    it.each(cases)("%s", async (_name, rows) => {
+      const pdf = await buildMonthlyReportPdf(input(rows));
+      expect(Buffer.from(pdf.slice(0, 5)).toString("latin1")).toBe("%PDF-");
+      const doc = await PDFDocument.load(pdf);
+      const logos = doc.context.enumerateIndirectObjects().filter(([, o]) => {
+        if (!(o instanceof PDFRawStream)) return false;
+        const get = (key: string) => o.dict.get(PDFName.of(key))?.toString();
+        return get("Subtype") === "/Image" && get("Width") === "480" && get("Height") === "117" && o.dict.has(PDFName.of("SMask"));
+      });
+      expect(logos).toHaveLength(1);
+      const logoRef = logos[0]?.[0].toString();
+      for (const page of doc.getPages()) {
+        const images = page.node.Resources()?.lookup(PDFName.of("XObject"), PDFDict);
+        expect(images?.values().map(String)).toContain(logoRef);
+      }
+      expect(Buffer.from(await buildMonthlyReportPdf(input(rows))).equals(Buffer.from(pdf))).toBe(true);
+    });
   });
 
   describe("analisis biaya (estimasi, SPEC 16.6)", () => {

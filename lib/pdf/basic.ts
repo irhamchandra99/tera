@@ -6,6 +6,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
 import { dateLabel, periodLabel } from "@/lib/seal/rules";
+import { TERA_LOGO_PNG_BASE64 } from "./logo-data";
 import { buildMonthlyReportPdf, type ReportBusinessProfile, type ReportChannel, type ReportTransaction } from "./monthly";
 
 /**
@@ -67,8 +68,8 @@ class Writer {
   ) {
     this.y = page.getHeight() - 56;
   }
-  text(value: string, size = 11, isBold = false, x = 56): void {
-    this.page.drawText(pdfSafe(value), { x, y: this.y, size, font: isBold ? this.bold : this.font, color: rgb(0.1, 0.1, 0.12) });
+  text(value: string, size = 11, isBold = false, x = 56, color = isBold ? rgb(0.082, 0.502, 0.239) : rgb(0.043, 0.122, 0.078)): void {
+    this.page.drawText(pdfSafe(value), { x, y: this.y, size, font: isBold ? this.bold : this.font, color });
     this.y -= size + 7;
   }
   gap(h = 8): void {
@@ -98,8 +99,12 @@ export async function buildBasicReportPdf(input: BasicReportInput): Promise<Uint
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const page = doc.addPage([595.28, 841.89]); // A4
   const w = new Writer(page, font, bold);
+  // Tera theme: dark strip and logo in the free space above the first line (nothing moves down).
+  page.drawRectangle({ x: 0, y: page.getHeight() - 7, width: page.getWidth(), height: 7, color: rgb(0.024, 0.129, 0.059) });
+  const logo = await doc.embedPng(TERA_LOGO_PNG_BASE64);
+  page.drawImage(logo, { x: 56, y: page.getHeight() - 36, width: (20 * logo.width) / logo.height, height: 20 });
 
-  if (input.sample) w.text("DATA CONTOH", 12, true);
+  if (input.sample) w.text("DATA CONTOH", 12, true, 56, rgb(0.761, 0.255, 0.176));
   w.text(input.kind === "monthly" ? "Laporan Bulanan" : "Laporan Tahunan", 18, true);
   w.text(input.businessName, 13, true);
   w.text(input.kind === "monthly" ? `Periode: ${periodLabel(input.period)}` : `Tahun: ${input.period}`);
