@@ -637,7 +637,7 @@ export const T = {
       text: "Gratis untuk UMKM. Tidak perlu wallet atau paham blockchain.",
       button: "Daftar gratis",
     },
-    footer: "Techcomfest 2027 · Mendukung SDG 8 · Tim UNY",
+    footer: "Techcomfest 2027 · Mendukung SDG 8 · Team Braven",
   },
 
   sealButton: (monthLabel: string) => `Segel bulan ${monthLabel}`,
