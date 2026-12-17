@@ -20,7 +20,6 @@ export function SealPanel({ monthLabel, busy, result, onSeal, sealed = false }: 
       <div className="seal-body">
         <h2>{T.reports.sealSection}</h2>
         <p className="seal-text">{T.reports.sealDescription(monthLabel)}</p>
-        <p className="note">{T.reports.honesty}</p>
         {busy && (
           <p className="seal-note seal-note-busy" role="status" data-testid="seal-busy">
             <span className="spinner" aria-hidden="true" />

@@ -88,8 +88,6 @@ export const T = {
 
   profile: {
     title: "Profil usaha",
-    intro: "Data ini tidak ikut di-hash. Jenis, alamat, kota, dan kontak dicetak di PDF laporan bulanan yang disegel berikutnya.",
-    introOptional: "Hanya nama usaha yang wajib. Kolom lain boleh diisi bertahap.",
     /** Contoh isian di kolom kosong; tidak ikut tersimpan. */
     placeholders: {
       foundedYear: "2021",
@@ -339,7 +337,6 @@ export const T = {
     monthSealed: (month: string) => `${month} tersegel`,
     sealing: "Menyegel... jangan tutup halaman ini (bisa sampai 1-2 menit).",
     sealedOk: "Laporan berhasil disegel.",
-    honesty: "Segel membuktikan laporan tidak berubah sejak disegel, bukan kebenaran data awal.",
     sessionExpired: "Sesi berakhir. Silakan masuk lagi.",
     network: "Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.",
     unknownError: "Terjadi kesalahan. Silakan coba lagi.",

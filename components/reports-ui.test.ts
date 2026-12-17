@@ -100,10 +100,10 @@ describe("ReportTable", () => {
 describe("SealPanel", () => {
   const info = { docId: "TERA-7XK2M9QD", status: "sealed", txHash: TX, period: "2026-11" };
 
-  it("biasa: tombol segel dan kalimat jujur", () => {
+  it("biasa: tombol segel tanpa kalimat catatan", () => {
     const html = panel();
     expect(html).toContain(T.sealButton("November 2026"));
-    expect(html).toContain(T.reports.honesty);
+    expect(html).not.toContain("bukan kebenaran data awal");
     expect(has(html, "seal-busy")).toBe(false);
     expect(html).not.toContain('disabled=""');
   });
