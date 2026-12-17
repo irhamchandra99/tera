@@ -254,8 +254,6 @@ export function ProfileForm(p: ProfileFormProps) {
       <div className="page-head">
         <div>
           <h1>{T.profile.title}</h1>
-          <p className="page-subtitle">{T.profile.intro}</p>
-          <p className="profile-optional">{T.profile.introOptional}</p>
         </div>
       </div>
 

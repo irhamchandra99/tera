@@ -62,7 +62,6 @@ describe("ProfileForm", () => {
     const html = render();
     for (const text of Object.values(T.profile.placeholders)) expect(html, text).toContain(`placeholder="${text}"`);
     expect(html.match(/placeholder=/g)).toHaveLength(Object.keys(T.profile.placeholders).length);
-    expect(html).toContain(T.profile.introOptional);
   });
 
   it("warna bar kelengkapan: batas 40% dan 80%", () => {
